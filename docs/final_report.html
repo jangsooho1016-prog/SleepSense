@@ -142,12 +142,18 @@
     /* Meta Strip */
     .meta-strip {
       display: grid;
-      grid-template-columns: 1.25fr 0.78fr 1fr 1.15fr;
+      grid-template-columns: 1.45fr 0.72fr 0.98fr 1.05fr;
       gap: 12px;
       padding: 10px 0;
       border-top: 1.5px solid var(--rule-strong);
       border-bottom: 1px solid var(--rule);
       margin-bottom: 16px;
+    }
+
+    .meta-cell-val a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule);
     }
 
     .meta-cell-label {
@@ -535,8 +541,8 @@
 
     <div class="meta-strip">
       <div>
-        <div class="meta-cell-label">제출자 (1인 개인)</div>
-        <div class="meta-cell-val">[학번 입력] · [이름 입력]</div>
+        <div class="meta-cell-label">저장소 (1인 개인)</div>
+        <div class="meta-cell-val mono" style="font-size:8.2pt;"><a href="https://github.com/jangsooho1016-prog/SleepSense">jangsooho1016-prog/SleepSense</a></div>
       </div>
       <div>
         <div class="meta-cell-label">제출일</div>
@@ -1069,7 +1075,7 @@
     <ul>
       <li><strong>실행 웹앱 및 소스코드:</strong> <code>sleepsense/index.html</code>, <code>styles.css</code>, <code>server.js</code>, <code>start_sleepsense.bat</code>, <code>src/</code> (7개 모듈), <code>README.md</code></li>
       <li><strong>테스트 데이터 및 자동 검증:</strong> <code>samples/*.wav</code> (5종 PCM16), <code>scripts/generate_samples.js</code>, <code>tests/verify.js</code> (17/17 PASS), <code>tests/verification_results.json</code></li>
-      <li><strong>문서 제출물:</strong> 발표 대체 최종 보고서(<code>학번_이름_개인텀프로젝트_최종발표.pdf</code>), AI 협업 기록서(<code>학번_이름_AI협업기록.pdf</code>)</li>
+      <li><strong>문서 제출물:</strong> 발표 대체 최종 보고서(<code>docs/SleepSense_final_report.pdf</code>), AI 협업 기록서(<code>docs/SleepSense_ai_collaboration_log.pdf</code>)</li>
     </ul>
 
     <footer class="page-footer">

@@ -3,6 +3,16 @@
 
 ---
 
+## 제출 문서 바로가기
+
+| 문서 | PDF (최종본 · A4) | Markdown (웹 바로 읽기) |
+| :--- | :--- | :--- |
+| **최종 보고서 (발표 대체 문서, 7p)** | [SleepSense_final_report.pdf](docs/SleepSense_final_report.pdf) | [docs/final_report.md](docs/final_report.md) |
+| **AI 협업 및 문제 해결 기록서 (3p)** | [SleepSense_ai_collaboration_log.pdf](docs/SleepSense_ai_collaboration_log.pdf) | [docs/ai_collaboration_log.md](docs/ai_collaboration_log.md) |
+| **자동화 검증 결과 (17/17 PASS)** | [tests/verification_results.json](tests/verification_results.json) | [실행 화면 스크린샷 모음](docs/screenshots/) |
+
+---
+
 ## 핵심 기능 4가지 (동료심사 수면 과학 문헌 근거 · 전수 사실체크 반영)
 1. **카페인 약동학 & 생활 요인 시뮬레이터 (`src/caffeine.js`)**
    - 국내 시판 식약처·브랜드 기준 10종 음료 프리셋(아메리카노 2샷 150mg, 콜드브루 155mg, 몬스터 100mg, 핫식스 60mg 등)과 **1-구획 경구 흡수-제거 Bateman 모델**($k_a = 4.6\,\text{h}^{-1}$, $T_{\max} \approx 45$분)로 체내 잔존 곡선 및 `35.0 mg` 안정 컷오프 시각 산출

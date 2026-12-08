@@ -1,7 +1,7 @@
 /**
  * Exports docs/final_report.html and docs/ai_collaboration_log.html to crisp A4 PDFs
  * using local Microsoft Edge headless (--print-to-pdf).
- * Users can edit [학번 입력]/[이름 입력] in the HTML files and re-run `node scripts/export_pdfs.js`.
+ * Re-run `node scripts/export_pdfs.js` after editing the HTML report sources.
  */
 const http = require('http');
 const fs = require('fs');
@@ -53,11 +53,11 @@ function runEdgePdf(args) {
 const jobs = [
   {
     src: 'final_report.html',
-    out: '학번_이름_개인텀프로젝트_최종발표.pdf'
+    out: 'SleepSense_final_report.pdf'
   },
   {
     src: 'ai_collaboration_log.html',
-    out: '학번_이름_AI협업기록.pdf'
+    out: 'SleepSense_ai_collaboration_log.pdf'
   }
 ];
 

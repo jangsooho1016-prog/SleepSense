@@ -6,7 +6,7 @@
  *   Pooled meta-analysis (-45m TST, -7% SE, +9m SOL, +12m WASO); regression cutoffs: 107 mg -> 8.8h (32.6 mg), 217.5 mg -> 13.2h (36.0 mg)
  *   35.0 mg reference threshold = rounded value selected between 32.6 mg and 36.0 mg (midpoint 34.3 mg; not weight-adjusted)
  * - Korean MFDS adult daily max: 400 mg; domestic brand nutrition facts for presets
- * - Uniform initial heuristic penalty (-3 pts/factor, cap -14 pts) with explicit study-design evidence tier per factor
+ * - Uniform initial heuristic penalty (-3 pts/factor, cap -12 pts) with explicit study-design evidence tier per factor
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -45,30 +45,50 @@
     slow: { label: '민감 · 반감기 7.0시간', halfLifeHours: 7.0 }
   };
 
-  // Pharmacologic half-life selection guide (CYP1A2 clearance modifiers)
+  // Pharmacokinetic (PK) half-life selection guide — strictly CYP1A2 clearance modifiers.
+  // NOTE: Pregnancy (half-life ~10-18h, lower daily limit 200 mg/day) is explicitly EXCLUDED for safety.
   const HALF_LIFE_GUIDES = [
     {
       id: 'default',
       label: '일반 비흡연 성인',
       recommendedProfile: 'normal',
       halfLifeHours: 5.0,
-      note: '건강한 비흡연 성인 평균 반감기(약 5.0h)를 기본값으로 적용합니다.'
+      note: '건강한 비흡연 성인 평균 제거 속도(반감기 약 5.0h)를 적용합니다.'
     },
     {
       id: 'smoker',
-      label: '현재 흡연 중',
+      label: '현재 흡연 중 (CYP1A2 유도)',
       recommendedProfile: 'fast',
       halfLifeHours: 3.5,
-      note: '흡연은 간 CYP1A2 효소를 유도해 카페인 제거를 빠르게(약 3~3.5h 경향) 만듭니다.'
+      note: '흡연은 간 CYP1A2 효소를 유도해 카페인 제거가 빨라지는 경향(약 3~3.5h)이 있습니다.'
     },
     {
-      id: 'slow_clearance',
-      label: '경구피임약 · 임신 · 고민감',
+      id: 'oral_contraceptive',
+      label: '경구피임약 복용 (CYP1A2 억제)',
       recommendedProfile: 'slow',
       halfLifeHours: 7.0,
-      note: '경구피임약·임신 또는 평소 소량 카페인에도 민감한 경우 제거가 느려져 보수적 7.0h를 권장합니다.'
+      note: '경구피임약은 CYP1A2 활성을 억제해 제거가 느려지는 경향(약 7.0h)이 있습니다.'
     }
   ];
+
+  // Pharmacodynamic (PD) sensitivity profiles — controls bedtime reference threshold (mg), NOT half-life!
+  const THRESHOLD_SENSITIVITY_PROFILES = {
+    standard: {
+      id: 'standard',
+      label: '표준 기준선 (35.0 mg)',
+      thresholdMg: SAFE_BEDTIME_RESIDUAL_MG,
+      note: 'Gardiner(2023) 두 기준(32.6~36.0 mg, 평균 34.3 mg) 사이에서 반올림한 35.0 mg 참고선입니다.'
+    },
+    sensitive: {
+      id: 'sensitive',
+      label: '카페인 민감 체질 (20.0 mg · 초기 휴리스틱)',
+      thresholdMg: 20.0,
+      note: '소량에도 각성 반응이 큰 경우를 위한 초기 휴리스틱 기준선(문헌 확정 컷오프 아님)으로, 제거 속도가 아닌 취침 기준선만 20.0 mg으로 낮춰 보수적으로 계산합니다.'
+    }
+  };
+
+  const PREGNANCY_SAFETY_NOTE =
+    '임신 중에는 카페인 반감기가 10시간 이상으로 길어지고 권장 상한(200 mg/일)도 다르므로 본 시뮬레이터 대상에서 제외하며 의료진과 상담하세요.';
 
   function suggestHalfLifeProfile(guideId) {
     const found = HALF_LIFE_GUIDES.find((g) => g.id === guideId) || HALF_LIFE_GUIDES[0];
@@ -80,8 +100,13 @@
     };
   }
 
-  // All 7 non-caffeine lifestyle factors use a uniform initial heuristic weight (-3 pts, max -14 pts)
-  // because underlying evidence strength ranges from meta-analyses to small inpatient trials, cross-sectional surveys, and reviews.
+  function getBedtimeThresholdMg(pdProfileKey) {
+    const prof = THRESHOLD_SENSITIVITY_PROFILES[pdProfileKey] || THRESHOLD_SENSITIVITY_PROFILES.standard;
+    return prof.thresholdMg;
+  }
+
+  // All 7 non-caffeine lifestyle factors use a uniform initial heuristic weight (-3 pts, max -12 pts)
+  // applied 1:1 to the 20-point pre-sleep stimulus control axis (with 0-point floor clamping).
   const LIFESTYLE_FACTORS = [
     {
       id: 'lateMeal',
@@ -254,8 +279,12 @@
     };
   }
 
-  function buildCaffeineCurve(intakes, bedTimeStr, wakeTimeStr, halfLifeHours) {
+  function buildCaffeineCurve(intakes, bedTimeStr, wakeTimeStr, halfLifeHours, targetThresholdMg) {
     const hl = typeof halfLifeHours === 'number' && halfLifeHours > 0 ? halfLifeHours : 5.0;
+    const threshold =
+      typeof targetThresholdMg === 'number' && targetThresholdMg > 0
+        ? targetThresholdMg
+        : SAFE_BEDTIME_RESIDUAL_MG;
     const timeline = resolveSleepTimeline(bedTimeStr, wakeTimeStr);
     const startMin = 6 * 60;
     const endMin = Math.max(timeline.wakeMin, timeline.bedMin + 360);
@@ -277,13 +306,13 @@
     const metaBenchmarks = getGardinerLiteratureBenchmarks(residualAtBedtime, bedTimeStr);
 
     let riskLevel = 'safe';
-    let riskLabel = '안정 (35.0 mg 미만)';
+    let riskLabel = `안정 (${threshold.toFixed(1)} mg 미만)`;
     if (residualAtBedtime >= 100) {
       riskLevel = 'high';
       riskLabel = '위험 (100.0 mg 이상 · 깊은 잠 저하 우려)';
-    } else if (residualAtBedtime >= SAFE_BEDTIME_RESIDUAL_MG) {
+    } else if (residualAtBedtime >= threshold) {
       riskLevel = 'moderate';
-      riskLabel = '주의 (35.0~100.0 mg 구간)';
+      riskLabel = `주의 (${threshold.toFixed(1)}~100.0 mg 구간)`;
     }
 
     return {
@@ -294,7 +323,7 @@
       peakMg: Math.round(peakMg * 10) / 10,
       residualAtBedtime,
       residualAtWake,
-      safeThresholdMg: SAFE_BEDTIME_RESIDUAL_MG,
+      safeThresholdMg: threshold,
       riskLevel,
       riskLabel,
       halfLifeHours: hl,
@@ -348,7 +377,7 @@
     return {
       activeFactors: active,
       count: active.length,
-      totalPenalty: Math.min(14, totalPenalty)
+      totalPenalty: Math.min(12, totalPenalty)
     };
   }
 
@@ -359,8 +388,11 @@
     BEVERAGE_PRESETS,
     SENSITIVITY_PROFILES,
     HALF_LIFE_GUIDES,
+    THRESHOLD_SENSITIVITY_PROFILES,
+    PREGNANCY_SAFETY_NOTE,
     LIFESTYLE_FACTORS,
     suggestHalfLifeProfile,
+    getBedtimeThresholdMg,
     parseTimeToMinutes,
     formatMinutesToHHMM,
     resolveSleepTimeline,

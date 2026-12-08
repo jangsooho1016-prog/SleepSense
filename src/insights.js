@@ -495,27 +495,28 @@
     }
 
     const avgBedTimeStr = Caffeine.formatMinutesToHHMM(avgBedMin);
+    const targetThresholdMg = Number(settings.targetThresholdMg) || Caffeine.SAFE_BEDTIME_RESIDUAL_MG;
     const cutoffGuide = Caffeine.calculateRecommendedCutoff(
       avgBedTimeStr,
       typicalDoseMg,
       halfLifeHours,
-      Caffeine.SAFE_BEDTIME_RESIDUAL_MG
+      targetThresholdMg
     );
     const gardinerCutoff = Caffeine.getGardinerLiteratureBenchmarks(avgResidualCaffeine, avgBedTimeStr);
 
     const recommendations = [];
 
-    // 1. Caffeine cutoff (Gardiner et al., 2023) — HIGH only if meetsMinSample (both groups >= 5)
+    // 1. Caffeine cutoff — strictly separates (A) empirical 16:00 log comparison from (B) Bateman PK model cutoff time
     const lateImpact = factorImpacts.find((f) => f.id === 'lateCaffeine');
     const cafPriority = lateImpact && lateImpact.meetsMinSample ? 'HIGH' : 'MEDIUM';
     recommendations.push({
       priority: cafPriority,
       category: '카페인 관리 · Gardiner 2023 (메타분석)',
-      title: `내일 카페인 참고 컷오프: ${cutoffGuide.cutoffTime} 이전 (${typicalDoseMg}mg · 취침 ${avgBedTimeStr} · 35mg 참고선)`,
+      title: `약동학 모델 참고 컷오프: ${cutoffGuide.cutoffTime} 이전 (${typicalDoseMg}mg · 취침 ${avgBedTimeStr} · ${targetThresholdMg.toFixed(0)}mg 기준)`,
       evidence: lateImpact
-        ? `오후 4시 이후 섭취일(n=${lateImpact.daysWith}) vs 미섭취일(n=${lateImpact.daysWithout}) 기상 컨디션 차이 ${lateImpact.deltaMood.toFixed(2)}점(${lateImpact.avgMoodWith}점 vs ${lateImpact.avgMoodWithout}점, ${lateImpact.meetsMinSample ? '최소 표본 n≥5 충족' : '표본 부족 참고'}). 평균 취침(${avgBedTimeStr}) 기준 ${typicalDoseMg}mg 음료는 ${cutoffGuide.cutoffTime} 이전이 35mg 참고선이며, Gardiner(2023) 기준 107mg(8.8h 전)은 ${gardinerCutoff.standard107CutoffTime}, 217.5mg(13.2h 전)은 ${gardinerCutoff.highDose217CutoffTime}입니다.`
-        : `평균 취침 시각(${avgBedTimeStr})과 반감기(${halfLifeHours}h) 기준 ${typicalDoseMg}mg 음료는 ${cutoffGuide.cutoffTime} 이전 마감이 35mg 참고선입니다.`,
-      action: `${cutoffGuide.cutoffTime} 이후에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)`
+        ? `① 기록 비교(기준 16:00): 오후 4시 이후 섭취일(n=${lateImpact.daysWith})은 미섭취일(n=${lateImpact.daysWithout})보다 기상 컨디션이 ${Math.abs(lateImpact.deltaMood).toFixed(2)}점 낮았습니다(${lateImpact.avgMoodWith} vs ${lateImpact.avgMoodWithout}점, 양군 n≥5 충족). ② 약동학 모델 계산(기준 ${cutoffGuide.cutoffTime}): 평균 취침(${avgBedTimeStr})·반감기(${halfLifeHours}h)·${typicalDoseMg}mg 가정에서 ${targetThresholdMg.toFixed(0)}mg 아래로 내려가는 모델 계산 시각은 ${cutoffGuide.cutoffTime}이며(데이터 실측 컷오프 아님), Gardiner(2023) 107mg(8.8h 전)은 ${gardinerCutoff.standard107CutoffTime}, 217.5mg(13.2h 전)은 ${gardinerCutoff.highDose217CutoffTime}입니다.`
+        : `평균 취침 시각(${avgBedTimeStr})·반감기(${halfLifeHours}h)·${typicalDoseMg}mg 가정에서 ${targetThresholdMg.toFixed(0)}mg 참고선 이하가 되는 약동학 모델 계산 시각은 ${cutoffGuide.cutoffTime}입니다.`,
+      action: `오후 늦은 시간(${cutoffGuide.cutoffTime}~16:00 이후)에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)`
     });
 
     // 2. Top sufficient-sample (n >= 5 both groups) pre-sleep lifestyle antecedent

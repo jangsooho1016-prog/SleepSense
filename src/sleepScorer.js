@@ -99,13 +99,14 @@
 
     const lifestyleEval = Caffeine.evaluateLifestyleFactors(session.lifestyleFactors || []);
 
+    // Caffeine penalty: 0..-11 pts linearly across 35..175 mg; lifestyle: -3 pts/item (cap -12 pts); clamped at 0 floor.
     let caffeinePenalty = 0;
     if (residualCaffeineMg > 35) {
       caffeinePenalty = Math.min(11, ((residualCaffeineMg - 35) / 140) * 11);
     }
     const hygieneScore = Math.max(
       0,
-      Math.round((20 - caffeinePenalty - lifestyleEval.totalPenalty * 0.85) * 10) / 10
+      Math.round((20 - caffeinePenalty - lifestyleEval.totalPenalty) * 10) / 10
     );
 
     const totalScore = Math.max(

@@ -15,13 +15,15 @@
     }
 
     :root {
+      /* Warm Light Ramp (aligned with unslop tokens.md) */
       --paper: #ffffff;
-      --warm: #f6f4ef;
-      --ink: #18181b;
-      --ink-secondary: #52525b;
-      --ink-muted: #71717a;
-      --rule: rgba(24, 24, 27, 0.12);
-      --rule-strong: #18181b;
+      --warm: #f7f4ee;
+      --ink: #1f1b16;
+      --ink-secondary: #5e554a;
+      --ink-muted: #6b6257;
+      --rule: rgba(31, 27, 22, 0.10);
+      --rule-strong: #1f1b16;
+      --code-bg: rgba(31, 27, 22, 0.055);
       --accent: #9a5b13;
       --accent-soft: #fbf6ec;
       --font-sans: 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', sans-serif;
@@ -36,9 +38,10 @@
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 8.15pt;
+      font-size: 8.1pt;
       font-weight: 400;
-      line-height: 1.49;
+      line-height: 1.52;
+      font-variant-numeric: tabular-nums;
       word-break: keep-all;
       overflow-wrap: anywhere;
       -webkit-font-smoothing: antialiased;
@@ -64,6 +67,10 @@
       break-inside: avoid;
     }
 
+    h1, h2 {
+      text-wrap: balance;
+    }
+
     h2 {
       page-break-after: avoid;
       break-after: avoid;
@@ -77,13 +84,13 @@
       border-bottom: 1px solid var(--rule);
       font-size: 7.7pt;
       color: var(--ink-muted);
-      margin-bottom: 11px;
+      margin-bottom: 12px;
     }
 
     .brand-inline {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       color: var(--ink);
       font-weight: 500;
     }
@@ -94,29 +101,30 @@
     }
 
     .title-block {
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
 
     .doc-kicker {
       font-size: 8pt;
       font-weight: 500;
       color: var(--accent);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .kicker-tick {
       display: inline-block;
       width: 2px;
-      height: 10px;
+      height: 12px;
       background: var(--accent);
       border-radius: 1px;
+      flex-shrink: 0;
     }
 
     h1 {
-      margin: 0 0 3px;
+      margin: 0 0 4px;
       font-size: 17.5pt;
       font-weight: 700;
       line-height: 1.2;
@@ -126,28 +134,29 @@
 
     .title-sub {
       margin: 0;
-      font-size: 8.6pt;
+      font-size: 8.5pt;
       color: var(--ink-secondary);
+      line-height: 1.5;
     }
 
     .meta-strip {
       display: grid;
-      grid-template-columns: 1.45fr 0.72fr 0.98fr 1.05fr;
-      gap: 10px;
-      padding: 7px 0;
+      grid-template-columns: 1.44fr 0.7fr 0.96fr 1.1fr;
+      gap: 12px;
+      padding: 8px 0;
       border-top: 1.5px solid var(--rule-strong);
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
 
     .meta-cell-label {
       font-size: 7.2pt;
       color: var(--ink-muted);
-      margin-bottom: 1px;
+      margin-bottom: 2px;
     }
 
     .meta-cell-val {
-      font-size: 8.2pt;
+      font-size: 8.1pt;
       font-weight: 500;
       color: var(--ink);
       white-space: nowrap;
@@ -161,31 +170,31 @@
 
     .intro-note {
       background: var(--warm);
-      border-left: 2.5px solid var(--accent);
-      border-radius: 0 5px 5px 0;
-      padding: 6.5px 10px;
-      margin-bottom: 10px;
-      font-size: 7.75pt;
+      border-left: 2px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 7.65pt;
       color: var(--ink-secondary);
-      line-height: 1.48;
+      line-height: 1.5;
     }
 
     .intro-note strong {
       color: var(--ink);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .section-head {
       display: flex;
       align-items: baseline;
-      gap: 7px;
-      margin: 0 0 6px;
+      gap: 8px;
+      margin: 0 0 8px;
       padding-bottom: 4px;
       border-bottom: 1px solid var(--rule);
     }
 
     .section-head.spaced {
-      margin-top: 11px;
+      margin-top: 12px;
     }
 
     .section-num {
@@ -200,15 +209,15 @@
       font-size: 10.6pt;
       font-weight: 700;
       color: var(--ink);
-      letter-spacing: -0.015em;
+      letter-spacing: 0;
     }
 
     /* Editorial Chronological Timeline Entries */
     .phase-entry {
       display: grid;
       grid-template-columns: 132px minmax(0, 1fr);
-      gap: 11px;
-      padding: 7px 0;
+      gap: 12px;
+      padding: 6px 0;
       border-bottom: 1px solid var(--rule);
       page-break-inside: avoid;
       break-inside: avoid;
@@ -221,14 +230,14 @@
     .phase-aside {
       display: flex;
       flex-direction: column;
-      gap: 2.5px;
+      gap: 2px;
       padding-right: 4px;
     }
 
     .phase-id {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-family: var(--font-mono);
       font-size: 7.6pt;
       font-weight: 500;
@@ -236,67 +245,67 @@
     }
 
     .phase-title {
-      font-size: 8.3pt;
-      font-weight: 600;
+      font-size: 8.2pt;
+      font-weight: 700;
       color: var(--ink);
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     .phase-time {
       font-family: var(--font-mono);
       font-size: 7.1pt;
       color: var(--ink-muted);
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .phase-content {
       display: flex;
       flex-direction: column;
-      gap: 3.5px;
+      gap: 4px;
     }
 
     .log-row {
       display: grid;
       grid-template-columns: 68px minmax(0, 1fr);
-      gap: 7px;
-      font-size: 7.7pt;
-      line-height: 1.46;
+      gap: 8px;
+      font-size: 7.6pt;
+      line-height: 1.5;
       color: var(--ink-secondary);
     }
 
     .log-key {
-      font-size: 7.35pt;
-      font-weight: 600;
+      font-size: 7.3pt;
+      font-weight: 700;
       color: var(--ink);
-      padding-top: 0.5px;
+      padding-top: 1px;
     }
 
     .log-val strong {
       color: var(--ink);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .log-val.highlight-box {
       background: var(--warm);
-      padding: 4.5px 7.5px;
+      padding: 6px 8px;
       border-radius: 4px;
     }
 
     .log-val.reflect-box {
       background: var(--accent-soft);
       border-left: 2px solid var(--accent);
-      padding: 4.5px 7.5px;
+      padding: 6px 8px;
       border-radius: 0 4px 4px 0;
     }
 
     code {
       font-family: var(--font-mono);
-      font-size: 7.3pt;
-      background: var(--warm);
+      font-size: 7.25pt;
+      background: var(--code-bg);
       color: var(--ink);
-      padding: 0.5px 3px;
-      border-radius: 3px;
-      border: 1px solid rgba(24, 24, 27, 0.08);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: none;
     }
 
     /* Booktabs Tables */
@@ -304,14 +313,14 @@
       width: 100%;
       border-collapse: collapse;
       margin: 4px 0 8px;
-      font-size: 7.6pt;
+      font-size: 7.5pt;
     }
 
     table.booktabs thead th {
       text-align: left;
-      padding: 5.5px 7px 5px;
-      font-size: 7.5pt;
-      font-weight: 600;
+      padding: 6px 8px;
+      font-size: 7.45pt;
+      font-weight: 700;
       color: var(--ink);
       background: var(--warm);
       border-top: 1.5px solid var(--rule-strong);
@@ -319,11 +328,11 @@
     }
 
     table.booktabs tbody td {
-      padding: 5px 7px;
+      padding: 4px 8px;
       border-bottom: 1px solid var(--rule);
       vertical-align: top;
       color: var(--ink-secondary);
-      line-height: 1.43;
+      line-height: 1.48;
     }
 
     table.booktabs tbody tr:last-child td {
@@ -331,7 +340,7 @@
     }
 
     table.booktabs td.row-key {
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink);
     }
 
@@ -356,7 +365,7 @@
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
           <path d="M15 6v3M18 5v5M21 7v1" />
         </svg>
@@ -388,14 +397,14 @@
         <div class="meta-cell-val mono" style="color:var(--accent);">Phase 01 ~ 10</div>
       </div>
       <div>
-        <div class="meta-cell-label">최종 회귀 · 스윕</div>
-        <div class="meta-cell-val mono">20/20 PASS · 6단계 스윕</div>
+        <div class="meta-cell-label">최종 회귀 · 반복 실험</div>
+        <div class="meta-cell-val mono">21/21 PASS · 50시드 곡선</div>
       </div>
     </div>
 
     <div class="intro-note">
       <strong>문서 목적 및 평가 근거:</strong> 공고 02 최종 평가 기준(총 100점 = 주제 참신성 20 · 구현의 구체성 25 · <strong>AI 활용 및 구현 과정 25</strong> · <strong>진행 과정 기록 20</strong> · 최종 발표 10) 중 AI 활용·기록 영역(합산 45점)의 <strong>진행 과정 기록(20점)</strong> 증빙 문서입니다.<br/>
-      <strong>실험 · 협업 환경:</strong> 도구 <code>Google Antigravity IDE</code> · 모델 <code>Gemini</code> 에이전트 · 검증 런타임 <code>Node.js v24.11.1</code> · <code>Microsoft Edge Headless</code> · <code>Windows 11</code>. 외부 오픈소스(<code>heydamir/unslop</code> UI 가이드)와 동료심사 수면 문헌 13편을 참조했으며, 각 단계의 인간–AI 역할 분담과 실제 한계를 있는 그대로 기록했습니다.
+      <strong>실험 · 멀티-AI 협업 환경:</strong> <strong>구현·문헌 탐색·문서화 AI</strong> <code>Google Antigravity IDE (Gemini)</code> · <strong>독립 교차 리뷰 AI</strong> <code>Claude</code>(5차례 비판적 검토) · 검증 런타임 <code>Node.js v24.11.1</code> · <code>Edge Headless</code> · <code>Windows 11</code>. 외부 오픈소스(<code>heydamir/unslop</code> UI 가이드)와 동료심사 문헌 13편을 참조했으며, 작성자(기능 확정 · Phase 09 전수검증 지시 · 1차 문헌 대조 · 리뷰 채택 판단)와 두 AI의 역할 분담·한계를 있는 그대로 기록했습니다.
     </div>
 
     <div class="section-head">
@@ -483,7 +492,7 @@
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
           <path d="M15 6v3M18 5v5M21 7v1" />
         </svg>
@@ -586,7 +595,7 @@
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
           <path d="M15 6v3M18 5v5M21 7v1" />
         </svg>
@@ -662,7 +671,7 @@
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
           <path d="M15 6v3M18 5v5M21 7v1" />
         </svg>
@@ -674,16 +683,16 @@
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 10</div>
-        <div class="phase-title">보고서 리디자인 · GitHub 배포 및 3차 교차 리뷰 교정</div>
-        <div class="phase-time">12-08 20:38 ~ 23:25</div>
+        <div class="phase-title">보고서 리디자인 · GitHub 배포 및 5차 멀티-AI 교차 리뷰 교정</div>
+        <div class="phase-time">12-08 20:38 ~ 12-09 00:15</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
-          <div class="log-key">프롬프트<br/>&amp; 의사결정</div>
+          <div class="log-key">멀티-AI<br/>검증 루프</div>
           <div class="log-val">
-            ① <code>20:38~21:55</code>: 웜 에디토리얼 모노그래프 시안으로 보고서·기록서 개편, GitHub(<code>jangsooho1016-prog/SleepSense</code>) 배포, 학번·이름 제거 및 README 보고서 링크 추가, <code>01장 문제 정의 ↔ 04장 구현 대응</code> 구조 정렬.<br/>
-            ② <code>22:03~22:55</code>: 1·2차 교차 리뷰 반영 — 시간축·시제·<code>Test Oracle</code> 성찰 정리, 독립 결과변수(기상 컨디션) 전환, Okamoto-Mizuno(고온·다습 한정)·Chang(4h 단순화)·13편 DOI 서지 보강, 01.1 문제 중심 재서술.<br/>
-            ③ <code>23:05~23:25</code>: <strong>3차 심층 방법론·공학 리뷰 전면 반영</strong> — <strong>Spearman ρ·95% CI·양군 n≥5 표본 가드·선행/결과 분리</strong>, <strong>6단계 SNR 붕괴 스윕(<code>+7.2/+7.1 dB</code> 붕괴·길이 축소 측정)</strong>, <strong><code>80~4000 Hz</code> 무공백 분할 및 중립 명칭(저주파 우세/중주파 동반)</strong>, <strong>실시간 100ms 스트리밍 특징 추출(원본 PCM 폐기)</strong>, <strong>CYP1A2 반감기 가이드 · 균일 초기 감점(-3점) · 4축 '취침 전 자극 억제' · 그림 1 병목 모순 교정</strong>, <strong>자취 1인실 범위 한정 · 상용 앱(삼성 헬스·Sleep Cycle·SnoreLab) 대비 재작성 · 실측 부재 6.2 ① 최우선 배치</strong>(<code>20/20 PASS</code>).
+            ① <code>20:38~21:55</code>: 웜 에디토리얼 모노그래프 시안 개편, GitHub 배포, 학번·이름 제거 및 README 보고서 링크 추가.<br/>
+            ② <code>22:03~23:25</code>: <strong>외부 AI(Claude) 1~3차 교차 리뷰 → 작성자 선별 → Gemini 교정</strong> — 시간축·<code>Test Oracle</code> 성찰, Spearman ρ·95% CI·<code>n≥5</code> 가드·선행/결과 분리, <code>80~4000 Hz</code> 무공백·중립 음향 명칭, 스트리밍 추출, 실측 부재 6.2 ① 배치, <code>unslop</code> 11개 폴리시 적용.<br/>
+            ③ <code>23:51~00:15</code>: <strong>Claude 4~5차 심층 리뷰 반영</strong> — 50시드 몬테카를로 SNR 곡선(100건/단계 · 95% Wilson CI · 동일 코골이 파형 한계 명시) 및 16/44.1/48 kHz 검증 추가, <code>PK(반감기)</code> vs <code>PD(35 / 20mg 초기 휴리스틱)</code> 분리 및 임신 제외·의료진 상담(200mg/일) 고지, <code>×0.85</code> 제거로 항목당 -3점(최대 -12점 · 0점 클램핑) 일원화, 카페인 전용 앱(Halvo·CaffSense) 비교, 16:00 vs 13:54 분리, 그림 3 단일 시드 명시 및 보고서 3절·4.2절 멀티-AI 지적 출처 공개(<code>21/21 PASS</code>)
           </div>
         </div>
       </div>
@@ -707,38 +716,38 @@
         <tr>
           <td class="row-key">음향 처리 · 메모리<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·10</span></td>
           <td>클라우드 API · 전체 PCM 보관 vs 로컬 스트리밍 DSP</td>
-          <td class="highlight"><strong>로컬 DSP + 100ms 스트리밍 추출</strong></td>
-          <td>분류 수치 완전 공개 및 원본 PCM 즉시 폐기(파일 업로드는 ≤10분 클립 한정, 단독 침실 적용)</td>
+          <td class="highlight"><strong>로컬 DSP + 100ms 스트리밍 특징 추출</strong></td>
+          <td>원본 PCM 즉시 폐기(프레임 특징 추출 함수는 배치와 동일, 배경은 25백분위 vs 3초 중앙값; 파일 ≤10분)</td>
         </tr>
         <tr>
-          <td class="row-key">DSP 탐지·분류 구조<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 03·04·08·10</span></td>
-          <td>고정 임계값(<code>v1</code>) · 해부학 명칭 vs <code>v2.1</code> 중립 음향</td>
-          <td class="highlight"><strong><code>v2.1</code> 80~4000Hz 무공백 + 중립 명칭</strong></td>
-          <td>저주파 우세/중주파 동반 이분, 6단계 스윕으로 <code>+7.2/+7.1 dB</code> 붕괴·지속시간 축소 한계까지 규명</td>
+          <td class="row-key">DSP 검증 · 다중 샘플레이트<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 03·04·08·10</span></td>
+          <td>단일 시드(2건) · 8kHz 전용 vs 50시드 · 16/44.1/48kHz</td>
+          <td class="highlight"><strong>50시드 SNR 곡선 + 다중 샘플레이트</strong></td>
+          <td>설계 문턱(<code>SNR ≥ 6.5 dB · 0.4s</code>) 동작(+7.5→+7.0→+6.1 dB: 96%→40%→0%)과 44.1/48kHz 경로 확인</td>
         </tr>
         <tr>
           <td class="row-key">모듈 로딩 방식<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·03</span></td>
           <td>ES Module+Vite 빌드 vs UMD 무빌드 모듈</td>
           <td class="highlight"><strong>UMD 무빌드 + 선택적 <code>server.js</code></strong></td>
-          <td><code>file://</code> 직접 실행의 CORS 차단을 피하면서도, 마이크 서버와 Node <code>require()</code> 테스트를 단일 코드로 지원</td>
+          <td><code>file://</code> 직접 실행의 CORS 차단을 피하면서 마이크 서버와 Node <code>require()</code> 테스트를 동시 지원</td>
         </tr>
         <tr>
           <td class="row-key">통계 · 표본 가드<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·10</span></td>
-          <td>점수 Pearson r · n=2 우선순위 vs Spearman/CI·n≥5</td>
-          <td class="highlight"><strong>Spearman ρ·95% CI·n≥5 가드·프롬프트 복사</strong></td>
-          <td>순서형 기상 컨디션(1~5) 적합성 확보, 선행/결과 분리, 표본 부족 항목의 <code>핵심 우선</code> 과장 차단</td>
+          <td>점수 Pearson r · 기준 혼용 vs Spearman/CI·기준 분리</td>
+          <td class="highlight"><strong>Spearman ρ·CI·n≥5 · 16:00/13:54 분리</strong></td>
+          <td>순서형 기상 컨디션 적합성, 표본 부족 항목 ‘핵심 우선’ 차단, 데이터 16:00과 모델 13:54 구분</td>
         </tr>
         <tr>
-          <td class="row-key">약동학 · 감점 규칙<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 08·09·10</span></td>
-          <td>즉각 피크 · 임의 차등 감점 vs Bateman·가이드·균일 -3</td>
-          <td class="highlight"><strong>Bateman + CYP1A2 가이드 + 균일 -3점</strong></td>
-          <td>32.6~36.0mg 사이 반올림 <code>35mg</code> 참고선, 대사 요인 가이드 제공 및 근거 등급 병기로 임의 차등 배제</td>
+          <td class="row-key">카페인 PK/PD · 감점<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 08·09·10</span></td>
+          <td>임신 7h·×0.85 혼선 vs PK/PD·-3점 일원화</td>
+          <td class="highlight"><strong>PK·PD(35/20mg 휴리스틱) · -3점 일원화</strong></td>
+          <td>임신 제외(10h+·200mg/일), 20mg은 초기 휴리스틱 표기, ×0.85 제거해 항목당 -3점(최대 -12점 · 0점 클램핑)</td>
         </tr>
         <tr>
-          <td class="row-key">실측 부재 · 비진단<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 09·10</span></td>
-          <td>시연 성과 과장 vs 최우선 한계 고지</td>
-          <td class="highlight"><strong>실측 검증 부재 6.2 ① 배치 · 비진단 명시</strong></td>
-          <td>PSG·PSQI·DISE·dB SPL 비대체와 시연 프로토타입 성격(실측 파일럿 미수행)을 투명하게 고지</td>
+          <td class="row-key">검증 체계 · 차별화<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 09·10</span></td>
+          <td>단일 AI 자가검토 vs 멀티-AI 교차 검증</td>
+          <td class="highlight"><strong>Gemini 구현 + Claude 5차 비평 · 실측 ①</strong></td>
+          <td>생성 AI의 Test Oracle 맹점을 외부 리뷰 AI로 보완, Halvo·CaffSense 인정 후 3축 통합·실측 부재 ① 명시</td>
         </tr>
       </tbody>
     </table>
@@ -762,19 +771,19 @@
           <td class="row-key">합성 WAV 샘플</td>
           <td><strong>4종 (각 30초):</strong> <code>quiet</code> · <code>snoring</code> · <code>fan_noise</code> · <code>restless</code></td>
           <td><strong>+1종 → 5종:</strong> <code>sample_apnea_pause_night.wav</code> (40초, 13.0초 중단)</td>
-          <td class="highlight"><strong>5종 유지 (8kHz PCM16)</strong> (<code>manifest.json</code> 동기화, 비진단 합성 클립)</td>
+          <td class="highlight"><strong>5종 유지 (8kHz PCM16)</strong> + 테스트 내 16/44.1/48 kHz 합성 경로 검증</td>
         </tr>
         <tr>
           <td class="row-key">실화면 스크린샷</td>
           <td><strong>5종:</strong> <code>01_dashboard</code> · <code>02_caffeine</code> · <code>03_audio_fan_v1v2</code> · <code>04_audio_snoring</code> · <code>05_insights</code></td>
           <td><strong>+1종 → 6종:</strong> <code>06_audio_apnea_pause.png</code> (중단 패턴 검증 화면)</td>
-          <td class="highlight"><strong>6종 전면 재캡처</strong> (자극 억제 축 · CYP1A2 가이드 · Spearman ρ/CI 반영)</td>
+          <td class="highlight"><strong>6종 전면 재캡처</strong> (PK/PD 분리·임신 고지·Spearman ρ/CI·16:00/13:54 분리)</td>
         </tr>
         <tr>
           <td class="row-key">자동 검증 스위트</td>
           <td><strong>11개 (9/11 → 11/11 PASS):</strong> 카페인 2 · WAV/DSP 6 · 점수 2 · 인사이트 1</td>
           <td><strong>+5개 → 16/16 PASS:</strong> Gardiner · SRI · SJL · NSF · 10초+ 중단 추가</td>
-          <td class="highlight"><strong>+4개 → 20/20 PASS:</strong> CYP1A2 가이드 · <code>80~4000Hz</code> 무공백/스트리밍 · 6단계 SNR 붕괴 스윕 · Spearman/CI·<code>n≥5</code> 가드</td>
+          <td class="highlight"><strong>+5개 → 21/21 PASS:</strong> PK/PD 분리 · 50시드 SNR 곡선(Wilson CI) · 16/44.1/48 kHz · <code>15.6/20</code>(-3점·0점 클램핑) · Spearman/CI</td>
         </tr>
       </tbody>
     </table>

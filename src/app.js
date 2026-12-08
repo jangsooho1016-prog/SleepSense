@@ -21,6 +21,7 @@
     activeTab: 'dashboard',
     sensitivity: 'normal',
     halfLifeGuide: 'default',
+    pdThresholdProfile: 'standard',
     todayIntakes: [
       { name: '아메리카노 (2샷/톨)', time: '10:30', mg: 150 },
       { name: '아메리카노 (1샷)', time: '16:30', mg: 75 }
@@ -56,6 +57,10 @@
 
   function getHalfLife() {
     return (Caffeine.SENSITIVITY_PROFILES[state.sensitivity] || Caffeine.SENSITIVITY_PROFILES.normal).halfLifeHours;
+  }
+
+  function getBedtimeThresholdMg() {
+    return Caffeine.getBedtimeThresholdMg(state.pdThresholdProfile);
   }
 
   function loadLogs() {
@@ -160,7 +165,8 @@
   function renderDashboard() {
     const analysis = Insights.analyzeHistory(state.logs, {
       halfLifeHours: getHalfLife(),
-      typicalDoseMg: 150
+      typicalDoseMg: 150,
+      targetThresholdMg: getBedtimeThresholdMg()
     });
     const sum = analysis.summary;
     const sleepDiff = sum.avgSleepHours - 7.0;
@@ -344,6 +350,25 @@
     if ($('halfLifeGuideNote') && active) {
       $('halfLifeGuideNote').textContent = active.note;
     }
+
+    const pdProfiles = Object.values(Caffeine.THRESHOLD_SENSITIVITY_PROFILES || {});
+    const activePd =
+      (Caffeine.THRESHOLD_SENSITIVITY_PROFILES && Caffeine.THRESHOLD_SENSITIVITY_PROFILES[state.pdThresholdProfile]) ||
+      pdProfiles[0];
+    if ($('pdThresholdChips')) {
+      $('pdThresholdChips').innerHTML = pdProfiles
+        .map(
+          (p) =>
+            `<button class="chip ${p.id === state.pdThresholdProfile ? 'active' : ''}" data-pd-profile="${p.id}"><span>${escapeHtml(p.label)}</span></button>`
+        )
+        .join('');
+    }
+    if ($('pdThresholdNote') && activePd) {
+      $('pdThresholdNote').textContent = activePd.note;
+    }
+    if ($('pregnancySafetyNote')) {
+      $('pregnancySafetyNote').textContent = '※ ' + Caffeine.PREGNANCY_SAFETY_NOTE;
+    }
   }
 
   function initCaffeineControls() {
@@ -360,7 +385,19 @@
         renderHalfLifeGuide();
         renderCaffeineTab();
         renderDashboard();
-        showToast(`대사 요인 가이드에 따라 반감기 ${fmtNum(suggestion.halfLifeHours, 1)}h를 선택했습니다.`);
+        showToast(`대사 속도 가이드에 따라 반감기 ${fmtNum(suggestion.halfLifeHours, 1)}h를 선택했습니다.`);
+      });
+    }
+
+    if ($('pdThresholdChips')) {
+      $('pdThresholdChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pd-profile]');
+        if (!btn) return;
+        state.pdThresholdProfile = btn.dataset.pdProfile;
+        renderHalfLifeGuide();
+        renderCaffeineTab();
+        renderDashboard();
+        showToast(`취침 참고 기준선을 ${fmtNum(getBedtimeThresholdMg(), 1)} mg으로 조정했습니다.`);
       });
     }
 
@@ -462,15 +499,16 @@
         .join('');
     }
 
-    const curve = Caffeine.buildCaffeineCurve(state.todayIntakes, bedTime, wakeTime, hl);
-    const cutoff = Caffeine.calculateRecommendedCutoff(bedTime, 150, hl, Caffeine.SAFE_BEDTIME_RESIDUAL_MG);
+    const targetTh = getBedtimeThresholdMg();
+    const curve = Caffeine.buildCaffeineCurve(state.todayIntakes, bedTime, wakeTime, hl, targetTh);
+    const cutoff = Caffeine.calculateRecommendedCutoff(bedTime, 150, hl, targetTh);
     updateSidebarMeta(null, curve.residualAtBedtime);
 
     $('cafTotalMg').textContent = fmtNum(curve.totalIntakeMg, 1) + ' mg';
     $('cafBedResidual').textContent = fmtNum(curve.residualAtBedtime, 1) + ' mg';
     $('cafCutoffTime').textContent = cutoff.cutoffTime;
     if ($('cafCutoffSub')) {
-      $('cafCutoffSub').textContent = `취침 ${bedTime} · 150mg · 35mg 참고 기준(${fmtNum(hl, 1)}h)`;
+      $('cafCutoffSub').textContent = `취침 ${bedTime} · 150mg · ${fmtNum(targetTh, 0)}mg 참고 기준(${fmtNum(hl, 1)}h)`;
     }
 
     const mb = curve.metaBenchmarks;
@@ -495,10 +533,10 @@
 
     $('cafInterpretation').textContent =
       curve.residualAtBedtime >= 100
-        ? `취침 시각(${bedTime}) 기준 체내 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg(100.0 mg 이상)입니다. 개인별 대사 편차가 있으나 Gardiner et al.(2023) 메타분석 참고 기준선을 크게 상회해 ${cutoff.cutoffTime} 이전 마감을 제안합니다.`
-        : curve.residualAtBedtime >= 35
-        ? `취침 시각(${bedTime}) 기준 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 Gardiner(2023) 역산 참고 기준선(35.0 mg)을 초과한 주의 구간입니다. 오후 음료를 디카페인(약 10 mg)으로 대체해 보세요.`
-        : `취침 시각(${bedTime}) 기준 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 참고 기준선(35.0 mg 미만) 이내입니다.`;
+        ? `취침 시각(${bedTime}) 기준 체내 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg(100.0 mg 이상)입니다. 개인별 대사 편차가 있으나 선택 기준선(${fmtNum(targetTh, 1)} mg)을 크게 상회해 ${cutoff.cutoffTime} 이전 마감을 제안합니다.`
+        : curve.residualAtBedtime >= targetTh
+        ? `취침 시각(${bedTime}) 기준 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 선택 참고 기준선(${fmtNum(targetTh, 1)} mg)을 초과한 주의 구간입니다. 오후 음료를 디카페인(약 10 mg)으로 대체해 보세요.`
+        : `취침 시각(${bedTime}) 기준 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 선택 참고 기준선(${fmtNum(targetTh, 1)} mg 미만) 이내입니다.`;
 
     Charts.drawCaffeineCurveChart($('chartCaffeineCurve'), curve);
 
@@ -547,8 +585,9 @@
     $('v2QuietPct').textContent = fmtNum(res.v2.quietRatio, 1) + '%';
 
     if ($('audioFftMeta')) {
+      const winStr = typeof res.windowDurMs === 'number' ? ` · 창 ${fmtNum(res.windowDurMs, 1)}ms` : '';
       $('audioFftMeta').textContent =
-        `샘플레이트 ${res.sampleRate} Hz · ${res.fftSize}-pt Hann FFT (해상도 Δf=${fmtNum(res.binHz, 2)} Hz/bin · 홉 100ms) · 80~4000 Hz 연속 분할`;
+        `샘플레이트 ${res.sampleRate} Hz · ${res.fftSize}-pt Hann FFT (해상도 Δf=${fmtNum(res.binHz, 2)} Hz/bin${winStr} · 홉 100ms) · 80~4000 Hz 무공백 분할`;
     }
 
     const diffFlagged = res.v1.flaggedFrameRatio - res.v2.flaggedFrameRatio;
@@ -828,7 +867,8 @@
   function renderInsightsTab() {
     const analysis = Insights.analyzeHistory(state.logs, {
       halfLifeHours: getHalfLife(),
-      typicalDoseMg: 150
+      typicalDoseMg: 150,
+      targetThresholdMg: getBedtimeThresholdMg()
     });
 
     const sri = analysis.sri;
@@ -931,7 +971,8 @@
   function copyAiPrompt() {
     const analysis = Insights.analyzeHistory(state.logs, {
       halfLifeHours: getHalfLife(),
-      typicalDoseMg: 150
+      typicalDoseMg: 150,
+      targetThresholdMg: getBedtimeThresholdMg()
     });
     const s = analysis.summary;
     const topFactors = analysis.factorImpacts

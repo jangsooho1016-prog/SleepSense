@@ -217,9 +217,10 @@
       ctx.fillText(mg + 'mg', pad.left - 8, y + 4);
     }
 
-    // Reference hairlines (35mg Gardiner-derived heuristic reference, 100mg caution)
+    // Reference hairlines (active PD bedtime threshold 35mg or 20mg, 100mg caution)
+    const activeTh = typeof curveData.safeThresholdMg === 'number' ? curveData.safeThresholdMg : 35;
     [
-      { mg: 35, color: C.positive, label: '참고 35mg' },
+      { mg: activeTh, color: C.positive, label: '참고 ' + activeTh.toFixed(0) + 'mg' },
       { mg: 100, color: C.negative, label: '주의 100mg' }
     ].forEach((th) => {
       if (th.mg <= maxMg) {
@@ -281,7 +282,7 @@
     const dotColor =
       curveData.residualAtBedtime >= 100
         ? C.negative
-        : curveData.residualAtBedtime >= 35
+        : curveData.residualAtBedtime >= activeTh
         ? C.accent
         : C.positive;
     ctx.fillStyle = dotColor;

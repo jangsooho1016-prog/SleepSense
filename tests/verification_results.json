@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-08T14:14:55.721Z",
+  "executedAt": "2026-12-08T15:15:28.551Z",
   "tests": [
     {
       "name": "1. Bateman PK oral absorption peaks around Tmax ~45 min (D=150mg, t1/2=5.0h, F=1.0, ka=4.6)",
@@ -17,9 +17,9 @@
       "detail": "32.6mg & 36.0mg (mean 34.3mg -> rounded 35.0mg); 107mg cutoff=8.3h (15:13)"
     },
     {
-      "name": "4. Half-life pharmacologic guide maps default/smoker/slow_clearance to 5.0/3.5/7.0h",
+      "name": "4. PK/PD separation: CYP1A2 half-life guide excludes pregnancy; PD sensitivity adjusts bedtime threshold (35 vs 20mg)",
       "status": "PASS",
-      "detail": "default=5h, smoker=3.5h, slow_clearance=7h"
+      "detail": "PK(5.0/3.5/7.0h, pregnancy excluded), PD(35mg->13:02 vs 20mg->09:00 @23:45)"
     },
     {
       "name": "5. Domestic beverage preset table holds expected mL-referenced caffeine mg values",
@@ -32,9 +32,9 @@
       "detail": "decoded 240000 samples @ 8000 Hz"
     },
     {
-      "name": "7. Contiguous 80~4000 Hz FFT band partition sums to 1.00 (zero 60~80 Hz gap) & streaming matches batch",
+      "name": "7. Contiguous 80~4000 Hz FFT partition sums to 1.00 & streaming frame feature extractor matches batch",
       "status": "PASS",
-      "detail": "sr=8000Hz, fft=1024, hop=800, binHz=7.81Hz, bandSum=1.00"
+      "detail": "8000Hz: fft=1024, win=128ms, binHz=7.81Hz, bandSum=1.00, frameExtractor stream==batch"
     },
     {
       "name": "8. Audio v2.1: quiet synthetic clip produces 0 false alarms",
@@ -47,57 +47,62 @@
       "detail": "snore=6/6 (lowFreq=6), movement=2/2"
     },
     {
-      "name": "10. Audio v2.1 vs v1: fan_noise (-23.0 dBFS) background FP & 1-to-1 event matching",
+      "name": "10. Audio v2.1 vs v1: fan_noise (-23.0 dBFS, single seed) background FP & 1-to-1 matching",
       "status": "PASS",
-      "detail": "v1(bgFP=100%, P=0%, R=0%) vs v2.1(bgFP=0%, P=100%, R=100%, detDur=2.1/2.9s [72.4%])"
+      "detail": "v1(bgFP=100%, R=0%) vs v2.1(bgFP=0%, P=100%, R=100%, detDur=2.1/2.9s [72.4%])"
     },
     {
-      "name": "11. Audio DSP 6-level background & SNR breakdown sweep: v1 collapse, boundary shrinkage & v2.1 failure SNR",
+      "name": "11. 50-seed Monte Carlo SNR curve (100 events/level): measures gating behavior (SNR>=6.5dB, dur>=0.4s)",
       "status": "PASS",
-      "detail": "sweep=6 levels; v2.1 breaks down (Recall=0%) at peakSNR=+7.1dB"
+      "detail": "50 seeds (100 ev/lvl): +7.5dB->R 96%, +7dB->R 40%, +6.1dB->R 0%"
     },
     {
-      "name": "12. Audio v2.1: restless synthetic clip separates 2 snores, 3 movements & 1 ambient",
+      "name": "12. Multi-sample-rate DSP verification (16 / 44.1 / 48 kHz synthetic snoring & fan_noise)",
+      "status": "PASS",
+      "detail": "16000Hz(2048pt,128ms,7.81Hz/bin:snore=6/6,fanR=100%) | 44100Hz(4096pt,92.9ms,10.77Hz/bin:snore=6/6,fanR=100%) | 48000Hz(4096pt,85.3ms,11.72Hz/bin:snore=6/6,fanR=100%)"
+    },
+    {
+      "name": "13. Audio v2.1: restless synthetic clip separates 2 snores, 3 movements & 1 ambient",
       "status": "PASS",
       "detail": "snore=2/2, mov=3/3, amb=1/1"
     },
     {
-      "name": "13. Audio v2.1: apnea_pause (40s) detects >=10s snoring interruption-resumption pattern & mid-freq snore",
+      "name": "14. Audio v2.1: apnea_pause (40s) detects >=10s snoring interruption-resumption pattern & mid-freq snore",
       "status": "PASS",
       "detail": "pause=1 (13s, surge +8.9dB), midFreqSnores=2"
     },
     {
-      "name": "14. Cross-midnight bedtime timeline (01:30→07:10) resolves 340m TIB & residual caffeine",
+      "name": "15. Cross-midnight bedtime timeline (01:30→07:10) resolves 340m TIB & residual caffeine",
       "status": "PASS",
       "detail": "timeInBed=340m, bedtimeResidual=77.3 mg"
     },
     {
-      "name": "15. SleepScorer & NSF criteria separate optimal vs disrupted nights & flag >35mg caffeine bottleneck",
+      "name": "16. SleepScorer & NSF criteria separate nights & verify exact 20pt stimulus-control deduction formula",
       "status": "PASS",
-      "detail": "good=99, bad=45, fig1Bottleneck=\"취침 전 잔존 카페인(35mg 초과) · 방해 요인\""
+      "detail": "good=99, bad=43, fig1Total=93, fig1Hygiene=15.6/20 (caf -1.41, factor -3.0)"
     },
     {
-      "name": "16. SleepScorer boundary clamping prevents negative scores under extreme inputs",
+      "name": "17. SleepScorer boundary clamping prevents negative scores (incl. 20pt axis 0-floor)",
       "status": "PASS",
-      "detail": "clamped score=0, totalSleepMin=0"
+      "detail": "clamped total=0, hygiene=0/20 (caf -11 + factor -12 -> 0 floor), totalSleepMin=0"
     },
     {
-      "name": "17. Phillips (2017) exact SRI (-100 + 200P): identical=100.0, disjoint 8h shift=-33.3",
+      "name": "18. Phillips (2017) exact SRI (-100 + 200P): identical=100.0, disjoint 8h shift=-33.3",
       "status": "PASS",
       "detail": "identical=100, disjoint 8h shift=-33.3 (P=33.3%)"
     },
     {
-      "name": "18. Wittmann (2006) Social Jetlag: 2h weekend shift yields SJL = 120 min",
+      "name": "19. Wittmann (2006) Social Jetlag: 2h weekend shift yields SJL = 120 min",
       "status": "PASS",
       "detail": "MSW=03:00, MSF=05:00, SJL=120m"
     },
     {
-      "name": "19. Insights engine: Spearman rho + 95% CI, n>=5 min-sample guard & antecedent/outcome separation",
+      "name": "20. Insights engine: Spearman rho + 95% CI, n>=5 guard, antecedent/outcome & 16:00 vs 13:54 separation",
       "status": "PASS",
-      "detail": "avgScore=83.4, SRI=85, caf_rho=-0.84 95%CI[-0.96,-0.49], qualifiedAntecedents=2"
+      "detail": "avgScore=82.8, SRI=85, caf_rho=-0.84 [-0.96,-0.49], 16:00 vs 13:54 separated"
     },
     {
-      "name": "20. Lifestyle factor metadata checks (7 items, uniform -3 penalty, evidenceGrade & disclosure strings)",
+      "name": "21. Lifestyle factor metadata checks (7 items, uniform -3 penalty, evidenceGrade & disclosure strings)",
       "status": "PASS",
       "detail": "factors=7, uniformPenalty=-3, evidenceGrades present"
     }
@@ -110,6 +115,7 @@
         "sampleRate": 8000,
         "fftSize": 1024,
         "hopSize": 800,
+        "windowDurMs": 128,
         "binHz": 7.81
       },
       "groundTruth": {
@@ -144,6 +150,7 @@
         "sampleRate": 8000,
         "fftSize": 1024,
         "hopSize": 800,
+        "windowDurMs": 128,
         "binHz": 7.81
       },
       "groundTruth": {
@@ -299,6 +306,7 @@
         "sampleRate": 8000,
         "fftSize": 1024,
         "hopSize": 800,
+        "windowDurMs": 128,
         "binHz": 7.81
       },
       "groundTruth": {
@@ -388,6 +396,7 @@
         "sampleRate": 8000,
         "fftSize": 1024,
         "hopSize": 800,
+        "windowDurMs": 128,
         "binHz": 7.81
       },
       "groundTruth": {
@@ -513,6 +522,7 @@
         "sampleRate": 8000,
         "fftSize": 1024,
         "hopSize": 800,
+        "windowDurMs": 128,
         "binHz": 7.81
       },
       "groundTruth": {
@@ -596,7 +606,7 @@
           {
             "type": "snore",
             "label": "코골이 (중주파 동반)",
-            "snoreSubtype": "중주파 동반 (>500Hz >28%)",
+            "snoreSubtype": "중주파 동반 (avgLow<0.72, >500Hz >28% 동치)",
             "startSec": 24.6,
             "endSec": 26.2,
             "durationSec": 1.6,
@@ -611,7 +621,7 @@
           {
             "type": "snore",
             "label": "코골이 (중주파 동반)",
-            "snoreSubtype": "중주파 동반 (>500Hz >28%)",
+            "snoreSubtype": "중주파 동반 (avgLow<0.72, >500Hz >28% 동치)",
             "startSec": 29.8,
             "endSec": 31.1,
             "durationSec": 1.3,
@@ -642,203 +652,184 @@
       }
     }
   ],
-  "noiseSweep": [
+  "multiRateCheck": [
+    {
+      "sampleRate": 16000,
+      "fftSize": 2048,
+      "windowDurMs": 128,
+      "binHz": 7.81,
+      "snoringDetected": 6,
+      "movementsDetected": 2,
+      "fanBgFpPct": 0,
+      "fanRecallPct": 100
+    },
+    {
+      "sampleRate": 44100,
+      "fftSize": 4096,
+      "windowDurMs": 92.9,
+      "binHz": 10.77,
+      "snoringDetected": 6,
+      "movementsDetected": 2,
+      "fanBgFpPct": 0,
+      "fanRecallPct": 100
+    },
+    {
+      "sampleRate": 48000,
+      "fftSize": 4096,
+      "windowDurMs": 85.3,
+      "binHz": 11.72,
+      "snoringDetected": 6,
+      "movementsDetected": 2,
+      "fanBgFpPct": 0,
+      "fanRecallPct": 100
+    }
+  ],
+  "monteCarloSweep": [
     {
       "label": "① 저소음 (-35 dBFS)",
-      "noiseFloorDbfs": -35,
-      "gtPeakSnrDb": 14.4,
+      "seeds": 50,
+      "totalEvents": 100,
+      "meanFloorDbfs": -34.9,
+      "meanPeakSnrDb": 14.3,
       "v1": {
-        "events": 2,
-        "flaggedPct": 6.7,
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "precision": 100,
-        "recall": 100,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 2,
-        "durRetentionPct": 69,
-        "gtPeakSnrDb": 14.4
+        "meanBgFpPct": 0,
+        "recallPct": 100
       },
       "v2": {
-        "snores": 2,
-        "flaggedPct": 7,
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "precision": 100,
-        "recall": 100,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 2.1,
-        "durRetentionPct": 72.4,
-        "gtPeakSnrDb": 14.4
+        "meanBgFpPct": 0,
+        "precisionPct": 100,
+        "recallPct": 100,
+        "recallCi95Pct": [
+          96.3,
+          100
+        ],
+        "meanDurRetentionPct": 72.8
       }
     },
     {
       "label": "② 중저소음 (-28 dBFS)",
-      "noiseFloorDbfs": -28.1,
-      "gtPeakSnrDb": 13.2,
+      "seeds": 50,
+      "totalEvents": 100,
+      "meanFloorDbfs": -28,
+      "meanPeakSnrDb": 13.1,
       "v1": {
-        "events": 2,
-        "flaggedPct": 8.3,
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "precision": 100,
-        "recall": 100,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 2.5,
-        "durRetentionPct": 86.2,
-        "gtPeakSnrDb": 13.2
+        "meanBgFpPct": 0,
+        "recallPct": 100
       },
       "v2": {
-        "snores": 2,
-        "flaggedPct": 7,
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "precision": 100,
-        "recall": 100,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 2.1,
-        "durRetentionPct": 72.4,
-        "gtPeakSnrDb": 13.2
+        "meanBgFpPct": 0,
+        "precisionPct": 100,
+        "recallPct": 100,
+        "recallCi95Pct": [
+          96.3,
+          100
+        ],
+        "meanDurRetentionPct": 72.4
       }
     },
     {
       "label": "③ 중고소음 (-23 dBFS)",
-      "noiseFloorDbfs": -23,
-      "gtPeakSnrDb": 11.8,
+      "seeds": 50,
+      "totalEvents": 100,
+      "meanFloorDbfs": -22.9,
+      "meanPeakSnrDb": 11.7,
       "v1": {
-        "events": 1,
-        "flaggedPct": 100,
-        "tp": 0,
-        "fp": 1,
-        "fn": 2,
-        "precision": 0,
-        "recall": 0,
-        "bgFpRatePct": 100,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 0,
-        "durRetentionPct": 0,
-        "gtPeakSnrDb": 11.8
+        "meanBgFpPct": 100,
+        "recallPct": 0
       },
       "v2": {
-        "snores": 2,
-        "flaggedPct": 7,
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "precision": 100,
-        "recall": 100,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 2.1,
-        "durRetentionPct": 72.4,
-        "gtPeakSnrDb": 11.8
+        "meanBgFpPct": 0,
+        "precisionPct": 100,
+        "recallPct": 100,
+        "recallCi95Pct": [
+          96.3,
+          100
+        ],
+        "meanDurRetentionPct": 67.7
       }
     },
     {
       "label": "④ 고소음 (-18 dBFS)",
-      "noiseFloorDbfs": -18.4,
-      "gtPeakSnrDb": 9.9,
+      "seeds": 50,
+      "totalEvents": 100,
+      "meanFloorDbfs": -18.3,
+      "meanPeakSnrDb": 9.8,
       "v1": {
-        "events": 1,
-        "flaggedPct": 100,
-        "tp": 0,
-        "fp": 1,
-        "fn": 2,
-        "precision": 0,
-        "recall": 0,
-        "bgFpRatePct": 100,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 0,
-        "durRetentionPct": 0,
-        "gtPeakSnrDb": 9.9
+        "meanBgFpPct": 100,
+        "recallPct": 0
       },
       "v2": {
-        "snores": 2,
-        "flaggedPct": 5.3,
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "precision": 100,
-        "recall": 100,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 1.6,
-        "durRetentionPct": 55.2,
-        "gtPeakSnrDb": 9.9
+        "meanBgFpPct": 0,
+        "precisionPct": 100,
+        "recallPct": 100,
+        "recallCi95Pct": [
+          96.3,
+          100
+        ],
+        "meanDurRetentionPct": 56.4
       }
     },
     {
-      "label": "⑤ 부분붕괴 저SNR (+7.2 dB)",
-      "noiseFloorDbfs": -18.4,
-      "gtPeakSnrDb": 7.2,
+      "label": "⑤ 저SNR 전이 1",
+      "seeds": 50,
+      "totalEvents": 100,
+      "meanFloorDbfs": -18.3,
+      "meanPeakSnrDb": 7.5,
       "v1": {
-        "events": 1,
-        "flaggedPct": 100,
-        "tp": 0,
-        "fp": 1,
-        "fn": 2,
-        "precision": 0,
-        "recall": 0,
-        "bgFpRatePct": 100,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 0,
-        "durRetentionPct": 0,
-        "gtPeakSnrDb": 7.2
+        "meanBgFpPct": 100,
+        "recallPct": 0
       },
       "v2": {
-        "snores": 1,
-        "flaggedPct": 2,
-        "tp": 1,
-        "fp": 0,
-        "fn": 1,
-        "precision": 100,
-        "recall": 50,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 0.4,
-        "durRetentionPct": 13.8,
-        "gtPeakSnrDb": 7.2
+        "meanBgFpPct": 0,
+        "precisionPct": 100,
+        "recallPct": 96,
+        "recallCi95Pct": [
+          90.2,
+          98.4
+        ],
+        "meanDurRetentionPct": 29.2
       }
     },
     {
-      "label": "⑥ 완전붕괴 저SNR (+7.1 dB)",
-      "noiseFloorDbfs": -18.4,
-      "gtPeakSnrDb": 7.1,
+      "label": "⑥ 저SNR 전이 2",
+      "seeds": 50,
+      "totalEvents": 100,
+      "meanFloorDbfs": -18.3,
+      "meanPeakSnrDb": 7,
       "v1": {
-        "events": 1,
-        "flaggedPct": 100,
-        "tp": 0,
-        "fp": 1,
-        "fn": 2,
-        "precision": 0,
-        "recall": 0,
-        "bgFpRatePct": 100,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 0,
-        "durRetentionPct": 0,
-        "gtPeakSnrDb": 7.1
+        "meanBgFpPct": 100,
+        "recallPct": 0
       },
       "v2": {
-        "snores": 0,
-        "flaggedPct": 0.7,
-        "tp": 0,
-        "fp": 0,
-        "fn": 2,
-        "precision": 0,
-        "recall": 0,
-        "bgFpRatePct": 0,
-        "gtTotalDurSec": 2.9,
-        "detDurSec": 0,
-        "durRetentionPct": 0,
-        "gtPeakSnrDb": 7.1
+        "meanBgFpPct": 0,
+        "precisionPct": 100,
+        "recallPct": 40,
+        "recallCi95Pct": [
+          30.9,
+          49.8
+        ],
+        "meanDurRetentionPct": 11.1
+      }
+    },
+    {
+      "label": "⑦ 저SNR 임계 하회",
+      "seeds": 50,
+      "totalEvents": 100,
+      "meanFloorDbfs": -18.3,
+      "meanPeakSnrDb": 6.1,
+      "v1": {
+        "meanBgFpPct": 100,
+        "recallPct": 0
+      },
+      "v2": {
+        "meanBgFpPct": 0,
+        "precisionPct": 0,
+        "recallPct": 0,
+        "recallCi95Pct": [
+          0,
+          3.7
+        ],
+        "meanDurRetentionPct": 0
       }
     }
   ],
@@ -846,7 +837,7 @@
     "count": 14,
     "minGroupSampleN": 5,
     "summary": {
-      "avgScore": 83.4,
+      "avgScore": 82.8,
       "avgMood": 3.29,
       "avgSleepHours": 6.69,
       "avgEfficiency": 91.7,
@@ -1046,9 +1037,9 @@
       {
         "priority": "HIGH",
         "category": "카페인 관리 · Gardiner 2023 (메타분석)",
-        "title": "내일 카페인 참고 컷오프: 13:54 이전 (150mg · 취침 00:37 · 35mg 참고선)",
-        "evidence": "오후 4시 이후 섭취일(n=5) vs 미섭취일(n=9) 기상 컨디션 차이 -1.69점(2.2점 vs 3.89점, 최소 표본 n≥5 충족). 평균 취침(00:37) 기준 150mg 음료는 13:54 이전이 35mg 참고선이며, Gardiner(2023) 기준 107mg(8.8h 전)은 15:49, 217.5mg(13.2h 전)은 11:25입니다.",
-        "action": "13:54 이후에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)"
+        "title": "약동학 모델 참고 컷오프: 13:54 이전 (150mg · 취침 00:37 · 35mg 기준)",
+        "evidence": "① 기록 비교(기준 16:00): 오후 4시 이후 섭취일(n=5)은 미섭취일(n=9)보다 기상 컨디션이 1.69점 낮았습니다(2.2 vs 3.89점, 양군 n≥5 충족). ② 약동학 모델 계산(기준 13:54): 평균 취침(00:37)·반감기(5h)·150mg 가정에서 35mg 아래로 내려가는 모델 계산 시각은 13:54이며(데이터 실측 컷오프 아님), Gardiner(2023) 107mg(8.8h 전)은 15:49, 217.5mg(13.2h 전)은 11:25입니다.",
+        "action": "오후 늦은 시간(13:54~16:00 이후)에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)"
       },
       {
         "priority": "MEDIUM",

@@ -98,6 +98,7 @@
       frameDurSec: durSec,
       hopSize,
       fftSize,
+      windowDurMs: Math.round((fftSize / sr) * 10000) / 10,
       binHz: sr / fftSize,
       halfBins: fftSize >> 1,
       hann
@@ -196,6 +197,7 @@
       sampleRate: ctx.sampleRate,
       fftSize: ctx.fftSize,
       hopSize: ctx.hopSize,
+      windowDurMs: ctx.windowDurMs,
       binHz: Math.round(ctx.binHz * 100) / 100,
       durationSec: Math.round((samples.length / ctx.sampleRate) * 10) / 10,
       frameDurSec: ctx.frameDurSec
@@ -352,7 +354,7 @@
 
       // Exhaustive partition of snore candidates (avgLow + avgMid + avgHigh = 1.0 over 80~4000 Hz):
       // - avgLow >= 0.72           -> 저주파 우세형 (80~500 Hz >= 72%)
-      // - 0.45 <= avgLow < 0.72    -> 중·고주파 동반형 (>500 Hz = 1 - avgLow > 28%)
+      // - 0.45 <= avgLow < 0.72    -> 중주파 동반형 (500~4000 Hz > 28%와 동치)
       // Acoustic labels only (no anatomical obstruction site claim without sleep endoscopy).
       if (
         durationSec >= 0.4 &&
@@ -365,7 +367,7 @@
         snoreSubtype =
           avgLow >= 0.72
             ? '저주파 우세 (80~500Hz ≥72%)'
-            : '중주파 동반 (>500Hz >28%)';
+            : '중주파 동반 (avgLow<0.72, >500Hz >28% 동치)';
         label = avgLow >= 0.72 ? '코골이 (저주파 우세)' : '코골이 (중주파 동반)';
       } else if (
         durationSec >= 0.35 &&
@@ -471,6 +473,7 @@
       sampleRate: extracted.sampleRate,
       fftSize: extracted.fftSize,
       hopSize: extracted.hopSize,
+      windowDurMs: extracted.windowDurMs,
       binHz: extracted.binHz,
       durationSec: extracted.durationSec,
       frames: extracted.frames,
@@ -485,16 +488,18 @@
   }
 
   /**
-   * Deterministic synthetic sleep audio scenarios (8,000 Hz PCM16) for reproducible regression testing.
+   * Deterministic synthetic sleep audio scenarios (default 8,000 Hz; supports custom options.sampleRate & options.seed
+   * for multi-rate 44.1/48 kHz validation and multi-seed Monte Carlo SNR sweeps).
    */
   function generateSyntheticScenario(scenarioName, durationSec, options) {
     const opts = options || {};
-    const sr = 8000;
+    const sr = typeof opts.sampleRate === 'number' && opts.sampleRate >= 8000 ? opts.sampleRate : 8000;
     const dur = durationSec || (scenarioName === 'apnea_pause' ? 40 : 30);
     const totalSamples = Math.round(sr * dur);
     const samples = new Float32Array(totalSamples);
     const seedMap = { quiet: 101, snoring: 202, fan_noise: 303, restless: 404, apnea_pause: 505 };
-    const rng = createRng(seedMap[scenarioName] || 404);
+    const seed = typeof opts.seed === 'number' ? opts.seed : seedMap[scenarioName] || 404;
+    const rng = createRng(seed);
 
     function addBroadbandNoise(amplitude) {
       let b0 = 0;

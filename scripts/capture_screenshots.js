@@ -56,7 +56,7 @@ function runEdgeCapture(args) {
 
 const targets = [
   { file: '01_dashboard.png', query: '?tab=dashboard&syncAudio=1', size: '1440,1220' },
-  { file: '02_caffeine.png', query: '?tab=caffeine', size: '1440,1360' },
+  { file: '02_caffeine.png', query: '?tab=caffeine', size: '1440,1460' },
   { file: '03_audio_fan_v1v2.png', query: '?tab=audio&scenario=fan_noise', size: '1440,1280' },
   { file: '04_audio_snoring.png', query: '?tab=audio&scenario=snoring', size: '1440,1460' },
   { file: '05_insights.png', query: '?tab=insights', size: '1440,1580' },

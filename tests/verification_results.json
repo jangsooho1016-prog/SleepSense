@@ -1,0 +1,735 @@
+{
+  "executedAt": "2026-12-08T11:43:03.810Z",
+  "tests": [
+    {
+      "name": "Bateman PK oral absorption peaks around Tmax ~45-48 min (not instantaneous at t=0)",
+      "status": "PASS",
+      "detail": "t=0:0.0mg, t=15m:100.4mg, t=45m(peak):134.5mg, t=5h:77.3mg"
+    },
+    {
+      "name": "Cross-midnight bedtime timeline & residual caffeine (01:30 bedtime)",
+      "status": "PASS",
+      "detail": "timeInBed=340m, bedtimeResidual=77.3 mg"
+    },
+    {
+      "name": "Gardiner (2023) exact benchmarks: 8.8h (107mg) & 13.2h (217.5mg) cutoffs",
+      "status": "PASS",
+      "detail": "107mg(8.8h)=14:42, 217.5mg(13.2h)=10:18"
+    },
+    {
+      "name": "Bateman 35mg cutoff converges with Gardiner 8.8h for 107mg coffee",
+      "status": "PASS",
+      "detail": "107mg -> <=35mg requires 8.3h (cutoff 15:13)"
+    },
+    {
+      "name": "Korean MFDS / brand beverage presets reflect official domestic caffeine contents",
+      "status": "PASS",
+      "detail": "americano=150, coldbrew=155, monster=100, hot6=60, decaf=10"
+    },
+    {
+      "name": "WAV PCM16 encode/decode round-trip matches sample rate & duration",
+      "status": "PASS",
+      "detail": "decoded 240000 samples @ 8000 Hz"
+    },
+    {
+      "name": "Audio v2.1: quiet scenario produces 0 false alarms",
+      "status": "PASS",
+      "detail": "quietRatio=100%"
+    },
+    {
+      "name": "Audio v2.1: snoring scenario detects 6 palatal snores & 2 movements",
+      "status": "PASS",
+      "detail": "snore=6/6 (palatal=6), movement=2/2"
+    },
+    {
+      "name": "Audio v2.1 vs v1: fan_noise eliminates false-positive explosion",
+      "status": "PASS",
+      "detail": "v1 flagged=100% -> v2 flagged=7%, snores=2/2"
+    },
+    {
+      "name": "Audio v2.1: restless scenario separates snores, movements, and ambient",
+      "status": "PASS",
+      "detail": "snore=2/2, mov=3/3, amb=1/1"
+    },
+    {
+      "name": "Audio v2.1: apnea_pause detects >=10s snoring interruption-resumption pattern & mixed band",
+      "status": "PASS",
+      "detail": "pause=1 (13s, surge +8.9dB), mixedSnores=2"
+    },
+    {
+      "name": "SleepScorer & NSF (Hirshkowitz 2015 / Ohayon 2017) distinguishes optimal vs disrupted nights",
+      "status": "PASS",
+      "detail": "good=99(NSF 3/3), bad=43(NSF 0/3)"
+    },
+    {
+      "name": "SleepScorer boundary clamping (extreme inputs never produce negative scores)",
+      "status": "PASS",
+      "detail": "clamped score=0, totalSleepMin=0"
+    },
+    {
+      "name": "Phillips (2017) exact SRI (-100 + 200P): identical=100.0, 12h shift (P=0.333) yields negative/low score",
+      "status": "PASS",
+      "detail": "identical=100, non-overlapping 8h shift=-33.3 (P=33.3%)"
+    },
+    {
+      "name": "Social Jetlag (Wittmann 2006): 2h weekend shift yields SJL = 120 min",
+      "status": "PASS",
+      "detail": "MSW=03:00, MSF=05:00, SJL=120m"
+    },
+    {
+      "name": "Insights engine computes fact-checked SRI (-100+200P), SJL, correlations, and 8 references",
+      "status": "PASS",
+      "detail": "avg=82.6, SRI=85 (P=92.5%), SJL=88m, r=-0.84, cutoff=13:54"
+    },
+    {
+      "name": "Lifestyle factors include updated evidence timings (3h meal, 1h vigorous exercise, 18-20C thermal, Lovato nap)",
+      "status": "PASS",
+      "detail": "factors=7, napCitation=Lovato & Lack 2010"
+    }
+  ],
+  "audioBenchmark": [
+    {
+      "scenario": "quiet",
+      "label": "조용한 숙면 환경",
+      "groundTruth": {
+        "snores": 0,
+        "movements": 0,
+        "ambient": 0,
+        "pauses": 0
+      },
+      "v1": {
+        "detectedCount": 0,
+        "flaggedFrameRatioPct": 0,
+        "quietRatioPct": 100
+      },
+      "v2": {
+        "noiseFloorDbfs": -53.6,
+        "snoreCount": 0,
+        "palatalSnoreCount": 0,
+        "mixedSnoreCount": 0,
+        "movementCount": 0,
+        "ambientCount": 0,
+        "pauseCount": 0,
+        "pauseEvents": [],
+        "flaggedFrameRatioPct": 0,
+        "quietRatioPct": 100,
+        "events": []
+      }
+    },
+    {
+      "scenario": "snoring",
+      "label": "반복 코골이 + 뒤척임",
+      "groundTruth": {
+        "snores": 6,
+        "movements": 2,
+        "ambient": 0,
+        "pauses": 0
+      },
+      "v1": {
+        "detectedCount": 8,
+        "flaggedFrameRatioPct": 21.7,
+        "quietRatioPct": 78.3
+      },
+      "v2": {
+        "noiseFloorDbfs": -51.7,
+        "snoreCount": 6,
+        "palatalSnoreCount": 6,
+        "mixedSnoreCount": 0,
+        "movementCount": 2,
+        "ambientCount": 0,
+        "pauseCount": 0,
+        "pauseEvents": [],
+        "flaggedFrameRatioPct": 30.7,
+        "quietRatioPct": 69.3,
+        "events": [
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 2.1,
+            "endSec": 3.2,
+            "durationSec": 1.1,
+            "peakDb": -22.2,
+            "peakSnrDb": 29.5,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 141
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 6.5,
+            "endSec": 7.9,
+            "durationSec": 1.4,
+            "peakDb": -20.9,
+            "peakSnrDb": 30.8,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 141
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 10.8,
+            "endSec": 12.1,
+            "durationSec": 1.3,
+            "peakDb": -20,
+            "peakSnrDb": 31.7,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0.01,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 148
+          },
+          {
+            "type": "movement",
+            "label": "뒤척임/움직임",
+            "snoreSubtype": null,
+            "startSec": 13.2,
+            "endSec": 13.9,
+            "durationSec": 0.7,
+            "peakDb": -18.4,
+            "peakSnrDb": 33.3,
+            "avgLowBandRatio": 0.01,
+            "avgMidBandRatio": 0.14,
+            "avgSpectralFlatness": 0.34,
+            "avgPeakFreqHz": 3241
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 15.7,
+            "endSec": 17.1,
+            "durationSec": 1.4,
+            "peakDb": -22,
+            "peakSnrDb": 29.7,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 156
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 20.4,
+            "endSec": 21.7,
+            "durationSec": 1.3,
+            "peakDb": -21.1,
+            "peakSnrDb": 30.6,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0.01,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 156
+          },
+          {
+            "type": "movement",
+            "label": "뒤척임/움직임",
+            "snoreSubtype": null,
+            "startSec": 23.1,
+            "endSec": 23.7,
+            "durationSec": 0.6,
+            "peakDb": -19.2,
+            "peakSnrDb": 32.5,
+            "avgLowBandRatio": 0.01,
+            "avgMidBandRatio": 0.14,
+            "avgSpectralFlatness": 0.36,
+            "avgPeakFreqHz": 3339
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 25.1,
+            "endSec": 26.5,
+            "durationSec": 1.4,
+            "peakDb": -19.9,
+            "peakSnrDb": 31.8,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 164
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "fan_noise",
+      "label": "선풍기 배경소음 + 간헐 코골이 (v1/v2 비교 핵심)",
+      "groundTruth": {
+        "snores": 2,
+        "movements": 0,
+        "ambient": 0,
+        "pauses": 0
+      },
+      "v1": {
+        "detectedCount": 1,
+        "flaggedFrameRatioPct": 100,
+        "quietRatioPct": 0
+      },
+      "v2": {
+        "noiseFloorDbfs": -23,
+        "snoreCount": 2,
+        "palatalSnoreCount": 2,
+        "mixedSnoreCount": 0,
+        "movementCount": 0,
+        "ambientCount": 0,
+        "pauseCount": 0,
+        "pauseEvents": [],
+        "flaggedFrameRatioPct": 7,
+        "quietRatioPct": 93,
+        "events": [
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 7.7,
+            "endSec": 8.8,
+            "durationSec": 1.1,
+            "peakDb": -11.5,
+            "peakSnrDb": 11.5,
+            "avgLowBandRatio": 0.93,
+            "avgMidBandRatio": 0.05,
+            "avgSpectralFlatness": 0.05,
+            "avgPeakFreqHz": 148
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 19.7,
+            "endSec": 20.7,
+            "durationSec": 1,
+            "peakDb": -11.2,
+            "peakSnrDb": 11.8,
+            "avgLowBandRatio": 0.93,
+            "avgMidBandRatio": 0.04,
+            "avgSpectralFlatness": 0.04,
+            "avgPeakFreqHz": 141
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "restless",
+      "label": "뒤척임 · 외부소음 혼합 (얕은 수면)",
+      "groundTruth": {
+        "snores": 2,
+        "movements": 3,
+        "ambient": 1,
+        "pauses": 0
+      },
+      "v1": {
+        "detectedCount": 5,
+        "flaggedFrameRatioPct": 10.7,
+        "quietRatioPct": 89.3
+      },
+      "v2": {
+        "noiseFloorDbfs": -50.1,
+        "snoreCount": 2,
+        "palatalSnoreCount": 2,
+        "mixedSnoreCount": 0,
+        "movementCount": 3,
+        "ambientCount": 1,
+        "pauseCount": 0,
+        "pauseEvents": [],
+        "flaggedFrameRatioPct": 15.7,
+        "quietRatioPct": 84.3,
+        "events": [
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 4.1,
+            "endSec": 5.1,
+            "durationSec": 1,
+            "peakDb": -22.7,
+            "peakSnrDb": 27.4,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 156
+          },
+          {
+            "type": "movement",
+            "label": "뒤척임/움직임",
+            "snoreSubtype": null,
+            "startSec": 8.5,
+            "endSec": 9.3,
+            "durationSec": 0.8,
+            "peakDb": -17.7,
+            "peakSnrDb": 32.4,
+            "avgLowBandRatio": 0.01,
+            "avgMidBandRatio": 0.14,
+            "avgSpectralFlatness": 0.36,
+            "avgPeakFreqHz": 3099
+          },
+          {
+            "type": "movement",
+            "label": "뒤척임/움직임",
+            "snoreSubtype": null,
+            "startSec": 14,
+            "endSec": 14.9,
+            "durationSec": 0.9,
+            "peakDb": -17.8,
+            "peakSnrDb": 32.3,
+            "avgLowBandRatio": 0.01,
+            "avgMidBandRatio": 0.12,
+            "avgSpectralFlatness": 0.35,
+            "avgPeakFreqHz": 3554
+          },
+          {
+            "type": "ambient",
+            "label": "외부 소음",
+            "snoreSubtype": null,
+            "startSec": 18.5,
+            "endSec": 18.7,
+            "durationSec": 0.2,
+            "peakDb": -22.5,
+            "peakSnrDb": 27.6,
+            "avgLowBandRatio": 0.05,
+            "avgMidBandRatio": 0.69,
+            "avgSpectralFlatness": 0.25,
+            "avgPeakFreqHz": 719
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 22.1,
+            "endSec": 23.2,
+            "durationSec": 1.1,
+            "peakDb": -22.2,
+            "peakSnrDb": 27.9,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 148
+          },
+          {
+            "type": "movement",
+            "label": "뒤척임/움직임",
+            "snoreSubtype": null,
+            "startSec": 26.2,
+            "endSec": 26.9,
+            "durationSec": 0.7,
+            "peakDb": -18.5,
+            "peakSnrDb": 31.6,
+            "avgLowBandRatio": 0.01,
+            "avgMidBandRatio": 0.16,
+            "avgSpectralFlatness": 0.36,
+            "avgPeakFreqHz": 3500
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "apnea_pause",
+      "label": "10초+ 코골이 중단 후 재개 (참고 패턴)",
+      "groundTruth": {
+        "snores": 6,
+        "movements": 0,
+        "ambient": 0,
+        "pauses": 1
+      },
+      "v1": {
+        "detectedCount": 6,
+        "flaggedFrameRatioPct": 12.8,
+        "quietRatioPct": 87.3
+      },
+      "v2": {
+        "noiseFloorDbfs": -51.7,
+        "snoreCount": 6,
+        "palatalSnoreCount": 4,
+        "mixedSnoreCount": 2,
+        "movementCount": 0,
+        "ambientCount": 0,
+        "pauseCount": 1,
+        "pauseEvents": [
+          {
+            "type": "pause",
+            "label": "10초+ 코골이 중단 후 재개 (참고 패턴)",
+            "startSec": 11.6,
+            "endSec": 24.6,
+            "durationSec": 13,
+            "resumptionPeakDb": -14,
+            "surgeDb": 8.9
+          }
+        ],
+        "flaggedFrameRatioPct": 18.3,
+        "quietRatioPct": 81.8,
+        "events": [
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 2.1,
+            "endSec": 3.2,
+            "durationSec": 1.1,
+            "peakDb": -22.9,
+            "peakSnrDb": 28.8,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 148
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 6.3,
+            "endSec": 7.4,
+            "durationSec": 1.1,
+            "peakDb": -22.6,
+            "peakSnrDb": 29.1,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 148
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 10.5,
+            "endSec": 11.6,
+            "durationSec": 1.1,
+            "peakDb": -22.9,
+            "peakSnrDb": 28.8,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 141
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (혼합형)",
+            "snoreSubtype": "혼합/광대역 (>500Hz 포함)",
+            "startSec": 24.6,
+            "endSec": 26.2,
+            "durationSec": 1.6,
+            "peakDb": -14,
+            "peakSnrDb": 37.7,
+            "avgLowBandRatio": 0.63,
+            "avgMidBandRatio": 0.37,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 156
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (혼합형)",
+            "snoreSubtype": "혼합/광대역 (>500Hz 포함)",
+            "startSec": 29.8,
+            "endSec": 31.1,
+            "durationSec": 1.3,
+            "peakDb": -19.7,
+            "peakSnrDb": 32,
+            "avgLowBandRatio": 0.68,
+            "avgMidBandRatio": 0.31,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 148
+          },
+          {
+            "type": "snore",
+            "label": "코골이 (구개형)",
+            "snoreSubtype": "구개형 (<500Hz)",
+            "startSec": 34.3,
+            "endSec": 35.4,
+            "durationSec": 1.1,
+            "peakDb": -22.1,
+            "peakSnrDb": 29.6,
+            "avgLowBandRatio": 0.99,
+            "avgMidBandRatio": 0,
+            "avgSpectralFlatness": 0.01,
+            "avgPeakFreqHz": 148
+          }
+        ]
+      }
+    }
+  ],
+  "historySummary": {
+    "count": 14,
+    "summary": {
+      "avgScore": 82.6,
+      "avgSleepHours": 6.69,
+      "avgEfficiency": 91.7,
+      "avgResidualCaffeine": 35,
+      "avgLatencyMin": 21,
+      "avgBedTimeStr": "00:37",
+      "bedtimeStdMin": 44,
+      "nsfAllPassDays": 9
+    },
+    "sri": {
+      "score": 85,
+      "rawMatchPct": 92.5,
+      "label": "양호 (주말 변동 존재)",
+      "level": "good",
+      "pairs": 13,
+      "citation": "Phillips et al. (2017), Scientific Reports"
+    },
+    "socialJetlag": {
+      "sjlMin": 88,
+      "sjlHours": 1.5,
+      "mswStr": "04:00",
+      "msfStr": "05:28",
+      "workDays": 10,
+      "freeDays": 4,
+      "label": "주의 (주말 리듬 이동)",
+      "level": "fair",
+      "citation": "Wittmann et al. (2006), Chronobiology International"
+    },
+    "correlations": [
+      {
+        "id": "caffeine",
+        "label": "취침 시 잔존 카페인(mg)",
+        "r": -0.84,
+        "direction": "negative",
+        "interpretation": "매우 강한 상관 (r = -0.84)"
+      },
+      {
+        "id": "duration",
+        "label": "총 수면 시간(시간)",
+        "r": 0.96,
+        "direction": "positive",
+        "interpretation": "매우 강한 상관 (r = +0.96)"
+      },
+      {
+        "id": "snore",
+        "label": "수면 중 코골이 횟수",
+        "r": -0.83,
+        "direction": "negative",
+        "interpretation": "매우 강한 상관 (r = -0.83)"
+      },
+      {
+        "id": "lifestyle",
+        "label": "취침 전 방해 요인 개수",
+        "r": -0.88,
+        "direction": "negative",
+        "interpretation": "매우 강한 상관 (r = -0.88)"
+      }
+    ],
+    "factorImpacts": [
+      {
+        "id": "highSnoring",
+        "label": "코골이 빈번 (4회 이상 감지)",
+        "daysWith": 3,
+        "daysWithout": 11,
+        "avgWith": 58,
+        "avgWithout": 89.4,
+        "deltaScore": -31.4,
+        "extraNote": "음향 안정도 및 수면 연속성 저하 동반"
+      },
+      {
+        "id": "lateMeal",
+        "label": "취침 3시간 이내 야식 · 과식",
+        "daysWith": 3,
+        "daysWithout": 11,
+        "avgWith": 58,
+        "avgWithout": 89.4,
+        "deltaScore": -31.4,
+        "extraNote": "취침 3시간 이내 식사는 야간 각성(WASO) 증가와 수면 분절과 연관됩니다."
+      },
+      {
+        "id": "highStress",
+        "label": "높은 스트레스 · 시험 압박",
+        "daysWith": 4,
+        "daysWithout": 10,
+        "avgWith": 65.5,
+        "avgWithout": 89.5,
+        "deltaScore": -24,
+        "extraNote": "교감신경 항진과 각성도 상승으로 얕은 수면과 중간 각성 빈도가 증가합니다."
+      },
+      {
+        "id": "poorThermal",
+        "label": "침실 열환경 불량 (과열 · 한랭)",
+        "daysWith": 2,
+        "daysWithout": 12,
+        "avgWith": 63.5,
+        "avgWithout": 85.8,
+        "deltaScore": -22.3,
+        "extraNote": "권장 침실 온도(약 18~20°C, 침구 조건별 차이)를 크게 벗어나면 서파수면(SWS)과 REM 비율이 저하됩니다."
+      },
+      {
+        "id": "lateCaffeine",
+        "label": "오후 4시 이후 카페인 섭취",
+        "daysWith": 5,
+        "daysWithout": 9,
+        "avgWith": 69.2,
+        "avgWithout": 90.1,
+        "deltaScore": -20.9,
+        "extraNote": "입면 시간 평균 +20.6분 지연"
+      },
+      {
+        "id": "alcohol",
+        "label": "취침 전 음주 (맥주 · 소주 등)",
+        "daysWith": 2,
+        "daysWithout": 12,
+        "avgWith": 65.5,
+        "avgWithout": 85.5,
+        "deltaScore": -20,
+        "extraNote": "입면 착시와 달리 REM 수면을 억제하고 후반부 각성과 코골이를 악화시킵니다."
+      },
+      {
+        "id": "lateScreen",
+        "label": "취침 전 1시간 발광 화면 · 스마트폰",
+        "daysWith": 6,
+        "daysWithout": 8,
+        "avgWith": 73.3,
+        "avgWithout": 89.6,
+        "deltaScore": -16.3,
+        "extraNote": "야간 단파장 화면 노출은 멜라토닌 리듬을 약 1.5시간 지연시키고 REM을 줄입니다."
+      }
+    ],
+    "cutoffGuide": {
+      "cutoffMin": 834,
+      "cutoffTime": "13:54",
+      "hoursBeforeBed": 10.7,
+      "targetThresholdMg": 35
+    },
+    "gardinerCutoff": {
+      "standard107CutoffTime": "15:49",
+      "highDose217CutoffTime": "11:25",
+      "pooledTstChangeMin": -45,
+      "pooledSeChangePct": -7,
+      "pooledSolChangeMin": 9,
+      "pooledWasoChangeMin": 12,
+      "exposureBand": "주의 (문헌 8.8h 기준선 초과)",
+      "citation": "Gardiner et al. (2023), Sleep Medicine Reviews"
+    },
+    "recommendations": [
+      {
+        "priority": "HIGH",
+        "category": "카페인 관리 · Gardiner 2023",
+        "title": "내일 카페인 컷오프: 13:54 이전으로 제한 (35mg 기준)",
+        "evidence": "오후 4시 이후 카페인 섭취일(5일)의 평균 점수가 20.9점 낮았고(69.2점 vs 90.1점), 입면 시간 평균 +20.6분 지연. Gardiner et al.(2023) 메타분석 기준 표준 커피(107 mg)는 취침 8.8시간 전(15:49), 고용량(217.5 mg)은 13.2시간 전(11:25) 이전이 권장됩니다.",
+        "action": "13:54 이후에는 디카페인 커피(약 10 mg)나 보리차·루이보스 같은 무카페인 음료로 전환해 보세요."
+      },
+      {
+        "priority": "HIGH",
+        "category": "음향 · REM 보호 · Gardiner 2025",
+        "title": "음주와 코골이 동반 악화 차단 및 수면 자세 교정",
+        "evidence": "코골이 빈번일의 평균 점수가 31.4점 하락했고 음주 동반일이 2일 확인되었습니다. 알코올은 입면을 앞당기는 듯 보이나 REM 수면을 억제하고 후반부 각성·코골이를 악화시킵니다(Gardiner et al., 2025).",
+        "action": "취침 3시간 전 금주를 지키고, 옆으로 누워 자는 자세(측와위)와 기도 압박을 줄이는 베개 높이를 점검하세요."
+      },
+      {
+        "priority": "MEDIUM",
+        "category": "취침 전 습관 · Chung 2020",
+        "title": "최대 습관 방해 요인 '취침 3시간 이내 야식 · 과식' 줄이기",
+        "evidence": "발생일(3일) 평균 58점으로 미발생일(89.4점) 대비 -31.4점 차이가 났습니다.",
+        "action": "Chung et al.(2020) 기준 취침 3시간 이내 식사는 야간 각성(WASO)을 늘립니다. 저녁 식사를 최소 3시간 전 마무리해 보세요."
+      },
+      {
+        "priority": "HIGH",
+        "category": "생체리듬 정합 · Phillips 2017 · Wittmann 2006",
+        "title": "수면 규칙성(SRI 85) 개선 및 사회적 시차(88분) 축소",
+        "evidence": "현재 SRI는 85점(양호 (주말 변동 존재)), 평일 수면 중간점(MSW 04:00)과 주말(MSF 05:28) 차이는 88분입니다. Phillips et al.(2017)은 대학생의 불규칙한 수면이 생체시계를 지연시키고 학업 성취를 낮춘다고 보고했습니다.",
+        "action": "주말에도 평일 기상 시각과의 차이를 45분 이내로 유지하고, 기상 직후 15분 이상 자연광을 쬐어 생체시계를 고정하세요."
+      }
+    ],
+    "referenceCount": 8
+  }
+}

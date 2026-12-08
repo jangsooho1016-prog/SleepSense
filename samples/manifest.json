@@ -1,0 +1,77 @@
+[
+  {
+    "scenario": "quiet",
+    "filename": "sample_quiet_night.wav",
+    "bytes": 480044,
+    "sampleRate": 8000,
+    "durationSec": 30,
+    "groundTruth": {
+      "snores": 0,
+      "movements": 0,
+      "ambient": 0,
+      "pauses": 0,
+      "label": "조용한 숙면 환경",
+      "description": "디지털 배경 음량 약 -53.6 dBFS의 조용한 침실 테스트 샘플입니다."
+    }
+  },
+  {
+    "scenario": "snoring",
+    "filename": "sample_snoring_night.wav",
+    "bytes": 480044,
+    "sampleRate": 8000,
+    "durationSec": 30,
+    "groundTruth": {
+      "snores": 6,
+      "movements": 2,
+      "ambient": 0,
+      "pauses": 0,
+      "label": "반복 코골이 + 뒤척임",
+      "description": "주기적 저주파 구개형 코골이 6회와 고주파 이불 뒤척임 2회가 포함된 샘플입니다."
+    }
+  },
+  {
+    "scenario": "fan_noise",
+    "filename": "sample_fan_noise_night.wav",
+    "bytes": 480044,
+    "sampleRate": 8000,
+    "durationSec": 30,
+    "groundTruth": {
+      "snores": 2,
+      "movements": 0,
+      "ambient": 0,
+      "pauses": 0,
+      "label": "선풍기 배경소음 + 간헐 코골이 (v1/v2 비교 핵심)",
+      "description": "지속적인 선풍기 소음(약 -23.0 dBFS) 속에서 실제 코골이 2회만 발생하는 오탐지 검증 테스트입니다."
+    }
+  },
+  {
+    "scenario": "restless",
+    "filename": "sample_restless_night.wav",
+    "bytes": 480044,
+    "sampleRate": 8000,
+    "durationSec": 30,
+    "groundTruth": {
+      "snores": 2,
+      "movements": 3,
+      "ambient": 1,
+      "pauses": 0,
+      "label": "뒤척임 · 외부소음 혼합 (얕은 수면)",
+      "description": "뒤척임 3회, 코골이 2회, 외부 충격음 1회가 혼재된 얕은 수면 샘플입니다."
+    }
+  },
+  {
+    "scenario": "apnea_pause",
+    "filename": "sample_apnea_pause_night.wav",
+    "bytes": 640044,
+    "sampleRate": 8000,
+    "durationSec": 40,
+    "groundTruth": {
+      "snores": 6,
+      "movements": 0,
+      "ambient": 0,
+      "pauses": 1,
+      "label": "10초+ 코골이 중단 후 재개 (참고 패턴)",
+      "description": "연속 코골이 후 13초 중단 뒤 강한 혼합 대역 재개 코골이가 나타나는 검증 샘플입니다(의학적 무호흡 진단 아님)."
+    }
+  }
+]

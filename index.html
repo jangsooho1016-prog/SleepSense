@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SleepSense — 카페인·음향 기반 로컬 수면 품질 분석기</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside class="sidebar" aria-label="주 내비게이션">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
+            <path d="M15 6v3M18 5v5M21 7v1" />
+          </svg>
+        </span>
+        <span class="brand-name">SleepSense</span>
+        <span class="brand-sub">v1.0</span>
+      </div>
+
+      <div class="nav-section-label">분석 메뉴</div>
+      <nav class="nav-list" role="tablist">
+        <button class="nav-item active" data-tab="dashboard" role="tab" aria-selected="true">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>수면 기록</span>
+          </span>
+          <span class="nav-meta" id="navMetaLogs">14일</span>
+        </button>
+
+        <button class="nav-item" data-tab="caffeine" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 8h1a4 4 0 0 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+              <line x1="6" y1="2" x2="6" y2="4" />
+              <line x1="10" y1="2" x2="10" y2="4" />
+              <line x1="14" y1="2" x2="14" y2="4" />
+            </svg>
+            <span>카페인 · 요인</span>
+          </span>
+          <span class="nav-meta" id="navMetaCaf">51.3mg</span>
+        </button>
+
+        <button class="nav-item" data-tab="audio" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12h3l2-6 4 12 3-9 2 3h6" />
+            </svg>
+            <span>음향 DSP</span>
+          </span>
+          <span class="nav-meta" id="navMetaAudio">v2</span>
+        </button>
+
+        <button class="nav-item" data-tab="insights" role="tab" aria-selected="false">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            <span>상관 · 처방</span>
+          </span>
+          <span class="nav-meta" id="navMetaRecs">4건</span>
+        </button>
+      </nav>
+
+      <!-- Signature Detail: Bedside Instrument Telemetry Scale -->
+      <div class="nav-section-label">계측 요약</div>
+      <div class="sidebar-telemetry">
+        <div class="telemetry-row">
+          <span class="telemetry-label"><span class="tick-bar accent"></span>카페인 컷오프</span>
+          <span class="telemetry-val" id="sideCutoff">--:--</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label"><span class="tick-bar"></span>규칙성 SRI</span>
+          <span class="telemetry-val" id="sideSri">--</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label"><span class="tick-bar"></span>사회적 시차</span>
+          <span class="telemetry-val" id="sideSjl">--</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label"><span class="tick-bar positive"></span>음향 바닥선</span>
+          <span class="telemetry-val" id="sideNoiseFloor">-- dBFS</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="local-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>로컬 분석 · 음성 외부 전송 없음</span>
+        </div>
+        <div class="sidebar-actions">
+          <button class="btn btn-sm" id="btnExportJson">JSON 저장</button>
+          <button class="btn btn-sm" id="btnResetDemo">샘플 복원</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT WORKSPACE ==================== -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15 14" />
+          </svg>
+          <span id="topbarBreadcrumb">수면 기록</span>
+        </div>
+        <div class="topbar-meta">
+          <span id="topbarStatusRight">반감기 5.0h · 로컬 저장소</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">수면 기록 <span class="page-period">2026년 12월</span></h1>
+              <p class="page-desc">취침과 기상, 낮의 카페인 잔존량, 야간 음향 안정도를 하나의 지표로 추적합니다.</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm" id="btnGoCaffeine">카페인 편집</button>
+              <button class="btn btn-sm" id="btnGoAudio">음향 연동</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <!-- Hero Moment: 14-Day Trend Chart (Full Width) -->
+          <div class="card section-gap">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">최근 수면 점수 및 수면 시간 추이</h2>
+                <p class="card-desc">14일 누적 기록의 수면 점수 곡선(좌축)과 실제 수면 시간 막대(우축)를 함께 비교합니다.</p>
+              </div>
+              <span class="tag" id="historyCountBadge">14일</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="chartSleepTrend"></canvas>
+            </div>
+          </div>
+
+          <!-- Asymmetric Pair: Logger + 4-Axis Live Score -->
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">오늘 수면 입력</h2>
+                  <p class="card-desc">자정 이후 취침 시각도 자동으로 익일 시간축으로 계산됩니다.</p>
+                </div>
+                <span class="tag" id="audioSyncBadge">음향 미연동</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="inputDate">기록 날짜</label>
+                  <input type="date" id="inputDate" />
+                </div>
+                <div class="field">
+                  <label for="inputFeeling">기상 컨디션</label>
+                  <select id="inputFeeling">
+                    <option value="5">5점 · 매우 개운함</option>
+                    <option value="4" selected>4점 · 대체로 개운함</option>
+                    <option value="3">3점 · 보통</option>
+                    <option value="2">2점 · 피곤함</option>
+                    <option value="1">1점 · 극심한 피로</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inputBedTime">취침 시도 시각</label>
+                  <input type="time" id="inputBedTime" value="23:45" />
+                </div>
+                <div class="field">
+                  <label for="inputWakeTime">기상 시각</label>
+                  <input type="time" id="inputWakeTime" value="07:15" />
+                </div>
+                <div class="field">
+                  <label for="inputLatency">입면 소요 (분)</label>
+                  <input type="number" id="inputLatency" min="0" max="240" value="18" />
+                </div>
+                <div class="field">
+                  <label for="inputAwake">중간 각성 (분)</label>
+                  <input type="number" id="inputAwake" min="0" max="240" value="10" />
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:12px;">
+                <label for="inputNote">메모</label>
+                <input type="text" id="inputNote" placeholder="오후 커피 컷오프 준수, 선풍기 가동 등" />
+              </div>
+
+              <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:var(--text-secondary);">
+                  잔존 카페인 <strong class="mono" id="dashResidualCaf" style="color:var(--text);">0.0 mg</strong> · 방해 요인 <strong class="mono" id="dashFactorCount" style="color:var(--text);">0개</strong>
+                </span>
+                <button class="btn btn-primary" id="btnSaveLog">오늘 기록 저장</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">4축 수면 품질 분해 (자체 종합 지수)</h2>
+                  <p class="card-desc">NSF 3기준은 임상 합의 척도이며, 아래 100점 분해는 사용자 이해용 휴리스틱 가중치입니다.</p>
+                </div>
+                <span class="tag" id="previewGradeBadge">-</span>
+              </div>
+
+              <div class="score-hero">
+                <div class="gauge-ring" id="scoreGaugeRing" style="--pct: 80;">
+                  <div class="gauge-inner">
+                    <span class="gauge-num" id="previewTotalScore">--</span>
+                    <span class="gauge-sub">/ 100</span>
+                  </div>
+                </div>
+                <div class="score-summary-text">
+                  <div class="score-headline">
+                    실수면 <span class="mono" id="previewSleepHours">--</span> · 효율 <span class="mono" id="previewEfficiency">--</span>
+                  </div>
+                  <div class="score-meta-line">
+                    침대 체류 <span class="mono" id="previewTimeInBed">--</span> · 잔존 카페인 <span class="mono" id="previewCafMg">--</span>
+                  </div>
+                  <div class="score-bottleneck">
+                    병목 요인: <span id="previewBottleneck" style="color:var(--text);">--</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="nsf-strip" id="nsfCheckStrip"></div>
+
+              <div class="breakdown-list" id="scoreBreakdownList"></div>
+            </div>
+          </div>
+
+          <!-- History Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">누적 수면 로그</h2>
+                <p class="card-desc">변경 사항은 브라우저 LocalStorage에 즉시 보관됩니다.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>날짜</th>
+                    <th>취침 → 기상</th>
+                    <th class="num">실수면</th>
+                    <th class="num">효율</th>
+                    <th class="num">잔존 카페인</th>
+                    <th>음향 감지</th>
+                    <th class="num">요인</th>
+                    <th class="num">점수</th>
+                    <th>메모</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: CAFFEINE & LIFESTYLE ==================== -->
+        <section id="tab-caffeine" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">카페인과 생활 요인</h1>
+              <p class="page-desc">섭취 시각과 개인 반감기를 바탕으로 취침 시점 체내 잔존 카페인을 시뮬레이션합니다.</p>
+            </div>
+            <span class="tag" id="cafRiskBadge">-</span>
+          </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="kpi-card">
+              <div class="kpi-label">오늘 총 카페인 섭취</div>
+              <div class="kpi-value" id="cafTotalMg">0.0 mg</div>
+              <div class="kpi-sub">성인 1일 권장 상한 400.0 mg 기준</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">취침 시점 체내 잔존량</div>
+              <div class="kpi-value" id="cafBedResidual">0.0 mg</div>
+              <div class="kpi-sub">Gardiner(2023) 역산 안정 기준 35.0 mg 미만</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">권장 카페인 컷오프 (150 mg)</div>
+              <div class="kpi-value accent" id="cafCutoffTime">--:--</div>
+              <div class="kpi-sub">Bateman 약동학(Tmax 45m) 35.0 mg 이하 마감 시각</div>
+            </div>
+          </div>
+
+          <div class="grid-asymmetric-rev">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">섭취 기록 및 반감기</h2>
+                  <p class="card-desc">시각을 고른 뒤 음료 프리셋을 눌러 추가합니다.</p>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-bottom:16px;">
+                <div class="field">
+                  <label for="selectSensitivity">카페인 대사 반감기</label>
+                  <select id="selectSensitivity">
+                    <option value="fast">빠름 · 3.5시간</option>
+                    <option value="normal" selected>보통 · 5.0시간</option>
+                    <option value="slow">민감 · 7.0시간</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inputAddTime">섭취 시각</label>
+                  <input type="time" id="inputAddTime" value="16:30" />
+                </div>
+              </div>
+
+              <div class="chip-row" id="beveragePresetChips"></div>
+
+              <div style="display:flex;gap:8px;align-items:flex-end;margin-top:12px;flex-wrap:wrap;">
+                <div class="field" style="flex:1;min-width:140px;">
+                  <label for="inputCustomName">직접 입력 음료</label>
+                  <input type="text" id="inputCustomName" placeholder="바닐라라떼 2샷" />
+                </div>
+                <div class="field" style="width:96px;">
+                  <label for="inputCustomMg">용량 (mg)</label>
+                  <input type="number" id="inputCustomMg" min="0" max="600" value="140" />
+                </div>
+                <button class="btn btn-primary" id="btnAddCustomCaffeine">추가</button>
+              </div>
+
+              <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;font-weight:500;color:var(--text);">오늘 섭취 목록</span>
+                <button class="btn btn-sm" id="btnClearCaffeine">전체 비우기</button>
+              </div>
+              <div class="intake-list" id="caffeineIntakeList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">체내 잔존 카페인 약동학 곡선 (1-구획 경구 모델)</h2>
+                  <p class="card-desc">경구 흡수(Tmax ≈ 45분, ka = 4.6 h⁻¹) + 1차 제거(반감기 h) Bateman 함수 기반</p>
+                </div>
+              </div>
+              <div class="canvas-box">
+                <canvas id="chartCaffeineCurve"></canvas>
+              </div>
+              <div class="meta-impact-grid" id="caffeineMetaImpact"></div>
+              <p class="takeaway-note" id="cafInterpretation"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">비카페인 수면 방해 요인</h2>
+                <p class="card-desc">선택한 항목은 오늘 수면 청정도 점수(20점 만점)와 누적 상관 분석에 반영됩니다.</p>
+              </div>
+              <span class="tag" id="lifestylePenaltyBadge">선택 0개</span>
+            </div>
+            <div class="factor-grid" id="lifestyleFactorGrid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: AUDIO DSP ANALYZER ==================== -->
+        <section id="tab-audio" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">수면 음향 DSP 분석</h1>
+              <p class="page-desc">모든 FFT 주파수 분해와 이벤트 분류는 외부 전송 없이 브라우저 로컬 메모리에서만 처리됩니다.</p>
+            </div>
+            <button class="btn btn-primary" id="btnApplyAudioToToday">오늘 수면 기록에 반영</button>
+          </div>
+
+          <!-- Hero Moment: Audio Timeline Chart First -->
+          <div class="card section-gap">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">음향 데시벨(dBFS) 타임라인 및 감지 이벤트</h2>
+                <p class="card-desc">보정 없는 마이크는 물리 음압(dB SPL)이 아닌 디지털 상대 음량(dBFS)과 배경 대비 SNR(dB)로 분석합니다.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+                  <input type="checkbox" id="toggleShowV1" checked style="accent-color:var(--negative);" />
+                  <span>v1 고정 기준(-26.0 dBFS) 겹쳐 보기</span>
+                </label>
+                <span class="tag" id="audioSourceBadge">분석 준비</span>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="chartAudioTimeline"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-asymmetric-rev">
+            <!-- Input Source Control -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">음향 입력 모드</h2>
+                  <p class="card-desc">시뮬레이션, 로컬 파일 업로드, 실시간 마이크 중 선택합니다.</p>
+                </div>
+              </div>
+
+              <div class="segmented" id="audioModeTabs">
+                <button class="seg-btn active" data-audiomode="sim">검증 시뮬레이션</button>
+                <button class="seg-btn" data-audiomode="file">파일 업로드</button>
+                <button class="seg-btn" data-audiomode="mic">실시간 마이크</button>
+              </div>
+
+              <div id="audioPanel-sim">
+                <div class="chip-row" id="simScenarioButtons">
+                  <button class="chip" data-scenario="quiet">조용한 숙면</button>
+                  <button class="chip" data-scenario="snoring">반복 코골이 · 뒤척임</button>
+                  <button class="chip active" data-scenario="fan_noise">선풍기 소음 · 코골이</button>
+                  <button class="chip" data-scenario="restless">뒤척임 · 외부소음</button>
+                  <button class="chip" data-scenario="apnea_pause">10초+ 코골이 중단 (40s)</button>
+                </div>
+                <p id="simScenarioDesc" style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;"></p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btnPlaySim">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                    <span>오디오 재생</span>
+                  </button>
+                  <button class="btn btn-sm" id="btnDownloadSimWav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>WAV 저장</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="audioPanel-file" style="display:none;">
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
+                  <code>samples/*.wav</code> 테스트 파일이나 직접 녹음한 수면 오디오(.wav, .mp3, .webm)를 불러옵니다.
+                </p>
+                <input type="file" id="inputAudioFile" accept="audio/*" style="width:100%;" />
+                <p id="fileAnalyzeStatus" class="inline-note"></p>
+              </div>
+
+              <div id="audioPanel-mic" style="display:none;">
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
+                  시작 후 처음 3초간 배경소음을 보정한 뒤 수면 음향을 수집합니다. 로컬 HTTP 서버(<code>localhost</code>) 환경에서 마이크 권한이 활성화됩니다.
+                </p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" id="btnStartMic">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <line x1="12" y1="19" x2="12" y2="22" />
+                    </svg>
+                    <span>모니터링 시작</span>
+                  </button>
+                  <button class="btn btn-danger btn-sm" id="btnStopMic" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="6" y="6" width="12" height="12" rx="1.5" />
+                    </svg>
+                    <span>종료 및 분석</span>
+                  </button>
+                </div>
+                <div class="meter-bar"><div class="meter-fill" id="micMeterFill"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+                  <span id="micStatusText">대기 중</span>
+                  <span class="mono" id="micLiveDb">-- dB</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- v1 vs v2 Comparison -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">알고리즘 비교: v1(초기) 대 v2(최종)</h2>
+                  <p class="card-desc">단순 임계값 오탐지 문제를 배경 보정과 FFT 대역 필터로 개선한 결과입니다.</p>
+                </div>
+              </div>
+
+              <div class="compare-grid">
+                <div class="compare-box v1">
+                  <div class="compare-head">
+                    <span class="compare-title">v1 고정 임계값</span>
+                    <span class="tag tag-negative">-26.0 dBFS</span>
+                  </div>
+                  <div class="metric-row"><span>감지 구간 비율</span><strong id="v1FlaggedPct">--</strong></div>
+                  <div class="metric-row"><span>정숙 구간 비율</span><strong id="v1QuietPct">--</strong></div>
+                  <div class="metric-row"><span>감지 이벤트</span><strong id="v1Events">--</strong></div>
+                  <div class="metric-row"><span>유형 분류</span><span style="color:var(--text-muted);">미지원</span></div>
+                </div>
+
+                <div class="compare-box v2">
+                  <div class="compare-head">
+                    <span class="compare-title">v2.1 보정 + FFT</span>
+                    <span class="tag tag-positive">정밀 분류</span>
+                  </div>
+                  <div class="metric-row"><span>배경소음 바닥선</span><strong id="v2NoiseFloor">--</strong></div>
+                  <div class="metric-row"><span>코골이 (구개 · 혼합)</span><strong id="v2Snores">--</strong></div>
+                  <div class="metric-row"><span>뒤척임 · 외부소음</span><strong id="v2MovAmb">--</strong></div>
+                  <div class="metric-row"><span>10초+ 중단 후 재개</span><strong id="v2Pauses">--</strong></div>
+                  <div class="metric-row"><span>정숙 구간 비율</span><strong id="v2QuietPct" style="color:var(--positive);">--</strong></div>
+                </div>
+              </div>
+
+              <p class="takeaway-note" id="v1v2Takeaway"></p>
+            </div>
+          </div>
+
+          <!-- Events Detail Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">감지 이벤트 스펙트럼 상세 (v2)</h2>
+                <p class="card-desc">구간별 최대 데시벨, 신호 대 잡음비(SNR), 저주파 비율, 평탄도, 주 주파수를 표시합니다.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th>분류</th>
+                    <th>구간</th>
+                    <th class="num">지속</th>
+                    <th class="num">최대 음량 (dBFS)</th>
+                    <th class="num">SNR (dB)</th>
+                    <th class="num">저주파 비중</th>
+                    <th class="num">평탄도</th>
+                    <th class="num">주 주파수</th>
+                  </tr>
+                </thead>
+                <tbody id="audioEventsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: INSIGHTS & COACHING ==================== -->
+        <section id="tab-insights" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">상관관계와 개선 처방</h1>
+              <p class="page-desc">누적 수면 기록에서 점수 하락과 연관이 큰 요인을 정량 분석해 내일의 실천 행동을 제안합니다.</p>
+            </div>
+            <button class="btn btn-primary" id="btnCopyAiPrompt">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>AI 상담 프롬프트 복사</span>
+            </button>
+          </div>
+
+          <!-- Circadian Metrics (Phillips 2017 SRI + Wittmann 2006 SJL + NSF Ohayon 2017) -->
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));" id="circadianKpis"></div>
+
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">방해 요인별 평균 수면 점수 하락폭</h2>
+                  <p class="card-desc">요인 발생일과 미발생일의 평균 수면 점수 차이(Δ)를 영향 순으로 정렬했습니다.</p>
+                </div>
+                <span class="tag" id="insightSampleCount">N=14</span>
+              </div>
+              <div class="canvas-box">
+                <canvas id="chartFactorImpact"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">요인별 상관계수 (Pearson r)</h2>
+                  <p class="card-desc">각 변수와 수면 품질 점수 사이의 선형 상관 강도입니다.</p>
+                </div>
+              </div>
+              <div class="corr-grid" id="correlationCards"></div>
+              <p class="inline-note">
+                상관계수 r은 -1.00에서 +1.00 범위이며, 소표본 개인 기록에서는 인과관계가 아닌 경향 참고 지표로 해석합니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="card section-gap">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">내일의 개인 맞춤형 수면 개선 처방</h2>
+                <p class="card-desc">데이터 근거와 우선순위를 함께 제시합니다.</p>
+              </div>
+            </div>
+            <div class="rec-list" id="recommendationsList"></div>
+          </div>
+
+          <!-- Peer-Reviewed Scientific Evidence Reference Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">적용된 수면 과학 문헌 근거</h2>
+                <p class="card-desc">SleepSense의 수식, 임계값, 음향 분류 및 코칭 기준이 참조한 동료심사 논문 8편입니다.</p>
+              </div>
+              <span class="tag">Peer-reviewed · 8편</span>
+            </div>
+            <div class="table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr>
+                    <th style="width:20%;">저자 · 연도</th>
+                    <th style="width:18%;">학술지</th>
+                    <th style="width:36%;">핵심 연구 결과</th>
+                    <th style="width:26%;">SleepSense 반영 기능</th>
+                  </tr>
+                </thead>
+                <tbody id="evidenceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <footer class="footer-note">
+          <span>SleepSense · 국립목포대학교 인공지능활용실습 개인 텀프로젝트</span>
+          <span>본 도구는 생활 습관 개선 참고용이며 수면다원검사(PSG) 등 의학적 진단을 대체하지 않습니다.</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modular UMD Scripts (works seamlessly via both file:// and http://localhost) -->
+  <script src="src/caffeine.js"></script>
+  <script src="src/audioAnalyzer.js"></script>
+  <script src="src/sleepScorer.js"></script>
+  <script src="src/insights.js"></script>
+  <script src="src/sampleData.js"></script>
+  <script src="src/charts.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

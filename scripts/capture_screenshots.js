@@ -59,7 +59,7 @@ const targets = [
   { file: '02_caffeine.png', query: '?tab=caffeine', size: '1440,1360' },
   { file: '03_audio_fan_v1v2.png', query: '?tab=audio&scenario=fan_noise', size: '1440,1280' },
   { file: '04_audio_snoring.png', query: '?tab=audio&scenario=snoring', size: '1440,1460' },
-  { file: '05_insights.png', query: '?tab=insights', size: '1440,1440' },
+  { file: '05_insights.png', query: '?tab=insights', size: '1440,1580' },
   { file: '06_audio_apnea_pause.png', query: '?tab=audio&scenario=apnea_pause', size: '1440,1440' }
 ];
 

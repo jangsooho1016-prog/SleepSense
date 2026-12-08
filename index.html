@@ -297,7 +297,7 @@
             <div class="kpi-card">
               <div class="kpi-label">취침 시점 체내 잔존량</div>
               <div class="kpi-value" id="cafBedResidual">0.0 mg</div>
-              <div class="kpi-sub">Gardiner(2023) 역산 참고 기준 35.0 mg 미만</div>
+              <div class="kpi-sub">Gardiner(2023) 두 기준(32.6~36.0mg) 사이 반올림 35.0 mg 참고선</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">참고 카페인 컷오프 (150 mg)</div>
@@ -310,12 +310,12 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">섭취 기록 및 반감기</h2>
-                  <p class="card-desc">시각을 고른 뒤 음료 프리셋을 눌러 추가합니다.</p>
+                  <h2 class="card-title">섭취 기록 및 반감기 안내</h2>
+                  <p class="card-desc">대사 요인 체크로 반감기 기본값을 추천받은 뒤, 시각과 음료 프리셋을 추가합니다.</p>
                 </div>
               </div>
 
-              <div class="form-grid" style="margin-bottom:16px;">
+              <div class="form-grid" style="margin-bottom:10px;">
                 <div class="field">
                   <label for="selectSensitivity">카페인 대사 반감기</label>
                   <select id="selectSensitivity">
@@ -328,6 +328,12 @@
                   <label for="inputAddTime">섭취 시각</label>
                   <input type="time" id="inputAddTime" value="16:30" />
                 </div>
+              </div>
+
+              <div style="margin-bottom:14px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">반감기 선택 가이드 (CYP1A2 대사 요인)</div>
+                <div class="chip-row" id="halfLifeGuideChips" style="margin-bottom:6px;"></div>
+                <div id="halfLifeGuideNote" style="font-size:12px;color:var(--text-secondary);"></div>
               </div>
 
               <div class="chip-row" id="beveragePresetChips"></div>
@@ -369,8 +375,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">비카페인 수면 방해 요인</h2>
-                <p class="card-desc">선택한 항목은 오늘 수면 청정도 점수(20점 만점)와 누적 상관 분석에 반영됩니다.</p>
+                <h2 class="card-title">비카페인 수면 방해 요인 (초기 균일 감점 -3점 · 근거 등급 병기)</h2>
+                <p class="card-desc">선택한 항목은 오늘 취침 전 자극 억제 점수(20점 만점)와 누적 상관 분석에 반영됩니다. 문헌 강도가 달라 초기 감점은 균일 적용합니다.</p>
               </div>
               <span class="tag" id="lifestylePenaltyBadge">선택 0개</span>
             </div>
@@ -453,7 +459,7 @@
 
               <div id="audioPanel-file" style="display:none;">
                 <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
-                  <code>samples/*.wav</code> 테스트 파일이나 직접 녹음한 수면 오디오(.wav, .mp3, .webm)를 불러옵니다.
+                  <code>samples/*.wav</code> 테스트 파일이나 직접 녹음한 짧은 오디오(.wav, .mp3, .webm)를 불러옵니다. 브라우저 RAM 디코딩 제약으로 최대 10분 구간을 분석합니다.
                 </p>
                 <input type="file" id="inputAudioFile" accept="audio/*" style="width:100%;" />
                 <p id="fileAnalyzeStatus" class="inline-note"></p>
@@ -461,7 +467,7 @@
 
               <div id="audioPanel-mic" style="display:none;">
                 <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
-                  시작 후 처음 3초간 배경소음을 보정한 뒤 수면 음향을 수집합니다. 로컬 HTTP 서버(<code>localhost</code>) 환경에서 마이크 권한이 활성화됩니다.
+                  시작 후 3초간 배경소음을 보정한 뒤 100ms 프레임 특징값만 스트리밍 추출(원본 PCM 미보관)합니다. 로컬 서버(<code>localhost</code>)에서 권한이 활성화됩니다.
                 </p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button class="btn btn-primary btn-sm" id="btnStartMic">
@@ -514,7 +520,7 @@
                     <span class="tag tag-positive">정밀 분류</span>
                   </div>
                   <div class="metric-row"><span>배경소음 바닥선</span><strong id="v2NoiseFloor">--</strong></div>
-                  <div class="metric-row"><span>코골이 (구개 · 혼합)</span><strong id="v2Snores">--</strong></div>
+                  <div class="metric-row"><span>코골이 (저 · 중주파)</span><strong id="v2Snores">--</strong></div>
                   <div class="metric-row"><span>뒤척임 · 외부소음</span><strong id="v2MovAmb">--</strong></div>
                   <div class="metric-row"><span>10초+ 중단 후 재개</span><strong id="v2Pauses">--</strong></div>
                   <div class="metric-row"><span>정숙 구간 비율</span><strong id="v2QuietPct" style="color:var(--positive);">--</strong></div>
@@ -529,8 +535,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">감지 이벤트 스펙트럼 상세 (v2)</h2>
-                <p class="card-desc">구간별 최대 데시벨, 신호 대 잡음비(SNR), 저주파 비율, 평탄도, 주 주파수를 표시합니다.</p>
+                <h2 class="card-title">감지 이벤트 스펙트럼 상세 (v2.1 · 80~4000 Hz)</h2>
+                <p class="card-desc" id="audioFftMeta">구간별 최대 dBFS, SNR, 80~500Hz 저주파 비중, 평탄도, 주 주파수를 표시합니다.</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -577,26 +583,27 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">방해 요인별 평균 기상 컨디션 차이 (1~5점)</h2>
-                  <p class="card-desc">자체 4축 점수와 독립인 기상 컨디션의 발생일·미발생일 차이(Δ)입니다. (소표본 인과 해석 불가)</p>
+                  <h2 class="card-title">취침 전 선행 요인별 기상 컨디션 차이 (1~5점)</h2>
+                  <p class="card-desc">낮·취침 전 요인만 표시하며, 양군 n≥5 충족 항목만 우선 순위 대상으로 강조합니다(n&lt;5은 탐색 참고).</p>
                 </div>
                 <span class="tag" id="insightSampleCount">시연용 합성 N=14</span>
               </div>
               <div class="canvas-box">
                 <canvas id="chartFactorImpact"></canvas>
               </div>
+              <div id="nightOutcomeStrip" class="takeaway-note" style="margin-top:10px;"></div>
             </div>
 
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">요인별 상관계수 (Pearson r)</h2>
-                  <p class="card-desc">각 선행 변수와 독립 결과변수 '기상 컨디션(1~5점)' 사이의 선형 상관입니다. (4축 점수 제외)</p>
+                  <h2 class="card-title">변수별 순위 상관계수 (Spearman ρ · 95% CI)</h2>
+                  <p class="card-desc">순서형 기상 컨디션(1~5점)에 대해 선행 요인과 같은 밤 결과 지표를 구분해 표시합니다.</p>
                 </div>
               </div>
               <div class="corr-grid" id="correlationCards"></div>
               <p class="inline-note">
-                상관계수 r은 -1.00~+1.00 범위이며, 내장 14일 예시 데이터는 기능 시연용 합성 로그이므로 인과관계 근거가 아닙니다.
+                14일 소표본은 95% 신뢰구간(Fisher z 근사)이 넓으며, 자가보고 기상 컨디션은 사용자의 사전 기대 편향에서 독립적이지 않습니다. 내장 예시는 시연용 합성 로그입니다.
               </p>
             </div>
           </div>

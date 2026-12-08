@@ -1,7 +1,10 @@
 /**
- * SleepSense - Module 3: Evidence-Based Sleep Quality Scoring Engine
- * Integrates National Sleep Foundation (NSF) clinical sleep continuity thresholds:
- * Ohayon et al. (2017), Sleep Health: SE >= 85%, SOL <= 30 min, WASO <= 20 min.
+ * SleepSense - Module 3: Evidence-Based Sleep Continuity Checks & Initial Heuristic 4-Axis Score
+ * - National Sleep Foundation (NSF) expert consensus criteria:
+ *   Hirshkowitz et al. (2015): 7.0~9.0h for young adults;
+ *   Ohayon et al. (2017): SE >= 85%, SOL <= 30 min, WASO <= 20 min.
+ * - 4-axis weights (35 / 25 / 20 / 20) are initial heuristic weights (60% duration/continuity, 40% acoustic/pre-sleep)
+ *   intended to be recalibrated against real morning mood logs once >=30 days of field data accumulate.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -24,7 +27,7 @@
     const sleepEfficiency =
       timeInBedMin > 0 ? Math.round((totalSleepMin / timeInBedMin) * 1000) / 10 : 0;
 
-    // National Sleep Foundation (Ohayon et al., 2017) clinical sleep continuity benchmarks
+    // National Sleep Foundation (Ohayon et al., 2017) expert consensus continuity benchmarks
     const nsfChecks = {
       efficiencyPass: sleepEfficiency >= 85.0,
       latencyPass: sleepLatencyMin <= 30,
@@ -36,7 +39,7 @@
       citation: 'Ohayon et al. (2017), Sleep Health (NSF)'
     };
 
-    // 1. Duration Score (0..35): optimal 7.0h ~ 9.0h (420..540 min) per NSF (Hirshkowitz et al., 2015) for young adults (18-25) & adults
+    // 1. Duration Score (0..35): optimal 7.0h ~ 9.0h (420..540 min) per Hirshkowitz et al. (2015)
     let durationScore = 35;
     if (totalSleepMin < 420) {
       const deficitHours = (420 - totalSleepMin) / 60;
@@ -47,7 +50,7 @@
     }
     durationScore = Math.round(durationScore * 10) / 10;
 
-    // 2. Efficiency & Continuity Score (0..25) aligned with NSF thresholds (85% SE, 30m SOL, 20m WASO)
+    // 2. Efficiency & Continuity Score (0..25)
     let efficiencyScore = 25;
     if (sleepEfficiency < 90) {
       efficiencyScore -= (90 - sleepEfficiency) * 0.65;
@@ -80,14 +83,14 @@
       penalty += Math.min(10, snoreCount * 1.4);
       penalty += Math.min(5, movementCount * 0.9);
       penalty += Math.min(3, ambientCount * 0.7);
-      penalty += Math.min(5, pauseCount * 3.0); // >=10s silence-resumption pattern penalty
+      penalty += Math.min(5, pauseCount * 3.0);
       if (quietRatio < 85) {
         penalty += Math.min(4, (85 - quietRatio) * 0.15);
       }
       acousticScore = Math.max(0, Math.round((20 - penalty) * 10) / 10);
     }
 
-    // 4. Pre-sleep Hygiene Score (0..20, heuristic composite — not a clinical PSQI score)
+    // 4. Pre-sleep Stimulus Control Score (0..20, initial heuristic — not a clinical PSQI score)
     const halfLifeHours = Number(session.halfLifeHours) || 5.0;
     const residualCaffeineMg =
       typeof session.residualCaffeineMg === 'number'
@@ -126,9 +129,28 @@
     const ratios = [
       { key: 'duration', label: '수면 시간 부족', pct: durationScore / 35 },
       { key: 'efficiency', label: '입면 지연 · 중간 각성 (NSF 연속성)', pct: efficiencyScore / 25 },
-      { key: 'acoustic', label: '수면 중 코골이 · 음향 방해', pct: acousticScore / 20 },
-      { key: 'hygiene', label: '취침 전 잔존 카페인 · 생활 요인', pct: hygieneScore / 20 }
+      { key: 'acoustic', label: '야간 코골이 · 음향 방해', pct: acousticScore / 20 },
+      { key: 'hygiene', label: '취침 전 잔존 카페인 · 자극 요인', pct: hygieneScore / 20 }
     ].sort((a, b) => a.pct - b.pct);
+
+    // Ensure bottleneck summary is strictly consistent with displayed inputs and deductions
+    let primaryBottleneck = '주요 감점 요인 없음 (전반적 양호)';
+    const worst = ratios[0];
+    if (worst.key === 'hygiene' && (residualCaffeineMg >= 35 || lifestyleEval.count > 0)) {
+      if (residualCaffeineMg >= 35 && lifestyleEval.count > 0) {
+        primaryBottleneck = '취침 전 잔존 카페인(35mg 초과) · 방해 요인';
+      } else if (residualCaffeineMg >= 35) {
+        primaryBottleneck = '취침 전 잔존 카페인 (35mg 참고선 초과)';
+      } else {
+        primaryBottleneck = '취침 전 방해 요인 체크 항목';
+      }
+    } else if (worst.pct < 0.88) {
+      primaryBottleneck = worst.label;
+    } else if (nsfChecks.passedCount < 3) {
+      primaryBottleneck = 'NSF 수면 연속성 권고 일부 미달';
+    } else if (residualCaffeineMg >= 35 || lifestyleEval.count > 0) {
+      primaryBottleneck = '취침 전 잔존 카페인 · 방해 요인';
+    }
 
     return {
       totalScore,
@@ -147,7 +169,7 @@
         acoustic: { score: acousticScore, max: 20 },
         hygiene: { score: hygieneScore, max: 20 }
       },
-      primaryBottleneck: ratios[0].pct < 0.8 ? ratios[0].label : '전반적으로 균형 잡힌 수면',
+      primaryBottleneck,
       lifestylePenalty: lifestyleEval.totalPenalty
     };
   }

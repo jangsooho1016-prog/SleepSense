@@ -1,9 +1,15 @@
 /**
- * SleepSense - Module 2: Sleep Audio DSP Analyzer (v1 Naive vs v2.1 Calibrated Spectral + Pause Screening)
- * Literature basis:
- * - Pevernagie, Aarts & De Meyer (2010), Sleep Medicine Reviews ("The acoustics of snoring"):
- *   Palatal snoring carries strong harmonic energy <500 Hz; non-palatal/mixed snoring extends >500 Hz.
- *   Clinical apnea pauses last >=10 seconds followed by an acoustic resumption burst (screening indicator only).
+ * SleepSense - Module 2: Sleep Audio DSP Analyzer (v1 Naive vs v2.1 Calibrated Spectral + Pause Pattern)
+ *
+ * Acoustic design notes:
+ * - Analyzed band: 80 ~ 4000 Hz partitioned with ZERO gap into:
+ *     Low  (80 ~ 500 Hz), Mid (500 ~ 1800 Hz), High (1800 ~ 4000 Hz), so low + mid + high = 1.00.
+ * - Motivated by Pevernagie, Aarts & De Meyer (2010), Sleep Medicine Reviews ("The acoustics of snoring"),
+ *   spectral subtypes are reported with neutral acoustic labels ("저주파 우세형" vs "중주파 동반형")
+ *   rather than anatomical obstruction claims (which require sleep endoscopy / DISE).
+ * - Thresholds (SNR >= 6.5 dB, avgLow >= 0.45 / >= 0.72, flatness < 0.42, avgHigh >= 0.45) are heuristic
+ *   rules co-designed with synthetic scenarios.
+ * - Supports both batch PCM analysis and streaming frame-by-frame feature extraction (discarding raw PCM).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -75,97 +81,124 @@
     return sortedArr[idx];
   }
 
-  function extractFrameFeatures(samples, sampleRate) {
+  function createFrameExtractorContext(sampleRate, frameDurSec) {
     const sr = sampleRate || 8000;
-    const frameDurSec = 0.1;
-    const hopSize = Math.max(128, Math.round(sr * frameDurSec));
+    const durSec = frameDurSec || 0.1;
+    const hopSize = Math.max(128, Math.round(sr * durSec));
     let fftSize = 512;
-    while (fftSize < hopSize && fftSize < 2048) {
+    while (fftSize < hopSize && fftSize < 4096) {
       fftSize <<= 1;
     }
-
     const hann = new Float64Array(fftSize);
     for (let i = 0; i < fftSize; i++) {
       hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
     }
+    return {
+      sampleRate: sr,
+      frameDurSec: durSec,
+      hopSize,
+      fftSize,
+      binHz: sr / fftSize,
+      halfBins: fftSize >> 1,
+      hann
+    };
+  }
 
+  /**
+   * Compute spectral + energy features for a single 100ms frame (used by both batch & streaming live mic).
+   * Band partition is strictly contiguous over [80, 4000] Hz:
+   *   Low  = [80, 500] Hz
+   *   Mid  = (500, 1800] Hz
+   *   High = (1800, 4000] Hz
+   * -> lowBandRatio + midBandRatio + highBandRatio === 1.00 (no unassigned 60~80 Hz band).
+   */
+  function extractSingleFrameFeature(samples, offset, ctx, timeSec) {
+    const { hopSize, fftSize, binHz, halfBins, hann } = ctx;
+
+    let sumSq = 0;
+    const availHop = Math.min(hopSize, samples.length - offset);
+    for (let i = 0; i < availHop; i++) {
+      const v = samples[offset + i];
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / Math.max(1, availHop));
+    const db = 20 * Math.log10(Math.max(rms, 1e-6));
+
+    let zc = 0;
+    for (let i = 1; i < availHop; i++) {
+      if ((samples[offset + i] >= 0) !== (samples[offset + i - 1] >= 0)) zc++;
+    }
+    const zcr = zc / Math.max(1, availHop);
+
+    const real = new Float64Array(fftSize);
+    const imag = new Float64Array(fftSize);
+    for (let i = 0; i < fftSize; i++) {
+      const idx = offset + i;
+      const sample = idx < samples.length ? samples[idx] : 0;
+      real[i] = sample * hann[i];
+    }
+    fftRadix2(real, imag);
+
+    let lowEnergy = 0;  // 80 ~ 500 Hz
+    let midEnergy = 0;  // 500 ~ 1800 Hz
+    let highEnergy = 0; // 1800 ~ 4000 Hz
+    let totalEnergy = 0;
+    let logSum = 0;
+    let validBins = 0;
+    let peakBin = 1;
+    let peakMag = 0;
+
+    for (let k = 1; k < halfBins; k++) {
+      const freq = k * binHz;
+      if (freq < 80 || freq > 4000) continue;
+      const power = real[k] * real[k] + imag[k] * imag[k] + 1e-12;
+      totalEnergy += power;
+      logSum += Math.log(power);
+      validBins++;
+
+      if (power > peakMag) {
+        peakMag = power;
+        peakBin = k;
+      }
+      if (freq <= 500) lowEnergy += power;
+      else if (freq <= 1800) midEnergy += power;
+      else highEnergy += power;
+    }
+
+    const safeTotal = totalEnergy > 0 ? totalEnergy : 1e-12;
+    const arithMean = safeTotal / Math.max(1, validBins);
+    const geomMean = Math.exp(logSum / Math.max(1, validBins));
+    const spectralFlatness = Math.min(1, geomMean / Math.max(arithMean, 1e-12));
+
+    return {
+      timeSec: Math.round(timeSec * 100) / 100,
+      rms,
+      db: Math.round(db * 10) / 10,
+      zcr: Math.round(zcr * 1000) / 1000,
+      lowBandRatio: Math.round((lowEnergy / safeTotal) * 1000) / 1000,
+      midBandRatio: Math.round((midEnergy / safeTotal) * 1000) / 1000,
+      highBandRatio: Math.round((highEnergy / safeTotal) * 1000) / 1000,
+      spectralFlatness: Math.round(spectralFlatness * 1000) / 1000,
+      peakFreqHz: Math.round(peakBin * binHz)
+    };
+  }
+
+  function extractFrameFeatures(samples, sampleRate) {
+    const ctx = createFrameExtractorContext(sampleRate, 0.1);
     const frames = [];
-    const binHz = sr / fftSize;
-    const halfBins = fftSize >> 1;
 
-    for (let offset = 0; offset + hopSize <= samples.length; offset += hopSize) {
-      let sumSq = 0;
-      for (let i = 0; i < hopSize; i++) {
-        const v = samples[offset + i];
-        sumSq += v * v;
-      }
-      const rms = Math.sqrt(sumSq / hopSize);
-      const db = 20 * Math.log10(Math.max(rms, 1e-6));
-
-      let zc = 0;
-      for (let i = 1; i < hopSize; i++) {
-        if ((samples[offset + i] >= 0) !== (samples[offset + i - 1] >= 0)) zc++;
-      }
-      const zcr = zc / hopSize;
-
-      const real = new Float64Array(fftSize);
-      const imag = new Float64Array(fftSize);
-      for (let i = 0; i < fftSize; i++) {
-        const idx = offset + i;
-        const sample = idx < samples.length ? samples[idx] : 0;
-        real[i] = sample * hann[i];
-      }
-      fftRadix2(real, imag);
-
-      let lowEnergy = 0;  // 80 ~ 500 Hz (palatal snoring harmonics, Pevernagie 2010)
-      let midEnergy = 0;  // 500 ~ 1800 Hz (non-palatal overtones / speech / impact)
-      let highEnergy = 0; // 1800 ~ 4000 Hz (fabric rustle / hiss)
-      let totalEnergy = 0;
-      let logSum = 0;
-      let validBins = 0;
-      let peakBin = 1;
-      let peakMag = 0;
-
-      for (let k = 1; k < halfBins; k++) {
-        const freq = k * binHz;
-        if (freq < 60 || freq > 4000) continue;
-        const power = real[k] * real[k] + imag[k] * imag[k] + 1e-12;
-        totalEnergy += power;
-        logSum += Math.log(power);
-        validBins++;
-
-        if (power > peakMag) {
-          peakMag = power;
-          peakBin = k;
-        }
-        if (freq >= 80 && freq <= 500) lowEnergy += power;
-        else if (freq > 500 && freq <= 1800) midEnergy += power;
-        else if (freq > 1800 && freq <= 4000) highEnergy += power;
-      }
-
-      const safeTotal = totalEnergy > 0 ? totalEnergy : 1e-12;
-      const arithMean = safeTotal / Math.max(1, validBins);
-      const geomMean = Math.exp(logSum / Math.max(1, validBins));
-      const spectralFlatness = Math.min(1, geomMean / Math.max(arithMean, 1e-12));
-
-      frames.push({
-        timeSec: Math.round((offset / sr) * 100) / 100,
-        rms,
-        db: Math.round(db * 10) / 10,
-        zcr: Math.round(zcr * 1000) / 1000,
-        lowBandRatio: Math.round((lowEnergy / safeTotal) * 1000) / 1000,
-        midBandRatio: Math.round((midEnergy / safeTotal) * 1000) / 1000,
-        highBandRatio: Math.round((highEnergy / safeTotal) * 1000) / 1000,
-        spectralFlatness: Math.round(spectralFlatness * 1000) / 1000,
-        peakFreqHz: Math.round(peakBin * binHz)
-      });
+    for (let offset = 0; offset + ctx.hopSize <= samples.length; offset += ctx.hopSize) {
+      frames.push(extractSingleFrameFeature(samples, offset, ctx, offset / ctx.sampleRate));
     }
 
     return {
       frames,
-      sampleRate: sr,
-      durationSec: Math.round((samples.length / sr) * 10) / 10,
-      frameDurSec
+      sampleRate: ctx.sampleRate,
+      fftSize: ctx.fftSize,
+      hopSize: ctx.hopSize,
+      binHz: Math.round(ctx.binHz * 100) / 100,
+      durationSec: Math.round((samples.length / ctx.sampleRate) * 10) / 10,
+      frameDurSec: ctx.frameDurSec
     };
   }
 
@@ -238,7 +271,7 @@
   }
 
   /**
-   * Algorithm v2.1 (Calibrated Spectral Filter + Pevernagie 2010 Subtype & >=10s Pause-Restart Screening)
+   * Algorithm v2.1 (Calibrated Noise-Floor + Contiguous 80~4000 Hz Spectral Classifier + >=10s Pause Pattern)
    */
   function detectEventsV2(extracted, options) {
     const opts = options || {};
@@ -250,7 +283,7 @@
     const sortedDb = frames.map((f) => f.db).sort((a, b) => a - b);
     const noiseFloorDb =
       typeof opts.calibratedNoiseFloorDb === 'number'
-        ? opts.calibratedNoiseFloorDb
+        ? Math.round(opts.calibratedNoiseFloorDb * 10) / 10
         : Math.round(percentile(sortedDb, 0.25) * 10) / 10;
 
     const activeFlags = new Array(frames.length).fill(false);
@@ -317,9 +350,10 @@
       let label = '외부 소음';
       let snoreSubtype = null;
 
-      // Pevernagie et al. (2010):
-      // - Palatal snoring: concentrated harmonic energy <500 Hz (avgLow >= 0.72)
-      // - Mixed / non-palatal snoring: energy spills into >500 Hz band (0.45 <= avgLow < 0.72)
+      // Exhaustive partition of snore candidates (avgLow + avgMid + avgHigh = 1.0 over 80~4000 Hz):
+      // - avgLow >= 0.72           -> 저주파 우세형 (80~500 Hz >= 72%)
+      // - 0.45 <= avgLow < 0.72    -> 중·고주파 동반형 (>500 Hz = 1 - avgLow > 28%)
+      // Acoustic labels only (no anatomical obstruction site claim without sleep endoscopy).
       if (
         durationSec >= 0.4 &&
         durationSec <= 4.5 &&
@@ -328,8 +362,11 @@
         avgPeakFreq <= 550
       ) {
         type = 'snore';
-        snoreSubtype = avgLow >= 0.72 ? '구개형 (<500Hz)' : '혼합/광대역 (>500Hz 포함)';
-        label = avgLow >= 0.72 ? '코골이 (구개형)' : '코골이 (혼합형)';
+        snoreSubtype =
+          avgLow >= 0.72
+            ? '저주파 우세 (80~500Hz ≥72%)'
+            : '중주파 동반 (>500Hz >28%)';
+        label = avgLow >= 0.72 ? '코골이 (저주파 우세)' : '코골이 (중주파 동반)';
       } else if (
         durationSec >= 0.35 &&
         durationSec <= 3.5 &&
@@ -354,6 +391,7 @@
         peakSnrDb: Math.round(peakSnr * 10) / 10,
         avgLowBandRatio: Math.round(avgLow * 100) / 100,
         avgMidBandRatio: Math.round(avgMid * 100) / 100,
+        avgHighBandRatio: Math.round(avgHigh * 100) / 100,
         avgSpectralFlatness: Math.round(avgFlat * 100) / 100,
         avgPeakFreqHz: avgPeakFreq
       });
@@ -363,10 +401,8 @@
     const movementEvents = events.filter((e) => e.type === 'movement');
     const ambientEvents = events.filter((e) => e.type === 'ambient');
 
-    // Acoustic snoring interruption-resumption pattern (Pevernagie et al., 2010 reference context):
-    // Detect >= 10.0s quiet gap between two snoring bursts where the resuming burst shows a clear surge.
-    // Note: Uncalibrated microphones measure dBFS/SNR only and cannot distinguish positional snoring cessation
-    // (normal quiet breathing) from clinical obstructive apnea (>=90% airflow drop in PSG).
+    // Acoustic snoring interruption-resumption reference pattern (non-diagnostic):
+    // >= 10.0s quiet gap between two snoring bursts where resuming burst shows surge >= 2.5 dB or peakSnr >= 25 dB.
     const pauseEvents = [];
     for (let s = 1; s < snoreEvents.length; s++) {
       const prev = snoreEvents[s - 1];
@@ -391,8 +427,8 @@
       }
     }
 
-    const palatalSnoreCount = snoreEvents.filter((e) => e.avgLowBandRatio >= 0.72).length;
-    const mixedSnoreCount = snoreEvents.length - palatalSnoreCount;
+    const lowFreqSnoreCount = snoreEvents.filter((e) => e.avgLowBandRatio >= 0.72).length;
+    const midFreqSnoreCount = snoreEvents.length - lowFreqSnoreCount;
 
     const snoreDurationSec =
       Math.round(snoreEvents.reduce((s, e) => s + e.durationSec, 0) * 10) / 10;
@@ -414,8 +450,8 @@
       pauseEvents,
       pauseCount: pauseEvents.length,
       snoreCount: snoreEvents.length,
-      palatalSnoreCount,
-      mixedSnoreCount,
+      lowFreqSnoreCount,
+      midFreqSnoreCount,
       movementCount: movementEvents.length,
       ambientCount: ambientEvents.length,
       snoreDurationSec,
@@ -428,12 +464,14 @@
     };
   }
 
-  function analyzeSamples(samples, sampleRate, options) {
-    const extracted = extractFrameFeatures(samples, sampleRate);
+  function analyzeExtractedFrames(extracted, options) {
     const v1 = detectEventsV1(extracted, options);
     const v2 = detectEventsV2(extracted, options);
     return {
       sampleRate: extracted.sampleRate,
+      fftSize: extracted.fftSize,
+      hopSize: extracted.hopSize,
+      binHz: extracted.binHz,
       durationSec: extracted.durationSec,
       frames: extracted.frames,
       v1,
@@ -441,10 +479,13 @@
     };
   }
 
+  function analyzeSamples(samples, sampleRate, options) {
+    const extracted = extractFrameFeatures(samples, sampleRate);
+    return analyzeExtractedFrames(extracted, options);
+  }
+
   /**
-   * Deterministic synthetic sleep audio scenarios for reproducible testing.
-   * Includes 5 scenarios: quiet, snoring, fan_noise (supports options.fanBgAmp / fanSnoreAmp for sweep),
-   * restless, apnea_pause (40s).
+   * Deterministic synthetic sleep audio scenarios (8,000 Hz PCM16) for reproducible regression testing.
    */
   function generateSyntheticScenario(scenarioName, durationSec, options) {
     const opts = options || {};
@@ -479,7 +520,6 @@
           0.14 * Math.sin(2 * Math.PI * (f0 * 3) * t + 1.1) +
           0.06 * (rng() * 2 - 1);
         if (mix > 0) {
-          // Non-palatal / mixed airway flutter adds 650-1100 Hz mid-band turbulent energy
           harmonic +=
             mix * (0.45 * Math.sin(2 * Math.PI * 760 * t) + 0.35 * Math.sin(2 * Math.PI * 1050 * t));
         }
@@ -524,7 +564,7 @@
         ambient: 0,
         pauses: 0,
         label: '조용한 숙면 환경',
-        description: '디지털 배경 음량 약 -53.6 dBFS의 조용한 침실 테스트 샘플입니다.'
+        description: '디지털 배경 음량 약 -53.6 dBFS의 조용한 침실 합성 테스트 샘플입니다.'
       };
     } else if (scenarioName === 'snoring') {
       addBroadbandNoise(0.01);
@@ -540,7 +580,7 @@
         ambient: 0,
         pauses: 0,
         label: '반복 코골이 + 뒤척임',
-        description: '주기적 저주파 구개형 코골이 6회와 고주파 이불 뒤척임 2회가 포함된 샘플입니다.'
+        description: '주기적 저주파 우세 코골이 6회와 고주파 이불 뒤척임 2회가 포함된 합성 샘플입니다.'
       };
     } else if (scenarioName === 'fan_noise') {
       const fanBgAmp = typeof opts.fanBgAmp === 'number' ? opts.fanBgAmp : 0.27;
@@ -560,16 +600,14 @@
           { startSec: 7.5, endSec: 9.0, type: 'snore' },
           { startSec: 19.5, endSec: 20.9, type: 'snore' }
         ],
-        label: '선풍기 배경소음 + 간헐 코골이 (v1/v2 비교 핵심)',
-        description: '지속적인 배경소음 속에서 실제 코골이 2회(약 2.1~2.9s 구간)만 발생하는 오탐지 검증 테스트입니다.'
+        label: '선풍기 배경소음 + 간헐 코골이 (v1/v2 비교)',
+        description: '지속 배경소음(-23.0 dBFS) 속에서 실제 코골이 2회(정답 2.9s)만 발생하는 합성 검증 테스트입니다.'
       };
     } else if (scenarioName === 'apnea_pause') {
-      // Pevernagie et al. (2010): 3 regular snores -> 12.6s silence pause -> strong mixed-band resumption snore -> 2 snores
       addBroadbandNoise(0.01);
       addSnoreBurst(2.0, 1.3, 0.20, 145, 0);
       addSnoreBurst(6.2, 1.3, 0.21, 148, 0);
       addSnoreBurst(10.4, 1.3, 0.20, 142, 0);
-      // Silent pause from ~11.7s to 24.6s (~12.9s >= 10s reference pattern)
       addSnoreBurst(24.6, 1.6, 0.44, 158, 0.85);
       addSnoreBurst(29.8, 1.3, 0.24, 150, 0.75);
       addSnoreBurst(34.2, 1.3, 0.22, 146, 0);
@@ -579,7 +617,7 @@
         ambient: 0,
         pauses: 1,
         label: '10초+ 코골이 중단 후 재개 (참고 패턴)',
-        description: '연속 코골이 후 13초 중단 뒤 강한 혼합 대역 재개 코골이가 나타나는 검증 샘플입니다(의학적 무호흡 진단 아님).'
+        description: '연속 코골이 후 13초 중단 뒤 강한 중주파 동반 재개 코골이가 나타나는 합성 샘플입니다(의학적 무호흡 진단 아님).'
       };
     } else {
       addBroadbandNoise(0.012);
@@ -595,7 +633,7 @@
         ambient: 1,
         pauses: 0,
         label: '뒤척임 · 외부소음 혼합 (얕은 수면)',
-        description: '뒤척임 3회, 코골이 2회, 외부 충격음 1회가 혼재된 얕은 수면 샘플입니다.'
+        description: '뒤척임 3회, 코골이 2회, 외부 충격음 1회가 혼재된 합성 샘플입니다.'
       };
     }
 
@@ -697,9 +735,12 @@
 
   return {
     fftRadix2,
+    createFrameExtractorContext,
+    extractSingleFrameFeature,
     extractFrameFeatures,
     detectEventsV1,
     detectEventsV2,
+    analyzeExtractedFrames,
     analyzeSamples,
     generateSyntheticScenario,
     encodeWavPCM16,

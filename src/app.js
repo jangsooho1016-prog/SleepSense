@@ -20,6 +20,7 @@
     logs: [],
     activeTab: 'dashboard',
     sensitivity: 'normal',
+    halfLifeGuide: 'default',
     todayIntakes: [
       { name: '아메리카노 (2샷/톨)', time: '10:30', mg: 150 },
       { name: '아메리카노 (1샷)', time: '16:30', mg: 75 }
@@ -35,7 +36,9 @@
     micCtx: null,
     micStream: null,
     micProcessor: null,
-    micChunks: [],
+    micFrameCtx: null,
+    micRingBuf: [],
+    micFrames: [],
     micCalibDb: [],
     micStartMs: 0,
     micRunning: false
@@ -244,7 +247,7 @@
       { label: '수면 시간 (NSF 권장 7.0~9.0h)', score: bd.duration.score, max: bd.duration.max },
       { label: '수면 효율 · 연속성', score: bd.efficiency.score, max: bd.efficiency.max },
       { label: '음향 안정도' + (evalRes.audioMeasured ? '' : ' (미측정)'), score: bd.acoustic.score, max: bd.acoustic.max },
-      { label: '카페인 · 취침 전 청정도', score: bd.hygiene.score, max: bd.hygiene.max }
+      { label: '카페인 · 취침 전 자극 억제', score: bd.hygiene.score, max: bd.hygiene.max }
     ];
     // Highlight lowest-ratio axis in bedside amber to show bottleneck quietly
     let minRatio = 1.1;
@@ -327,7 +330,40 @@
   }
 
   // ==================== TAB 2: CAFFEINE & LIFESTYLE ====================
+  function renderHalfLifeGuide() {
+    const guides = Caffeine.HALF_LIFE_GUIDES || [];
+    const active = guides.find((g) => g.id === state.halfLifeGuide) || guides[0];
+    if ($('halfLifeGuideChips')) {
+      $('halfLifeGuideChips').innerHTML = guides
+        .map(
+          (g) =>
+            `<button class="chip ${g.id === state.halfLifeGuide ? 'active' : ''}" data-hl-guide="${g.id}"><span>${escapeHtml(g.label)}</span><span class="chip-mg">${fmtNum(g.halfLifeHours, 1)}h</span></button>`
+        )
+        .join('');
+    }
+    if ($('halfLifeGuideNote') && active) {
+      $('halfLifeGuideNote').textContent = active.note;
+    }
+  }
+
   function initCaffeineControls() {
+    renderHalfLifeGuide();
+
+    if ($('halfLifeGuideChips')) {
+      $('halfLifeGuideChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-hl-guide]');
+        if (!btn) return;
+        const suggestion = Caffeine.suggestHalfLifeProfile(btn.dataset.hlGuide);
+        state.halfLifeGuide = suggestion.guideId;
+        state.sensitivity = suggestion.profileKey;
+        $('selectSensitivity').value = suggestion.profileKey;
+        renderHalfLifeGuide();
+        renderCaffeineTab();
+        renderDashboard();
+        showToast(`대사 요인 가이드에 따라 반감기 ${fmtNum(suggestion.halfLifeHours, 1)}h를 선택했습니다.`);
+      });
+    }
+
     $('beveragePresetChips').innerHTML = Caffeine.BEVERAGE_PRESETS.map(
       (b) => `<button class="chip" data-preset="${b.id}"><span>${b.name}</span><span class="chip-mg">${b.mg}mg</span></button>`
     ).join('');
@@ -366,6 +402,9 @@
 
     $('selectSensitivity').addEventListener('change', (e) => {
       state.sensitivity = e.target.value;
+      const match = (Caffeine.HALF_LIFE_GUIDES || []).find((g) => g.recommendedProfile === state.sensitivity);
+      if (match) state.halfLifeGuide = match.id;
+      renderHalfLifeGuide();
       renderCaffeineTab();
       renderDashboard();
     });
@@ -376,7 +415,7 @@
         <label class="factor-item ${checked ? 'checked' : ''}" data-factor-wrap="${f.id}">
           <input type="checkbox" data-factor="${f.id}" ${checked ? 'checked' : ''} />
           <div>
-            <div class="factor-title">${f.label} <span class="mono" style="color:var(--text-muted);font-weight:400;">-${f.penalty}점</span><span class="cite-tag">${escapeHtml(f.citation || '')}</span></div>
+            <div class="factor-title">${f.label} <span class="mono" style="color:var(--text-muted);font-weight:400;">-${f.penalty}점</span><span class="cite-tag">${escapeHtml(f.citation || '')} · ${escapeHtml(f.evidenceGrade || '')}</span></div>
             <div class="factor-desc">${f.description}</div>
           </div>
         </label>
@@ -498,7 +537,7 @@
     $('v1Events').textContent = res.v1.snoreCount + '건';
 
     $('v2NoiseFloor').textContent = fmtNum(res.v2.noiseFloorDb, 1) + ' dBFS';
-    $('v2Snores').textContent = `${res.v2.snoreCount}회 (구개 ${res.v2.palatalSnoreCount} · 혼합 ${res.v2.mixedSnoreCount})`;
+    $('v2Snores').textContent = `${res.v2.snoreCount}회 (저 ${res.v2.lowFreqSnoreCount} · 중 ${res.v2.midFreqSnoreCount})`;
     $('v2MovAmb').textContent = `뒤척임 ${res.v2.movementCount} · 외부 ${res.v2.ambientCount}`;
     $('v2Pauses').textContent =
       res.v2.pauseCount > 0
@@ -507,17 +546,22 @@
     $('v2Pauses').style.color = res.v2.pauseCount > 0 ? 'var(--accent)' : 'var(--text)';
     $('v2QuietPct').textContent = fmtNum(res.v2.quietRatio, 1) + '%';
 
+    if ($('audioFftMeta')) {
+      $('audioFftMeta').textContent =
+        `샘플레이트 ${res.sampleRate} Hz · ${res.fftSize}-pt Hann FFT (해상도 Δf=${fmtNum(res.binHz, 2)} Hz/bin · 홉 100ms) · 80~4000 Hz 연속 분할`;
+    }
+
     const diffFlagged = res.v1.flaggedFrameRatio - res.v2.flaggedFrameRatio;
     if (res.v2.pauseCount > 0) {
       const pv = res.v2.pauseEvents[0];
       $('v1v2Takeaway').textContent =
-        `코골이 사이 ${fmtNum(pv.durationSec, 1)}초 중단 후 +${fmtNum(pv.surgeDb, 1)} dB 강한 재개 코골이(혼합 대역 ${res.v2.mixedSnoreCount}회 포함)를 참고 패턴으로 감지했습니다. 마이크 음향만으로는 자세 변경에 따른 정상 조용한 호흡과 실제 수면무호흡(기류 중단)을 구분할 수 없으므로 의학적 진단으로 사용하지 마세요.`;
+        `코골이 사이 ${fmtNum(pv.durationSec, 1)}초 중단 후 +${fmtNum(pv.surgeDb, 1)} dB 강한 재개 코골이(중주파 동반 ${res.v2.midFreqSnoreCount}회 포함)를 참고 패턴으로 감지했습니다. 마이크 음향만으로는 자세 변경에 따른 정상 조용한 호흡과 실제 수면무호흡(기류 중단)을 구분할 수 없으므로 의학적 진단으로 사용하지 마세요.`;
     } else if (res.v1.flaggedFrameRatio >= 60 && res.v2.flaggedFrameRatio < 25) {
       $('v1v2Takeaway').textContent =
         `지속적인 배경소음(${fmtNum(res.v2.noiseFloorDb, 1)} dBFS) 환경에서 v1 고정 기준(-26.0 dBFS)은 비이벤트 배경 구간 100%를 오감지(1건 병합)했지만, v2.1은 배경 오탐 0%로 실제 코골이 ${res.v2.snoreCount}회(전체 시간의 ${fmtNum(res.v2.flaggedFrameRatio, 1)}%)만 분리했습니다.`;
     } else {
       $('v1v2Takeaway').textContent =
-        `v2.1 엔진은 디지털 배경 바닥선을 ${fmtNum(res.v2.noiseFloorDb, 1)} dBFS로 추정한 뒤, FFT 80~500Hz 비중과 평탄도로 코골이 ${res.v2.snoreCount}회(구개형 ${res.v2.palatalSnoreCount} · 혼합형 ${res.v2.mixedSnoreCount}), 뒤척임 ${res.v2.movementCount}회, 외부소음 ${res.v2.ambientCount}회를 분류했습니다.` +
+        `v2.1 엔진은 디지털 배경 바닥선을 ${fmtNum(res.v2.noiseFloorDb, 1)} dBFS로 추정한 뒤, FFT 80~500Hz 비중과 평탄도로 코골이 ${res.v2.snoreCount}회(저주파 우세 ${res.v2.lowFreqSnoreCount} · 중주파 동반 ${res.v2.midFreqSnoreCount}), 뒤척임 ${res.v2.movementCount}회, 외부소음 ${res.v2.ambientCount}회를 분류했습니다.` +
         (diffFlagged > 5 ? ` v1 대비 과탐지가 ${fmtNum(diffFlagged, 1)}%p 줄었습니다.` : '');
     }
 
@@ -637,7 +681,9 @@
       state.micCtx = ctx;
       state.micStream = stream;
       state.micProcessor = proc;
-      state.micChunks = [];
+      state.micFrameCtx = AudioAnalyzer.createFrameExtractorContext(ctx.sampleRate, 0.1);
+      state.micRingBuf = [];
+      state.micFrames = [];
       state.micCalibDb = [];
       state.micStartMs = Date.now();
       state.micRunning = true;
@@ -645,21 +691,32 @@
       proc.onaudioprocess = (ev) => {
         if (!state.micRunning) return;
         const input = ev.inputBuffer.getChannelData(0);
-        state.micChunks.push(new Float32Array(input));
-        let sumSq = 0;
-        for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
-        const rms = Math.sqrt(sumSq / input.length);
-        const db = Math.round(20 * Math.log10(Math.max(rms, 1e-6)) * 10) / 10;
-        const elapsedSec = (Date.now() - state.micStartMs) / 1000;
-
-        if (elapsedSec <= 3.0) {
-          state.micCalibDb.push(db);
-          $('micStatusText').textContent = `배경소음 보정 중 (${fmtNum(elapsedSec, 1)}s / 3.0s)`;
-        } else {
-          $('micStatusText').textContent = `실시간 수집 중 (${fmtNum(elapsedSec, 1)}초)`;
+        const fctx = state.micFrameCtx;
+        for (let i = 0; i < input.length; i++) {
+          state.micRingBuf.push(input[i]);
         }
-        $('micLiveDb').textContent = fmtNum(db, 1) + ' dBFS';
-        const pct = Math.max(0, Math.min(100, ((db + 65) / 65) * 100));
+
+        // Streaming frame feature extraction: compute 100ms FFT features immediately and discard raw PCM
+        let latestDb = -60;
+        while (state.micRingBuf.length >= fctx.fftSize) {
+          const timeSec = state.micFrames.length * fctx.frameDurSec;
+          const feat = AudioAnalyzer.extractSingleFrameFeature(state.micRingBuf, 0, fctx, timeSec);
+          state.micFrames.push(feat);
+          latestDb = feat.db;
+          if (timeSec <= 3.0) {
+            state.micCalibDb.push(feat.db);
+          }
+          state.micRingBuf.splice(0, fctx.hopSize);
+        }
+
+        const elapsedSec = (Date.now() - state.micStartMs) / 1000;
+        if (elapsedSec <= 3.0) {
+          $('micStatusText').textContent = `배경소음 보정 중 (${fmtNum(elapsedSec, 1)}s / 3.0s · 스트리밍)`;
+        } else {
+          $('micStatusText').textContent = `스트리밍 수집 중 (${fmtNum(elapsedSec, 1)}초 · ${state.micFrames.length}프레임 · 원본 미보관)`;
+        }
+        $('micLiveDb').textContent = fmtNum(latestDb, 1) + ' dBFS';
+        const pct = Math.max(0, Math.min(100, ((latestDb + 65) / 65) * 100));
         $('micMeterFill').style.width = pct + '%';
       };
 
@@ -667,7 +724,7 @@
       proc.connect(ctx.destination);
       $('btnStartMic').disabled = true;
       $('btnStopMic').disabled = false;
-      showToast('실시간 마이크 수면 모니터링을 시작했습니다.');
+      showToast('실시간 스트리밍 마이크 모니터링을 시작했습니다 (원본 PCM 미보관).');
     } catch (err) {
       $('micStatusText').textContent = '마이크 권한이 거부되었거나 장치가 없습니다. (' + err.message + ')';
     }
@@ -676,7 +733,7 @@
   function stopMicMonitoring() {
     if (!state.micRunning) return;
     state.micRunning = false;
-    const sr = state.micCtx ? state.micCtx.sampleRate : 16000;
+    const fctx = state.micFrameCtx || AudioAnalyzer.createFrameExtractorContext(16000, 0.1);
     try {
       if (state.micProcessor) state.micProcessor.disconnect();
       if (state.micStream) state.micStream.getTracks().forEach((t) => t.stop());
@@ -686,18 +743,12 @@
     $('btnStartMic').disabled = false;
     $('btnStopMic').disabled = true;
     $('micMeterFill').style.width = '0%';
+    state.micRingBuf = [];
 
-    const totalLen = state.micChunks.reduce((s, c) => s + c.length, 0);
-    if (totalLen < sr * 1.5) {
-      $('micStatusText').textContent = '녹음 시간이 2초 미만입니다. 조금 더 길게 녹음해 주세요.';
+    if (state.micFrames.length < 15) {
+      $('micStatusText').textContent = '녹음 시간이 2초 미만입니다. 조금 더 길게 수집해 주세요.';
       return;
     }
-    const merged = new Float32Array(totalLen);
-    let offset = 0;
-    state.micChunks.forEach((c) => {
-      merged.set(c, offset);
-      offset += c.length;
-    });
 
     let opts = {};
     if (state.micCalibDb.length >= 3) {
@@ -705,14 +756,25 @@
       opts.calibratedNoiseFloorDb = sorted[Math.floor(sorted.length * 0.5)];
     }
 
-    state.currentSimSamples = merged;
-    state.currentSimRate = sr;
-    state.currentAudioLabel = `마이크 · ${fmtNum(totalLen / sr, 1)}초`;
-    state.currentAudioResult = AudioAnalyzer.analyzeSamples(merged, sr, opts);
-    $('micStatusText').textContent = `분석 완료 (${fmtNum(totalLen / sr, 1)}초, 배경 ${fmtNum(state.currentAudioResult.v2.noiseFloorDb, 1)} dBFS)`;
+    const durSec = Math.round(state.micFrames.length * fctx.frameDurSec * 10) / 10;
+    const extracted = {
+      frames: state.micFrames,
+      sampleRate: fctx.sampleRate,
+      fftSize: fctx.fftSize,
+      hopSize: fctx.hopSize,
+      binHz: Math.round(fctx.binHz * 100) / 100,
+      durationSec: durSec,
+      frameDurSec: fctx.frameDurSec
+    };
+
+    state.currentSimSamples = null;
+    state.currentSimRate = fctx.sampleRate;
+    state.currentAudioLabel = `마이크(스트리밍) · ${fmtNum(durSec, 1)}초`;
+    state.currentAudioResult = AudioAnalyzer.analyzeExtractedFrames(extracted, opts);
+    $('micStatusText').textContent = `분석 완료 (${fmtNum(durSec, 1)}초 · ${state.micFrames.length}프레임 · 배경 ${fmtNum(state.currentAudioResult.v2.noiseFloorDb, 1)} dBFS)`;
     renderAudioResults();
     updateSidebarMeta(null, null);
-    showToast('실시간 녹음 음향 분석을 완료했습니다.');
+    showToast('실시간 스트리밍 음향 분석을 완료했습니다.');
   }
 
   function initAudioControls() {
@@ -795,16 +857,22 @@
 
     $('correlationCards').innerHTML = analysis.correlations
       .map((c) => {
+        const val = typeof c.rho === 'number' ? c.rho : c.r;
         const color =
-          Math.abs(c.r) >= 0.6
-            ? c.r < 0
+          Math.abs(val) >= 0.6 && !c.includesZero
+            ? val < 0
               ? 'var(--negative)'
               : 'var(--positive)'
             : 'var(--text)';
+        const roleTagCls = c.role === 'antecedent' ? 'tag-accent' : '';
         return `
           <div class="corr-card">
-            <div class="corr-label">${escapeHtml(c.label)}</div>
-            <div class="corr-r" style="color:${color};">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="corr-label">${escapeHtml(c.label)}</span>
+              <span class="tag ${roleTagCls}" style="font-size:10px;padding:1px 6px;">${escapeHtml(c.roleLabel || '')}</span>
+            </div>
+            <div class="corr-r" style="color:${color};">ρ ${val >= 0 ? '+' : ''}${val.toFixed(2)}</div>
+            <div class="corr-sub mono" style="font-size:11px;">95% CI [${c.ciLow >= 0 ? '+' : ''}${c.ciLow.toFixed(2)}, ${c.ciHigh >= 0 ? '+' : ''}${c.ciHigh.toFixed(2)}] · N=${c.n}</div>
             <div class="corr-sub">${escapeHtml(c.interpretation)}</div>
           </div>
         `;
@@ -813,14 +881,28 @@
 
     Charts.drawFactorImpactChart($('chartFactorImpact'), analysis.factorImpacts);
 
+    if ($('nightOutcomeStrip')) {
+      const no = (analysis.nightOutcomeImpacts || [])[0];
+      $('nightOutcomeStrip').textContent = no
+        ? `별도 구분 · 같은 밤 결과 지표: ${no.label} — 발생일(n=${no.daysWith}) vs 기타(n=${no.daysWithout}) 기상 컨디션 차이 ${no.deltaMood.toFixed(2)}점 (${no.meetsMinSample ? '양군 n≥5 충족' : '표본 부족 · 선행 요인 목록에서 분리 표시'})`
+        : '같은 밤 야간 음향 동반 지표 기록이 아직 부족합니다.';
+    }
+
     $('recommendationsList').innerHTML = analysis.recommendations
-      .map(
-        (rec) => `
+      .map((rec) => {
+        const badgeLabel =
+          rec.priority === 'HIGH'
+            ? '핵심 우선'
+            : rec.priority === 'MEDIUM'
+            ? '권장 개선'
+            : '탐색 참고 (n<5)';
+        const badgeCls = rec.priority === 'HIGH' ? 'tag-accent' : '';
+        return `
         <div class="rec-card ${rec.priority}">
           <div class="rec-marker" aria-hidden="true"></div>
           <div>
             <div class="rec-meta">
-              <span class="tag ${rec.priority === 'HIGH' ? 'tag-accent' : ''}">${rec.priority === 'HIGH' ? '핵심 우선' : '권장 개선'}</span>
+              <span class="tag ${badgeCls}">${badgeLabel}</span>
               <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(rec.category)}</span>
             </div>
             <div class="rec-title">${escapeHtml(rec.title)}</div>
@@ -828,8 +910,8 @@
             <p class="rec-action">실천: ${escapeHtml(rec.action)}</p>
           </div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
 
     $('evidenceTableBody').innerHTML = (analysis.references || [])
@@ -854,9 +936,9 @@
     const s = analysis.summary;
     const topFactors = analysis.factorImpacts
       .slice(0, 3)
-      .map((f) => `- ${f.label}: 기상 컨디션 평균 ${f.deltaMood.toFixed(2)}점 차이 (n=${f.daysWith}일)`)
+      .map((f) => `- ${f.label}: 기상 컨디션 평균 ${f.deltaMood.toFixed(2)}점 차이 (n=${f.daysWith}일${f.meetsMinSample ? '' : ', 표본 부족 참고'})`)
       .join('\n');
-    const prompt = `[SleepSense 개인 수면 데이터 요약]\n- 분석 기간: 최근 ${analysis.count}일\n- 평균 수면 점수: ${fmtNum(s.avgScore, 1)}/100점, 평균 수면시간: ${fmtNum(s.avgSleepHours, 1)}시간, 평균 효율: ${fmtNum(s.avgEfficiency, 1)}%\n- 평균 취침 시각: ${s.avgBedTimeStr} (편차 ±${s.bedtimeStdMin}분)\n- 평균 취침 시 잔존 카페인: ${fmtNum(s.avgResidualCaffeine, 1)} mg (권장 컷오프: ${analysis.cutoffGuide.cutoffTime})\n- 주요 점수 하락 요인:\n${topFactors}\n\n위 데이터를 바탕으로 대학생 생활 패턴에 맞춰 1주일간 실천할 수 있는 구체적인 수면 개선 루틴을 제안해 주세요.`;
+    const prompt = `[SleepSense 개인 수면 데이터 요약]\n- 분석 기간: 최근 ${analysis.count}일\n- 평균 4축 지수: ${fmtNum(s.avgScore, 1)}/100점, 평균 기상 컨디션: ${fmtNum(s.avgMood, 2)}/5점, 평균 수면시간: ${fmtNum(s.avgSleepHours, 1)}시간, 평균 효율: ${fmtNum(s.avgEfficiency, 1)}%\n- 평균 취침 시각: ${s.avgBedTimeStr} (편차 ±${s.bedtimeStdMin}분)\n- 평균 취침 시 잔존 카페인: ${fmtNum(s.avgResidualCaffeine, 1)} mg (참고 컷오프: ${analysis.cutoffGuide.cutoffTime})\n- 취침 전 선행 요인별 기상 컨디션 차이:\n${topFactors}\n\n위 데이터를 바탕으로 자취 대학생 생활 패턴에 맞춰 1주일간 실천할 수 있는 구체적인 수면 개선 루틴을 제안해 주세요.`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(prompt).then(() => {

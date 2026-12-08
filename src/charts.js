@@ -482,7 +482,8 @@
   }
 
   /**
-   * 4. Ranked Factor Impact Bar Chart (Clean Untruncated Korean Labels + Lead Accent Hierarchy)
+   * 4. Ranked Pre-Sleep Antecedent Impact Bar Chart
+   * Distinguishes minimum-sample qualified factors (both groups n >= 5) from exploratory small-sample factors (n < 5).
    */
   function drawFactorImpactChart(canvas, factorImpacts) {
     if (!canvas || !factorImpacts || !factorImpacts.length) return;
@@ -492,12 +493,13 @@
     if (!setup) return;
     const { ctx, width, height } = setup;
 
-    const pad = { top: 12, right: 112, bottom: 12, left: 212 };
+    const pad = { top: 12, right: 146, bottom: 12, left: 214 };
     const plotW = Math.max(70, width - pad.left - pad.right);
     ctx.clearRect(0, 0, width, height);
 
     const maxAbs = Math.max(2.5, ...topItems.map((it) => Math.abs(typeof it.deltaMood === 'number' ? it.deltaMood : 0)));
-    const topImpactVal = topItems[0] && typeof topItems[0].deltaMood === 'number' ? topItems[0].deltaMood : 0;
+    const qualified = topItems.filter((it) => it.meetsMinSample);
+    const topQualVal = qualified.length ? qualified[0].deltaMood : null;
 
     topItems.forEach((item, idx) => {
       const y = pad.top + idx * rowH;
@@ -505,10 +507,11 @@
       const val = typeof item.deltaMood === 'number' ? item.deltaMood : 0;
       const absVal = Math.abs(val);
       const bw = Math.max(4, (absVal / maxAbs) * plotW);
-      const isLead = val <= topImpactVal + 0.05;
+      const isQual = Boolean(item.meetsMinSample);
+      const isLead = isQual && topQualVal !== null && val <= topQualVal + 0.05;
 
       // Full untruncated Korean label
-      ctx.fillStyle = isLead ? C.text : C.secondary;
+      ctx.fillStyle = isLead ? C.text : isQual ? C.secondary : C.axis;
       ctx.font = (isLead ? '500 ' : '400 ') + '12px ' + SANS;
       ctx.textAlign = 'right';
       ctx.fillText(item.label, pad.left - 14, y + 16);
@@ -519,17 +522,18 @@
       ctx.roundRect(pad.left, y + 7, plotW, barH, 3);
       ctx.fill();
 
-      // Bar: lead disruptor(s) get negative red, others stay calm neutral step
-      ctx.fillStyle = isLead ? C.negative : '#52525b';
+      // Bar: qualified lead disruptor gets negative red; qualified other gets amber; small-sample exploratory stays muted
+      ctx.fillStyle = isLead ? C.negative : isQual ? C.accent : '#3f3f46';
       ctx.beginPath();
       ctx.roundRect(pad.left, y + 7, bw, barH, 3);
       ctx.fill();
 
-      // Right mono figure (independent morning mood delta + subgroup count n)
-      ctx.fillStyle = isLead ? C.text : C.secondary;
-      ctx.font = '500 11.5px ' + MONO;
+      // Right mono figure (independent morning mood delta + subgroup count n + sample status)
+      ctx.fillStyle = isLead ? C.text : isQual ? C.secondary : C.axis;
+      ctx.font = '500 11px ' + MONO;
       ctx.textAlign = 'left';
-      const txt = (val > 0 ? '+' : '') + val.toFixed(2) + '점 (n=' + item.daysWith + ')';
+      const suffix = isQual ? '(n=' + item.daysWith + ')' : '(n=' + item.daysWith + '·참고)';
+      const txt = (val > 0 ? '+' : '') + val.toFixed(2) + '점 ' + suffix;
       ctx.fillText(txt, pad.left + bw + 8, y + 16);
     });
   }

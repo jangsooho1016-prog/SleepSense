@@ -388,8 +388,8 @@
         <div class="meta-cell-val mono" style="color:var(--accent);">Phase 01 ~ 10</div>
       </div>
       <div>
-        <div class="meta-cell-label">최종 회귀 검증</div>
-        <div class="meta-cell-val mono">18/18 PASS · WAV 5종</div>
+        <div class="meta-cell-label">최종 회귀 · 스윕</div>
+        <div class="meta-cell-val mono">20/20 PASS · 6단계 스윕</div>
       </div>
     </div>
 
@@ -674,16 +674,16 @@
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 10</div>
-        <div class="phase-title">보고서 리디자인 · GitHub 배포 및 교차 리뷰 교정</div>
-        <div class="phase-time">12-08 20:38 ~ 22:35</div>
+        <div class="phase-title">보고서 리디자인 · GitHub 배포 및 3차 교차 리뷰 교정</div>
+        <div class="phase-time">12-08 20:38 ~ 23:25</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
           <div class="log-key">프롬프트<br/>&amp; 의사결정</div>
           <div class="log-val">
-            ① <code>20:38~20:45</code>: Phase 09 교정 완료 후, 앞서 비교 검토해 채택한 웜 에디토리얼 모노그래프 시안(Warm Paper <code>#F6F4EF</code> · Deep Amber <code>#9A5B13</code> · Booktabs 수평선 표 · 무이탤릭 · 무그림자)으로 최종 보고서(7p) · 협업 기록서 개편.<br/>
-            ② <code>20:59~21:55</code>: GitHub 저장소(<code>jangsooho1016-prog/SleepSense</code>) 푸시, Git URL 제출에 맞춰 학번·이름 플레이스홀더 제거 및 README 보고서 하이퍼링크 추가, 공지 01·02 대조 후 <code>01장 정의 문제 ↔ 04장 해결</code> 2단 연결 및 외부 출처·AI 범위 명시.<br/>
-            ③ <code>22:03~22:35</code>: <strong>2차에 걸친 비판적 교차 리뷰 전면 반영</strong> — 시간축·시제 일치, <code>v1/v2.0/v2.1</code>·<code>avgHigh</code>·Bateman 파라미터·<code>SRI P</code> 명세, 합성 과적합·<code>Test Oracle</code> 성찰 추가에 이어, <strong>순환 상관 제거(독립 결과변수 '기상 컨디션 1~5점' 전환)</strong> · <strong>4단계 배경소음 스윕(-35/-28/-23/-18 dBFS) 및 이벤트 P/R·배경 오탐률(0%) 분리</strong> · <strong>Okamoto-Mizuno(고온·다습 한정) · Chang(4h 단순화 명시) · 13편 전체 DOI 서지 보강</strong>(최종 보고서 8p, <code>18/18 PASS</code>) 후 6종 스크린샷·PDF 재출력 및 GitHub 푸시 완료.
+            ① <code>20:38~21:55</code>: 웜 에디토리얼 모노그래프 시안으로 보고서·기록서 개편, GitHub(<code>jangsooho1016-prog/SleepSense</code>) 배포, 학번·이름 제거 및 README 보고서 링크 추가, <code>01장 문제 정의 ↔ 04장 구현 대응</code> 구조 정렬.<br/>
+            ② <code>22:03~22:55</code>: 1·2차 교차 리뷰 반영 — 시간축·시제·<code>Test Oracle</code> 성찰 정리, 독립 결과변수(기상 컨디션) 전환, Okamoto-Mizuno(고온·다습 한정)·Chang(4h 단순화)·13편 DOI 서지 보강, 01.1 문제 중심 재서술.<br/>
+            ③ <code>23:05~23:25</code>: <strong>3차 심층 방법론·공학 리뷰 전면 반영</strong> — <strong>Spearman ρ·95% CI·양군 n≥5 표본 가드·선행/결과 분리</strong>, <strong>6단계 SNR 붕괴 스윕(<code>+7.2/+7.1 dB</code> 붕괴·길이 축소 측정)</strong>, <strong><code>80~4000 Hz</code> 무공백 분할 및 중립 명칭(저주파 우세/중주파 동반)</strong>, <strong>실시간 100ms 스트리밍 특징 추출(원본 PCM 폐기)</strong>, <strong>CYP1A2 반감기 가이드 · 균일 초기 감점(-3점) · 4축 '취침 전 자극 억제' · 그림 1 병목 모순 교정</strong>, <strong>자취 1인실 범위 한정 · 상용 앱(삼성 헬스·Sleep Cycle·SnoreLab) 대비 재작성 · 실측 부재 6.2 ① 최우선 배치</strong>(<code>20/20 PASS</code>).
           </div>
         </div>
       </div>
@@ -705,40 +705,40 @@
       </thead>
       <tbody>
         <tr>
-          <td class="row-key">음향 처리 위치<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02</span></td>
-          <td>클라우드 음성 AI API 전송 vs 브라우저 로컬 DSP</td>
-          <td class="highlight"><strong>브라우저 100% 로컬 DSP</strong></td>
-          <td>수면 중 음성 사생활 보호, API 키·네트워크 장애 차단, 오프라인 시연 안정성 확보</td>
+          <td class="row-key">음향 처리 · 메모리<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·10</span></td>
+          <td>클라우드 API · 전체 PCM 보관 vs 로컬 스트리밍 DSP</td>
+          <td class="highlight"><strong>로컬 DSP + 100ms 스트리밍 추출</strong></td>
+          <td>분류 수치 완전 공개 및 원본 PCM 즉시 폐기(파일 업로드는 ≤10분 클립 한정, 단독 침실 적용)</td>
         </tr>
         <tr>
-          <td class="row-key">DSP 탐지·분류 구조<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 03·04·08</span></td>
-          <td>고정 임계값(<code>v1</code>) vs 배경 보정+FFT(<code>v2.0/v2.1</code>)</td>
-          <td class="highlight"><strong><code>v2.1</code> 채택 및 <code>v1</code> 대조 유지</strong></td>
-          <td>4단계 배경 스윕(<code>-35~-18 dBFS</code>)에서 <code>v2.1</code> 배경 오탐 0% · 이벤트 P/R 100% 대조 확인 (단, 합성 검증 한계 병기)</td>
+          <td class="row-key">DSP 탐지·분류 구조<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 03·04·08·10</span></td>
+          <td>고정 임계값(<code>v1</code>) · 해부학 명칭 vs <code>v2.1</code> 중립 음향</td>
+          <td class="highlight"><strong><code>v2.1</code> 80~4000Hz 무공백 + 중립 명칭</strong></td>
+          <td>저주파 우세/중주파 동반 이분, 6단계 스윕으로 <code>+7.2/+7.1 dB</code> 붕괴·지속시간 축소 한계까지 규명</td>
         </tr>
         <tr>
           <td class="row-key">모듈 로딩 방식<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·03</span></td>
           <td>ES Module+Vite 빌드 vs UMD 무빌드 모듈</td>
           <td class="highlight"><strong>UMD 무빌드 + 선택적 <code>server.js</code></strong></td>
-          <td><code>server.js</code> 없이 <code>index.html</code>을 <code>file://</code>로 직접 열 때의 ESM CORS 차단을 피하면서, 마이크용 서버와 Node <code>require()</code>를 동시 지원</td>
+          <td><code>file://</code> 직접 실행의 CORS 차단을 피하면서도, 마이크 서버와 Node <code>require()</code> 테스트를 단일 코드로 지원</td>
         </tr>
         <tr>
-          <td class="row-key">외부 LLM 연동<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·05</span></td>
-          <td>앱 내 API 키 필수 입력 vs 로컬 통계+프롬프트 복사</td>
-          <td class="highlight"><strong>로컬 통계 코칭 + 프롬프트 복사</strong></td>
-          <td>API 비용·장애 없이 정확한 로컬 통계를 보장하면서 필요 시 외부 LLM 심층 상담으로 확장 가능</td>
+          <td class="row-key">통계 · 표본 가드<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·10</span></td>
+          <td>점수 Pearson r · n=2 우선순위 vs Spearman/CI·n≥5</td>
+          <td class="highlight"><strong>Spearman ρ·95% CI·n≥5 가드·프롬프트 복사</strong></td>
+          <td>순서형 기상 컨디션(1~5) 적합성 확보, 선행/결과 분리, 표본 부족 항목의 <code>핵심 우선</code> 과장 차단</td>
         </tr>
         <tr>
-          <td class="row-key">수면 지표·약동학<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 08·09</span></td>
-          <td>임의 경험칙·즉각 피크 vs 논문 원식·Bateman PK</td>
-          <td class="highlight"><strong>동료심사 문헌 원식 구현 (Bateman·SRI·SJL·NSF)</strong></td>
-          <td>Gardiner(2023/2025), Phillips(2017), Wittmann(2006), Hirshkowitz(2015), Ohayon(2017), Pevernagie(2010), Lovato &amp; Lack(2010) 근거 확보</td>
+          <td class="row-key">약동학 · 감점 규칙<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 08·09·10</span></td>
+          <td>즉각 피크 · 임의 차등 감점 vs Bateman·가이드·균일 -3</td>
+          <td class="highlight"><strong>Bateman + CYP1A2 가이드 + 균일 -3점</strong></td>
+          <td>32.6~36.0mg 사이 반올림 <code>35mg</code> 참고선, 대사 요인 가이드 제공 및 근거 등급 병기로 임의 차등 배제</td>
         </tr>
         <tr>
-          <td class="row-key">의학·휴리스틱 경계<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 09</span></td>
-          <td>단일 점수·무호흡 추정 vs 척도 분리·비진단 고지</td>
-          <td class="highlight"><strong>임상 척도·휴리스틱 분리 및 dBFS·비진단 명시</strong></td>
-          <td>PSG · PSQI · dB SPL 비대체와 35.0 mg 참고선 성격을 투명하게 고지해 의학적 과장 오해 차단</td>
+          <td class="row-key">실측 부재 · 비진단<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 09·10</span></td>
+          <td>시연 성과 과장 vs 최우선 한계 고지</td>
+          <td class="highlight"><strong>실측 검증 부재 6.2 ① 배치 · 비진단 명시</strong></td>
+          <td>PSG·PSQI·DISE·dB SPL 비대체와 시연 프로토타입 성격(실측 파일럿 미수행)을 투명하게 고지</td>
         </tr>
       </tbody>
     </table>
@@ -754,7 +754,7 @@
           <th style="width:18%;">산출물 구분</th>
           <th style="width:27%;">Phase 03 ~ 05 (초기 구축)</th>
           <th style="width:27%;">Phase 08 (문헌 · v2.1 확장)</th>
-          <th style="width:28%;">Phase 09 ~ 10 (도메인 교정 · 최종)</th>
+          <th style="width:28%;">Phase 09 ~ 10 (도메인·통계 최종)</th>
         </tr>
       </thead>
       <tbody>
@@ -762,19 +762,19 @@
           <td class="row-key">합성 WAV 샘플</td>
           <td><strong>4종 (각 30초):</strong> <code>quiet</code> · <code>snoring</code> · <code>fan_noise</code> · <code>restless</code></td>
           <td><strong>+1종 → 5종:</strong> <code>sample_apnea_pause_night.wav</code> (40초, 13.0초 중단)</td>
-          <td class="highlight"><strong>5종 유지</strong> (<code>manifest.json</code> 동기화, 비진단 합성 클립 명시)</td>
+          <td class="highlight"><strong>5종 유지 (8kHz PCM16)</strong> (<code>manifest.json</code> 동기화, 비진단 합성 클립)</td>
         </tr>
         <tr>
           <td class="row-key">실화면 스크린샷</td>
           <td><strong>5종:</strong> <code>01_dashboard</code> · <code>02_caffeine</code> · <code>03_audio_fan_v1v2</code> · <code>04_audio_snoring</code> · <code>05_insights</code></td>
           <td><strong>+1종 → 6종:</strong> <code>06_audio_apnea_pause.png</code> (중단 패턴 검증 화면)</td>
-          <td class="highlight"><strong>6종 전면 재캡처</strong> (Bateman 곡선 · <code>dBFS</code> · <code>SRI 85.0</code> 반영)</td>
+          <td class="highlight"><strong>6종 전면 재캡처</strong> (자극 억제 축 · CYP1A2 가이드 · Spearman ρ/CI 반영)</td>
         </tr>
         <tr>
           <td class="row-key">자동 검증 스위트</td>
           <td><strong>11개 (9/11 → 11/11 PASS):</strong> 카페인 2 · WAV/DSP 6 · 점수 2 · 인사이트 1</td>
           <td><strong>+5개 → 16/16 PASS:</strong> Gardiner · SRI · SJL · NSF · 10초+ 중단 추가</td>
-          <td class="highlight"><strong>+2개 → 18/18 PASS:</strong> Bateman 35mg 내부 정합성 · 국내 mL 함량 · 4단계 배경 스윕(P/R·배경오탐 0%) · 독립 기상 컨디션 상관</td>
+          <td class="highlight"><strong>+4개 → 20/20 PASS:</strong> CYP1A2 가이드 · <code>80~4000Hz</code> 무공백/스트리밍 · 6단계 SNR 붕괴 스윕 · Spearman/CI·<code>n≥5</code> 가드</td>
         </tr>
       </tbody>
     </table>

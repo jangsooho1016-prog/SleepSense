@@ -1,16 +1,13 @@
 /**
  * SleepSense - Module 4: Evidence-Based Circadian Metrics (SRI & Social Jetlag),
- * Correlation Analysis & Personalized Sleep Coaching Engine
+ * Non-Parametric Ordinal Correlation (Spearman rho + 95% CI) & Sample-Guarded Sleep Guidance
  *
- * Literature implemented:
- * 1. Phillips et al. (2017), Scientific Reports & Lunsford-Avery et al. (2018): Sleep Regularity Index (SRI 0..100)
- * 2. Wittmann et al. (2006), Chronobiology International: Social Jetlag (SJL = |MSF - MSW|)
- * 3. Gardiner et al. (2023), Sleep Medicine Reviews: Caffeine cutoff (8.8h) & sleep loss meta-analysis
- * 4. Gardiner et al. (2025), Sleep Medicine Reviews & Ebrahim et al. (2013): Alcohol REM suppression & snoring
- * 5. Ohayon et al. (2017), Sleep Health (NSF): Continuity criteria (SE >=85%, SOL <=30m, WASO <=20m)
- * 6. Pevernagie et al. (2010), Sleep Medicine Reviews: Snoring acoustics (<500Hz vs >500Hz) & >=10s apnea pause
- * 7. Chang et al. (2015), PNAS: Evening light delays melatonin ~1.5h
- * 8. Stutz et al. (2019), Sports Medicine; Chung et al. (2020), IJERPH; Okamoto-Mizuno & Mizuno (2012)
+ * Methodological safeguards:
+ * - Uses Spearman rank correlation (rho) + Fisher z 95% CI against ordinal morning mood (1..5),
+ *   NOT Pearson r against 4-axis totalScore (eliminating mathematical coupling).
+ * - Enforces minimum group sample size (MIN_GROUP_SAMPLE_N = 5 in both with/without groups)
+ *   before assigning empirical priority ranking or 'HIGH' recommendation badges.
+ * - Separates daytime/pre-sleep antecedents (factorImpacts) from same-night sleep outcomes (nightOutcomeImpacts).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -22,13 +19,15 @@
 })(typeof self !== 'undefined' ? self : this, function (Caffeine, SleepScorer) {
   'use strict';
 
+  const MIN_GROUP_SAMPLE_N = 5;
+
   const EVIDENCE_REFERENCES = [
     {
       id: 'gardiner2023',
       citation: 'Gardiner et al. (2023)',
       journal: 'Sleep Medicine Reviews',
       finding: '24개 대조연구 메타분석: 카페인이 총 수면시간 평균 -45분·효율 -7%·입면 +9분과 연관. 107 mg 커피는 8.8시간 전, 217.5 mg 고용량은 13.2시간 전 컷오프 도출.',
-      appliedIn: 'Bateman 약동학(F=1.0, ka=4.6h⁻¹, Tmax≈45m) + 35mg 참고 기준선 및 문헌 기준선 병기'
+      appliedIn: 'Bateman 약동학(F=1.0, ka=4.6h⁻¹, Tmax≈45m) + 32.6~36.0mg 사이 반올림 35mg 참고선 및 문헌 기준선 병기'
     },
     {
       id: 'phillips2017',
@@ -55,29 +54,29 @@
       id: 'pevernagie2010',
       citation: 'Pevernagie et al. (2010)',
       journal: 'Sleep Medicine Reviews',
-      finding: '구개형 코골이는 <500Hz 조화음 집중, 비구개/혼합형은 >500Hz 광대역 성분 동반. 무호흡(기류 중단 ≥10s)은 음향만으로 진단 불가.',
-      appliedIn: 'DSP v2.1 dBFS/SNR 분리, avgLow 비율(≥0.72 vs 0.45~0.72) 분류 및 10초+ 중단 참고 패턴'
+      finding: '코골이 스펙트럼의 저주파(<500Hz) 집중과 광대역(>500Hz) 확장 특성을 정리. 무호흡(기류 중단 ≥10s)은 음향만으로 진단 불가.',
+      appliedIn: 'DSP v2.1 dBFS/SNR 분리, 저주파 우세(avgLow≥0.72)·중주파 동반(0.45~0.72) 휴리스틱 분류 및 10초+ 중단 참고 패턴'
     },
     {
       id: 'gardiner2025',
       citation: 'Gardiner et al. (2025) · Ebrahim (2013)',
       journal: 'Sleep Medicine Reviews · ACER',
       finding: '음주는 입면 단축 체감과 달리 REM 수면 억제 및 수면 후반부 각성·코골이 증가와 연관.',
-      appliedIn: '생활 요인 음주 반영 및 음주+코골이 개선 제안'
+      appliedIn: '취침 전 선행 요인(음주, 메타분석 근거) 및 탐색 참고 안내'
     },
     {
       id: 'chang2015',
       citation: 'Chang et al. (2015)',
       journal: 'PNAS',
-      finding: '취침 전 4시간 연속 발광 eBook 노출(5일) 시 내인성 멜라토닌 리듬 약 1.5시간 지연 및 다음날 각성도 저하 보고.',
-      appliedIn: '취침 전 1시간 화면 체크(일상 단순화 참고 항목) 및 야간 화면 줄이기 제안'
+      finding: '성인 12명 2주 입원 실험에서 취침 전 4시간 연속 발광 eBook 노출 시 멜라토닌 리듬 약 1.5시간 지연 및 다음날 각성도 저하 보고.',
+      appliedIn: '취침 전 1시간 화면 체크(소규모 실험 기반 일상 단순화 참고 항목)'
     },
     {
       id: 'stutz_chung_okamoto_lovato',
       citation: 'Stutz (2019) · Chung (2020) · Okamoto-Mizuno (2012) · Lovato (2010)',
       journal: 'Sports Med · IJERPH · J Physiol Anthropol · Prog Brain Res',
-      finding: '고강도 운동은 취침 1h 이내 방해, 취침 3h 이내 식사는 WASO 증가, 실생활 침구 조건 고온·다습은 SWS·REM 저하, 30분+ 낮잠은 수면 관성과 연관.',
-      appliedIn: '6종 문헌 근거 방해요인(스트레스 1종은 휴리스틱) 기준 정리'
+      finding: '취침 1h 고강도 운동(메타분석), 3h 이내 식사(대학생 횡단 설문), 고온·다습 침실(리뷰), 30분+ 낮잠(리뷰)의 수면 저해 연관성 보고.',
+      appliedIn: '근거 강도 혼재를 감안한 균일 초기 감점(-3점) + 연구 설계 등급 병기'
     }
   ];
 
@@ -113,9 +112,62 @@
   }
 
   /**
-   * Compute EXACT Sleep Regularity Index (SRI) per Phillips et al. (2017), Scientific Reports:
-   * SRI = -100 + (200 / (M * (N - 1))) * sum_{i=1..N-1} sum_{j=0..M-1} delta(s_{i,j}, s_{i+1,j})
-   * Maps completely random sleep (P = 0.5) to 0 and perfectly regular sleep (P = 1.0) to 100.
+   * Assign average fractional ranks (1..n) with exact tie handling for Spearman rho.
+   */
+  function assignAverageRanks(values) {
+    const indexed = values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+    const ranks = new Array(values.length);
+    let i = 0;
+    while (i < indexed.length) {
+      let j = i;
+      while (j + 1 < indexed.length && indexed[j + 1].v === indexed[i].v) {
+        j++;
+      }
+      const avgRank = (i + j) / 2 + 1;
+      for (let k = i; k <= j; k++) {
+        ranks[indexed[k].i] = avgRank;
+      }
+      i = j + 1;
+    }
+    return ranks;
+  }
+
+  /**
+   * Spearman rank correlation (rho) — appropriate for ordinal 1..5 morning mood scale.
+   */
+  function spearmanCorrelation(xs, ys) {
+    if (!xs.length || xs.length !== ys.length || xs.length < 3) return 0;
+    const rx = assignAverageRanks(xs);
+    const ry = assignAverageRanks(ys);
+    return pearsonCorrelation(rx, ry);
+  }
+
+  /**
+   * Approximate 95% confidence interval for Spearman rho via Fisher z-transformation
+   * with Bonett-Wright standard error: SE(z) = sqrt((1 + rho^2 / 2) / (n - 3)).
+   */
+  function spearmanCI95(rho, n) {
+    if (n < 4) {
+      return { ciLow: -1.0, ciHigh: 1.0, includesZero: true };
+    }
+    const clamped = Math.max(-0.999, Math.min(0.999, rho));
+    const z = 0.5 * Math.log((1 + clamped) / (1 - clamped));
+    const se = Math.sqrt((1 + (clamped * clamped) / 2) / (n - 3));
+    const margin = 1.96 * se;
+    const lo = Math.tanh(z - margin);
+    const hi = Math.tanh(z + margin);
+    const ciLow = Math.round(lo * 100) / 100;
+    const ciHigh = Math.round(hi * 100) / 100;
+    return {
+      ciLow,
+      ciHigh,
+      includesZero: ciLow <= 0 && ciHigh >= 0
+    };
+  }
+
+  /**
+   * Exact Sleep Regularity Index (SRI) per Phillips et al. (2017), Scientific Reports:
+   * SRI = -100 + 200 * P (1-minute epoch self-report binary approximation).
    */
   function computeSleepRegularityIndex(enrichedLogs) {
     const sorted = (enrichedLogs || []).slice().sort((a, b) => a.date.localeCompare(b.date));
@@ -149,7 +201,6 @@
     const rawMatchPct = Math.round(pMatch * 1000) / 10;
     const score = Math.round((-100 + 200 * pMatch) * 10) / 10;
 
-    // NOTE: Band labels below are app-defined interpretive labels (not clinical cutoffs from Phillips 2017)
     let label = '불규칙 (자체 구간)';
     let level = 'poor';
     if (score >= 86) {
@@ -174,8 +225,7 @@
   }
 
   /**
-   * Compute Social Jetlag (SJL = |MSF - MSW|) per Wittmann et al. (2006), Chronobiology International.
-   * Uses actual calendar day-of-week of each log's wake-up date (Sat/Sun = free day, Mon-Fri = workday).
+   * Social Jetlag (SJL = |MSF - MSW|) per Wittmann et al. (2006), Chronobiology International.
    */
   function computeSocialJetlag(enrichedLogs) {
     const workMidpoints = [];
@@ -184,7 +234,6 @@
     (enrichedLogs || []).forEach((log) => {
       const parts = String(log.date || '').split('-').map(Number);
       if (parts.length !== 3) return;
-      // Local calendar day of week: 0=Sun, 6=Sat
       const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
       const sleepStart = log.bedMin + (Number(log.sleepLatencyMin) || 0);
       const midpointMin = (sleepStart + log.wakeMin) / 2;
@@ -274,11 +323,13 @@
     if (logs.length === 0) {
       return {
         count: 0,
+        minGroupSampleN: MIN_GROUP_SAMPLE_N,
         summary: null,
         sri: computeSleepRegularityIndex([]),
         socialJetlag: computeSocialJetlag([]),
         correlations: [],
         factorImpacts: [],
+        nightOutcomeImpacts: [],
         recommendations: [],
         cutoffGuide: Caffeine.calculateRecommendedCutoff('23:30', typicalDoseMg, halfLifeHours, Caffeine.SAFE_BEDTIME_RESIDUAL_MG),
         references: EVIDENCE_REFERENCES
@@ -307,52 +358,64 @@
     const sri = computeSleepRegularityIndex(logs);
     const socialJetlag = computeSocialJetlag(logs);
 
-    // IMPORTANT: Compute Pearson r against independent subjective outcome ('subjectiveFeeling' 1..5),
-    // NOT against 'totalScore', because 'totalScore' algebraically contains duration/caffeine/snoring/factors
-    // and would otherwise create mathematical coupling (circular correlation).
+    // Spearman rank correlation (rho) + 95% CI against ordinal 1..5 morning mood
+    // Explicitly separates daytime/pre-sleep antecedents from same-night sleep outcomes
     const correlations = [
       {
         id: 'caffeine',
         label: '취침 시 잔존 카페인(mg)',
+        role: 'antecedent',
+        roleLabel: '낮·취침 전 선행',
         outcome: '기상 컨디션(1~5점)',
-        r: pearsonCorrelation(residuals, moods),
-        direction: 'negative',
-        interpretation: ''
-      },
-      {
-        id: 'duration',
-        label: '총 수면 시간(시간)',
-        outcome: '기상 컨디션(1~5점)',
-        r: pearsonCorrelation(durations, moods),
-        direction: 'positive',
-        interpretation: ''
-      },
-      {
-        id: 'snore',
-        label: '수면 중 코골이 횟수',
-        outcome: '기상 컨디션(1~5점)',
-        r: pearsonCorrelation(snores, moods),
-        direction: 'negative',
-        interpretation: ''
+        rho: spearmanCorrelation(residuals, moods),
+        n: logs.length
       },
       {
         id: 'lifestyle',
         label: '취침 전 방해 요인 개수',
+        role: 'antecedent',
+        roleLabel: '낮·취침 전 선행',
         outcome: '기상 컨디션(1~5점)',
-        r: pearsonCorrelation(factorCounts, moods),
-        direction: 'negative',
-        interpretation: ''
+        rho: spearmanCorrelation(factorCounts, moods),
+        n: logs.length
+      },
+      {
+        id: 'duration',
+        label: '총 수면 시간(시간)',
+        role: 'same_night_outcome',
+        roleLabel: '같은 밤 결과 지표',
+        outcome: '기상 컨디션(1~5점)',
+        rho: spearmanCorrelation(durations, moods),
+        n: logs.length
+      },
+      {
+        id: 'snore',
+        label: '수면 중 코골이 횟수',
+        role: 'same_night_outcome',
+        roleLabel: '같은 밤 결과 지표',
+        outcome: '기상 컨디션(1~5점)',
+        rho: spearmanCorrelation(snores, moods),
+        n: logs.length
       }
     ].map((c) => {
-      const absR = Math.abs(c.r);
-      let strength = '약한 상관';
-      if (absR >= 0.7) strength = '강한 상관';
-      else if (absR >= 0.45) strength = '뚜렷한 상관';
-      else if (absR >= 0.25) strength = '보통 상관';
-      c.interpretation = strength + ' (vs 기상 컨디션)';
-      return c;
+      const ci = spearmanCI95(c.rho, c.n);
+      const absR = Math.abs(c.rho);
+      let strength = '약한 순위상관';
+      if (absR >= 0.7) strength = '강한 순위상관';
+      else if (absR >= 0.45) strength = '뚜렷한 순위상관';
+      else if (absR >= 0.25) strength = '보통 순위상관';
+      return Object.assign(c, {
+        r: c.rho, // alias for UI convenience
+        ciLow: ci.ciLow,
+        ciHigh: ci.ciHigh,
+        includesZero: ci.includesZero,
+        interpretation: ci.includesZero
+          ? `${strength} (95% CI에 0 포함 · 불확실)`
+          : `${strength} (vs 기상 컨디션)`
+      });
     });
 
+    // Daytime / pre-sleep antecedent impacts ONLY (separate from same-night acoustic outcomes!)
     const factorImpacts = [];
 
     const lateCafDays = logs.filter((l) => l.hasLateCaffeine);
@@ -361,45 +424,20 @@
       const avgMoodWith = Math.round(mean(lateCafDays.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
       const avgMoodWithout = Math.round(mean(earlyCafDays.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
       const deltaMood = Math.round((avgMoodWith - avgMoodWithout) * 100) / 100;
-      const deltaScore =
-        Math.round((mean(lateCafDays.map((l) => l.eval.totalScore)) - mean(earlyCafDays.map((l) => l.eval.totalScore))) * 10) / 10;
       const deltaLatency =
         Math.round((mean(lateCafDays.map((l) => l.sleepLatencyMin || 0)) - mean(earlyCafDays.map((l) => l.sleepLatencyMin || 0))) * 10) / 10;
+      const meetsMinSample = lateCafDays.length >= MIN_GROUP_SAMPLE_N && earlyCafDays.length >= MIN_GROUP_SAMPLE_N;
       factorImpacts.push({
         id: 'lateCaffeine',
         label: '오후 4시 이후 카페인 섭취',
+        role: 'antecedent',
         daysWith: lateCafDays.length,
         daysWithout: earlyCafDays.length,
+        meetsMinSample,
         avgMoodWith,
         avgMoodWithout,
         deltaMood,
-        avgWith: Math.round(mean(lateCafDays.map((l) => l.eval.totalScore)) * 10) / 10,
-        avgWithout: Math.round(mean(earlyCafDays.map((l) => l.eval.totalScore)) * 10) / 10,
-        deltaScore,
         extraNote: deltaLatency > 0 ? '입면 시간 평균 +' + deltaLatency + '분 차이' : ''
-      });
-    }
-
-    const highSnoreDays = logs.filter((l) => l.audioSummary && l.audioSummary.snoreCount >= 4);
-    const quietDays = logs.filter((l) => l.audioSummary && l.audioSummary.snoreCount < 4);
-    if (highSnoreDays.length >= 2 && quietDays.length >= 2) {
-      const avgMoodWith = Math.round(mean(highSnoreDays.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
-      const avgMoodWithout = Math.round(mean(quietDays.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
-      const deltaMood = Math.round((avgMoodWith - avgMoodWithout) * 100) / 100;
-      const avgWith = Math.round(mean(highSnoreDays.map((l) => l.eval.totalScore)) * 10) / 10;
-      const avgWithout = Math.round(mean(quietDays.map((l) => l.eval.totalScore)) * 10) / 10;
-      factorImpacts.push({
-        id: 'highSnoring',
-        label: '코골이 빈번 (4회 이상 감지)',
-        daysWith: highSnoreDays.length,
-        daysWithout: quietDays.length,
-        avgMoodWith,
-        avgMoodWithout,
-        deltaMood,
-        avgWith,
-        avgWithout,
-        deltaScore: Math.round((avgWith - avgWithout) * 10) / 10,
-        extraNote: '야간 음향 안정도 및 기상 컨디션 저하 동반'
       });
     }
 
@@ -410,25 +448,51 @@
         const avgMoodWith = Math.round(mean(withF.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
         const avgMoodWithout = Math.round(mean(withoutF.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
         const deltaMood = Math.round((avgMoodWith - avgMoodWithout) * 100) / 100;
-        const avgWith = Math.round(mean(withF.map((l) => l.eval.totalScore)) * 10) / 10;
-        const avgWithout = Math.round(mean(withoutF.map((l) => l.eval.totalScore)) * 10) / 10;
+        const meetsMinSample = withF.length >= MIN_GROUP_SAMPLE_N && withoutF.length >= MIN_GROUP_SAMPLE_N;
         factorImpacts.push({
           id: f.id,
           label: f.label,
+          role: 'antecedent',
+          evidenceGrade: f.evidenceGrade,
           daysWith: withF.length,
           daysWithout: withoutF.length,
+          meetsMinSample,
           avgMoodWith,
           avgMoodWithout,
           deltaMood,
-          avgWith,
-          avgWithout,
-          deltaScore: Math.round((avgWith - avgWithout) * 10) / 10,
           extraNote: f.description
         });
       }
     });
 
-    factorImpacts.sort((a, b) => a.deltaMood - b.deltaMood || a.deltaScore - b.deltaScore);
+    // Sort: factors meeting MIN_GROUP_SAMPLE_N (>=5 in BOTH groups) FIRST, then exploratory small-sample factors
+    factorImpacts.sort((a, b) => {
+      if (a.meetsMinSample !== b.meetsMinSample) return a.meetsMinSample ? -1 : 1;
+      return a.deltaMood - b.deltaMood;
+    });
+
+    // Same-night sleep outcome companion metrics (kept strictly separate from pre-sleep antecedents!)
+    const nightOutcomeImpacts = [];
+    const highSnoreDays = logs.filter((l) => l.audioSummary && l.audioSummary.snoreCount >= 4);
+    const quietDays = logs.filter((l) => l.audioSummary && l.audioSummary.snoreCount < 4);
+    if (highSnoreDays.length >= 2 && quietDays.length >= 2) {
+      const avgMoodWith = Math.round(mean(highSnoreDays.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
+      const avgMoodWithout = Math.round(mean(quietDays.map((l) => Number(l.subjectiveFeeling) || 3)) * 100) / 100;
+      const deltaMood = Math.round((avgMoodWith - avgMoodWithout) * 100) / 100;
+      const meetsMinSample = highSnoreDays.length >= MIN_GROUP_SAMPLE_N && quietDays.length >= MIN_GROUP_SAMPLE_N;
+      nightOutcomeImpacts.push({
+        id: 'highSnoring',
+        label: '야간 코골이 빈번 (4회 이상 · 동반 결과)',
+        role: 'same_night_outcome',
+        daysWith: highSnoreDays.length,
+        daysWithout: quietDays.length,
+        meetsMinSample,
+        avgMoodWith,
+        avgMoodWithout,
+        deltaMood,
+        extraNote: '낮의 선행 요인이 아닌 같은 밤 수면 중 음향 결과 지표입니다.'
+      });
+    }
 
     const avgBedTimeStr = Caffeine.formatMinutesToHHMM(avgBedMin);
     const cutoffGuide = Caffeine.calculateRecommendedCutoff(
@@ -441,72 +505,71 @@
 
     const recommendations = [];
 
-    // 1. Caffeine cutoff (Gardiner et al., 2023)
+    // 1. Caffeine cutoff (Gardiner et al., 2023) — HIGH only if meetsMinSample (both groups >= 5)
     const lateImpact = factorImpacts.find((f) => f.id === 'lateCaffeine');
+    const cafPriority = lateImpact && lateImpact.meetsMinSample ? 'HIGH' : 'MEDIUM';
     recommendations.push({
-      priority: 'HIGH',
-      category: '카페인 관리 · Gardiner 2023',
-      title: `내일 카페인 참고 컷오프: ${cutoffGuide.cutoffTime} 이전 (${typicalDoseMg}mg · 취침 ${avgBedTimeStr} · 35mg 기준)`,
+      priority: cafPriority,
+      category: '카페인 관리 · Gardiner 2023 (메타분석)',
+      title: `내일 카페인 참고 컷오프: ${cutoffGuide.cutoffTime} 이전 (${typicalDoseMg}mg · 취침 ${avgBedTimeStr} · 35mg 참고선)`,
       evidence: lateImpact
-        ? `오후 4시 이후 섭취일(n=${lateImpact.daysWith})의 평균 기상 컨디션이 ${Math.abs(lateImpact.deltaMood).toFixed(2)}점 낮았고(${lateImpact.avgMoodWith}점 vs ${lateImpact.avgMoodWithout}점), ${lateImpact.extraNote}. 평균 취침(${avgBedTimeStr}) 기준 ${typicalDoseMg}mg 음료는 ${cutoffGuide.cutoffTime} 이전이 35mg 참고 기준이며, Gardiner(2023) 메타분석 기준 표준 커피(107 mg, 8.8h 전)는 ${gardinerCutoff.standard107CutoffTime}, 고용량(217.5 mg, 13.2h 전)은 ${gardinerCutoff.highDose217CutoffTime} 이전이 참고선입니다.`
-        : `평균 취침 시각(${avgBedTimeStr})과 반감기(${halfLifeHours}h) 기준 ${typicalDoseMg}mg 음료는 ${cutoffGuide.cutoffTime} 이전에 마쳐야 35mg 참고 기준 이하로 감쇠합니다.`,
+        ? `오후 4시 이후 섭취일(n=${lateImpact.daysWith}) vs 미섭취일(n=${lateImpact.daysWithout}) 기상 컨디션 차이 ${lateImpact.deltaMood.toFixed(2)}점(${lateImpact.avgMoodWith}점 vs ${lateImpact.avgMoodWithout}점, ${lateImpact.meetsMinSample ? '최소 표본 n≥5 충족' : '표본 부족 참고'}). 평균 취침(${avgBedTimeStr}) 기준 ${typicalDoseMg}mg 음료는 ${cutoffGuide.cutoffTime} 이전이 35mg 참고선이며, Gardiner(2023) 기준 107mg(8.8h 전)은 ${gardinerCutoff.standard107CutoffTime}, 217.5mg(13.2h 전)은 ${gardinerCutoff.highDose217CutoffTime}입니다.`
+        : `평균 취침 시각(${avgBedTimeStr})과 반감기(${halfLifeHours}h) 기준 ${typicalDoseMg}mg 음료는 ${cutoffGuide.cutoffTime} 이전 마감이 35mg 참고선입니다.`,
       action: `${cutoffGuide.cutoffTime} 이후에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)`
     });
 
-    // 2. Snoring + Alcohol REM interaction (Pevernagie 2010 & Gardiner 2025)
-    const snoreImpact = factorImpacts.find((f) => f.id === 'highSnoring');
-    const alcoholAndSnore = logs.filter(
-      (l) =>
-        (l.lifestyleFactors || []).includes('alcohol') &&
-        l.audioSummary &&
-        l.audioSummary.snoreCount >= 4
+    // 2. Top sufficient-sample (n >= 5 both groups) pre-sleep lifestyle antecedent
+    const topQualifiedLifestyle = factorImpacts.find(
+      (f) => f.id !== 'lateCaffeine' && f.meetsMinSample && f.deltaMood < -0.3
     );
-    if (snoreImpact && snoreImpact.deltaMood < -0.3) {
-      recommendations.push({
-        priority: 'HIGH',
-        category: '음향 · REM 보호 · Gardiner 2025',
-        title: '음주와 코골이 동반일 관리 및 수면 습관 점검',
-        evidence:
-          alcoholAndSnore.length >= 2
-            ? `코골이 빈번일(n=${snoreImpact.daysWith})의 평균 기상 컨디션이 ${Math.abs(snoreImpact.deltaMood).toFixed(2)}점 낮았고 음주 동반일이 ${alcoholAndSnore.length}일 확인되었습니다(소표본 참고). 알코올은 입면 단축 체감과 달리 REM 수면 억제 및 후반부 각성·코골이 증가와 연관된 것으로 보고됩니다(Gardiner et al., 2025).`
-            : `코골이 잦은 날(n=${snoreImpact.daysWith})의 평균 기상 컨디션이 ${Math.abs(snoreImpact.deltaMood).toFixed(2)}점 낮았습니다(소표본 참고, Pevernagie et al., 2010).`,
-        action: '취침 전 음주를 줄이고, 수면 자세(측와위 여부) 등 일반 수면 위생을 점검해 보세요. (의학적 진단 아님)'
-      });
-    }
-
-    // 3. Top Lifestyle Disruptor (Chung 2020 / Chang 2015 / Stutz 2019 / Okamoto-Mizuno 2012)
-    const topLifestyle = factorImpacts.find(
-      (f) => f.id !== 'lateCaffeine' && f.id !== 'highSnoring' && f.deltaMood < -0.3
-    );
-    if (topLifestyle) {
-      const fMeta = Caffeine.LIFESTYLE_FACTORS.find((x) => x.id === topLifestyle.id);
+    if (topQualifiedLifestyle) {
+      const fMeta = Caffeine.LIFESTYLE_FACTORS.find((x) => x.id === topQualifiedLifestyle.id);
       recommendations.push({
         priority: 'MEDIUM',
-        category: `취침 전 습관 · ${(fMeta && fMeta.citation) || '수면 위생'}`,
-        title: `주요 습관 방해 요인 '${topLifestyle.label}' 줄이기`,
-        evidence: `발생일(n=${topLifestyle.daysWith}) 평균 기상 컨디션 ${topLifestyle.avgMoodWith}점으로 미발생일(${topLifestyle.avgMoodWithout}점) 대비 ${topLifestyle.deltaMood.toFixed(2)}점 차이를 보였습니다(소표본 참고).`,
+        category: `취침 전 선행 요인 · ${(fMeta && fMeta.citation) || '수면 위생'} (${(fMeta && fMeta.evidenceGrade) || '참고'})`,
+        title: `선행 요인 점검: '${topQualifiedLifestyle.label}' 줄이기`,
+        evidence: `발생일(n=${topQualifiedLifestyle.daysWith}) vs 미발생일(n=${topQualifiedLifestyle.daysWithout})로 양군 n≥5 기준을 충족했으며, 평균 기상 컨디션 차이는 ${topQualifiedLifestyle.deltaMood.toFixed(2)}점(${topQualifiedLifestyle.avgMoodWith}점 vs ${topQualifiedLifestyle.avgMoodWithout}점)입니다.`,
         action:
-          topLifestyle.id === 'lateScreen'
-            ? 'Chang et al.(2015)은 취침 전 4시간 연속 발광 eBook 노출 시 멜라토닌 지연을 보고했습니다. 취침 전 발광 화면 노출 시간과 밝기를 줄여 보세요. (일반 수면 위생 제안)'
-            : topLifestyle.id === 'lateMeal'
-            ? 'Chung et al.(2020) 기준 취침 3시간 이내 식사는 야간 각성(WASO) 증가와 연관됩니다. 저녁 식사를 가급적 취침 3시간 전 마무리해 보세요.'
-            : topLifestyle.extraNote
+          topQualifiedLifestyle.id === 'lateScreen'
+            ? 'Chang et al.(2015, 성인 12명 실험)은 취침 전 4시간 연속 발광 eBook 노출 시 멜라토닌 지연을 보고했습니다. 취침 전 발광 화면 노출 시간과 밝기를 줄여 보세요.'
+            : topQualifiedLifestyle.extraNote
       });
     }
 
-    // 4. Circadian Regularity: SRI (Phillips 2017) & Social Jetlag (Wittmann 2006)
+    // 3. Circadian Regularity: SRI (Phillips 2017) & Social Jetlag (Wittmann 2006)
     if ((sri.score !== null && sri.score < 88) || (socialJetlag.sjlMin !== null && socialJetlag.sjlMin >= 40) || bedtimeStdMin >= 35) {
       recommendations.push({
         priority: (sri.score !== null && sri.score < 75) || (socialJetlag.sjlMin !== null && socialJetlag.sjlMin >= 60) ? 'HIGH' : 'MEDIUM',
         category: '생체리듬 정합 · Phillips 2017 · Wittmann 2006',
-        title: `수면 규칙성(SRI ${sri.score !== null ? sri.score : '--'}) 개선 및 사회적 시차(${socialJetlag.sjlMin !== null ? socialJetlag.sjlMin + '분' : '--'}) 축소`,
-        evidence: `현재 SRI는 ${sri.score}점(${sri.label}), 평일 수면 중간점(MSW ${socialJetlag.mswStr})과 주말(MSF ${socialJetlag.msfStr}) 차이는 ${socialJetlag.sjlMin}분입니다. Phillips et al.(2017)은 대학생의 불규칙한 수면이 생체시계 지연 및 학업 성취 저하와 연관된다고 보고했습니다.`,
+        title: `수면 규칙성(SRI ${sri.score !== null ? sri.score : '--'}) 관리 및 사회적 시차(${socialJetlag.sjlMin !== null ? socialJetlag.sjlMin + '분' : '--'}) 축소`,
+        evidence: `현재 SRI는 ${sri.score}점(${sri.label}), 평일 수면 중간점(MSW ${socialJetlag.mswStr})과 주말(MSF ${socialJetlag.msfStr}) 차이는 ${socialJetlag.sjlMin}분입니다.`,
         action: '주말과 평일의 기상 시각 격차를 줄이고, 기상 후 아침 자연광 노출을 늘리는 일반 수면 위생 습관을 실천해 보세요.'
+      });
+    }
+
+    // 4. Exploratory small-sample observations (n < 5) — NEVER assigned 'HIGH' ('핵심 우선')!
+    const smallSampleFactors = factorImpacts.filter((f) => !f.meetsMinSample && f.deltaMood < -0.5);
+    const snoreOutcome = nightOutcomeImpacts[0];
+    if (smallSampleFactors.length > 0 || snoreOutcome) {
+      const parts = [];
+      if (snoreOutcome) {
+        parts.push(`야간 코골이 빈번(n=${snoreOutcome.daysWith}, Δ ${snoreOutcome.deltaMood.toFixed(2)}점, 같은 밤 결과)`);
+      }
+      smallSampleFactors.slice(0, 2).forEach((f) => {
+        parts.push(`${f.label}(n=${f.daysWith}, Δ ${f.deltaMood.toFixed(2)}점)`);
+      });
+      recommendations.push({
+        priority: 'EXPLORATORY',
+        category: '소표본 탐색 참고 (양군 n<5 · 순위 제외)',
+        title: '표본 부족 항목 — 5일 이상 추가 기록 후 재평가 권장',
+        evidence: `${parts.join(' · ')} 항목은 발생일이 ${MIN_GROUP_SAMPLE_N}일 미만이라 통계적 우선순위('핵심 우선') 부여 대상에서 제외했습니다.`,
+        action: '음주·야식·고온 침실·코골이 기록이 각 5일 이상 쌓인 뒤 재분석하면 신뢰도 높은 개인 패턴을 확인할 수 있습니다. (의학적 진단 아님)'
       });
     }
 
     return {
       count: logs.length,
+      minGroupSampleN: MIN_GROUP_SAMPLE_N,
       enrichedLogs: logs,
       summary: {
         avgScore,
@@ -523,6 +586,7 @@
       socialJetlag,
       correlations,
       factorImpacts,
+      nightOutcomeImpacts,
       cutoffGuide,
       gardinerCutoff,
       recommendations,
@@ -531,8 +595,11 @@
   }
 
   return {
+    MIN_GROUP_SAMPLE_N,
     EVIDENCE_REFERENCES,
     pearsonCorrelation,
+    spearmanCorrelation,
+    spearmanCI95,
     computeSleepRegularityIndex,
     computeSocialJetlag,
     enrichLogs,

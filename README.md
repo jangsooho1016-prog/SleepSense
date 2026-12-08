@@ -8,7 +8,7 @@
 | 문서 | PDF (최종본 · A4) | Markdown (웹 바로 읽기) |
 | :--- | :--- | :--- |
 | **최종 보고서 (발표 대체 문서, 7p)** | [SleepSense_final_report.pdf](docs/SleepSense_final_report.pdf) | [docs/final_report.md](docs/final_report.md) |
-| **AI 협업 및 문제 해결 기록서 (3p)** | [SleepSense_ai_collaboration_log.pdf](docs/SleepSense_ai_collaboration_log.pdf) | [docs/ai_collaboration_log.md](docs/ai_collaboration_log.md) |
+| **AI 협업 및 문제 해결 기록서 (4p)** | [SleepSense_ai_collaboration_log.pdf](docs/SleepSense_ai_collaboration_log.pdf) | [docs/ai_collaboration_log.md](docs/ai_collaboration_log.md) |
 | **자동화 검증 결과 (17/17 PASS)** | [tests/verification_results.json](tests/verification_results.json) | [실행 화면 스크린샷 모음](docs/screenshots/) |
 
 ---

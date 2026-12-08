@@ -590,7 +590,7 @@
       </div>
       <div class="brief-col">
         <div class="brief-head"><span class="brief-num">03</span><span>결과물 및 한계</span></div>
-        <p class="brief-body">선풍기 오탐지를 <span class="metric-inline">100% → 7%</span>로 줄이고 Bateman 약동학 · SRI(<span class="metric-inline">85.0</span>) · SJL(<span class="metric-inline">88분</span>)을 검증했습니다. PSG 비대체 · 미보정 dBFS · 백그라운드 녹음 한계도 명확히 기록했습니다.</p>
+        <p class="brief-body">동일 고소음 입력에서 <span class="metric-inline">v1 100% vs v2.1 7%</span> 대조 검증과 Bateman · SRI(<span class="metric-inline">85.0</span>) · SJL(<span class="metric-inline">88분</span>)을 구현했습니다. PSG 비대체 · 미보정 dBFS · 합성 과적합 한계도 명확히 기록했습니다.</p>
       </div>
     </section>
 
@@ -683,7 +683,7 @@
           <td class="row-key">① 카페인 약동학 &amp; 생활 요인 시뮬레이터</td>
           <td><code class="nowrap">src/caffeine.js</code></td>
           <td class="highlight">
-            국내 시판 식약처 · 브랜드 기준 10종 프리셋(아메리카노 2샷 150mg, 콜드브루 155mg, 몬스터 100mg, 핫식스 60mg 등)과 <strong>1-구획 경구 흡수-제거 Bateman 모델</strong>(<code>kₐ = 4.6 h⁻¹</code>, <code>Tmax ≈ 45분</code>)로 잔존 곡선 및 <strong>35.0 mg 안정 컷오프 시각</strong> 계산. <strong>Gardiner et al.(2023)</strong> 8.8h(107mg) · 13.2h(217.5mg) 기준선 및 집단 평균 영향(-45분 TST · -7% 효율)을 문헌 참고 지표로 병기하고 7종 방해 요인(3h 야식 · 음주 · 1h 발광 화면 · 1h 고강도 운동 · 18~20°C 열환경 · 스트레스 · 30분 이상 낮잠) 반영.
+            국내 시판 식약처 · 브랜드 기준 10종 프리셋(아메리카노 2샷 355mL 150mg, 콜드브루 355mL 155mg, 몬스터 355mL 100mg, 핫식스 250mL 60mg 등)과 <strong>1-구획 경구 흡수-제거 Bateman 모델</strong>(<code>F = 1.0</code>, <code>kₐ = 4.6 h⁻¹</code>, <code>Tmax ≈ 45분</code>)로 잔존 곡선 및 <strong>35.0 mg 참고 컷오프 시각</strong> 계산. <strong>Gardiner et al.(2023)</strong> 8.8h(107mg) · 13.2h(217.5mg) 기준선 및 집단 평균 영향(-45분 TST · -7% 효율)을 문헌 참고 지표로 병기하고 7종 방해 요인(3h 야식 · 음주 · 1h 발광 화면 · 1h 고강도 운동 · 18~20°C 열환경 · 스트레스 · 30분 이상 낮잠) 반영.
           </td>
         </tr>
         <tr>
@@ -796,8 +796,8 @@
         100개 후보 탐색 후 카페인 · 음향 · 수면 추적을 통합한 주제로 확장. 밤샘 녹음 시연 불가 리스크를 선제적으로 해소하기 위해 <strong>실시간 마이크 + WAV 업로드 + 5종 시뮬레이션</strong> 3모드를 초기 확정.
       </div>
       <div class="decision-card" style="padding:8px 11px;">
-        <div class="decision-label"><span class="kicker-tick"></span><span>단계 2 — 로컬 프라이버시 아키텍처 및 전수 사실체크</span></div>
-        음성 원본을 외부로 보내지 않는 <strong>100% 로컬 FFT</strong>와 UMD 무빌드 구조 채택(LLM은 요약 프롬프트 복사 방식). 인체 데이터 오류 방지를 위해 최종화 전 <strong>전체 코드·수식 사실체크</strong>를 직접 지시해 7건 교정.
+        <div class="decision-label"><span class="kicker-tick"></span><span>단계 2 — 로컬 프라이버시 아키텍처 및 도메인 수식 검증</span></div>
+        음성 원본을 외부로 보내지 않는 <strong>100% 로컬 FFT</strong>와 UMD 무빌드 구조 채택(LLM은 요약 프롬프트 복사 방식). 도메인 수식 · 단위 오류 방지를 위해 최종화 전 <strong>전체 코드·문헌 기준치 검증</strong>을 직접 지시해 7건 교정.
       </div>
     </div>
 
@@ -814,7 +814,7 @@
       </div>
       <div class="solve-card">
         <div class="decision-label"><span>정의 문제 ② · 배경소음 오탐지 &amp; 프라이버시 우려 → 해결</span></div>
-        수면 음성을 외부 서버로 전송하지 않는 <strong>100% 브라우저 로컬 Radix-2 FFT</strong>로 사생활 침해를 원천 차단했고, 25백분위 배경 바닥선 보정(<code>-23.0 dBFS</code>)과 스펙트럼 필터로 선풍기 오탐지를 <span class="metric-inline">100% → 7%</span>(실제 코골이 2/2 분리)로 해소했습니다.
+        수면 음성을 외부 서버로 전송하지 않는 <strong>100% 브라우저 로컬 Radix-2 FFT</strong>로 사생활 침해를 원천 차단했고, 25백분위 배경 바닥선 보정(<code>-23.0 dBFS</code>)과 스펙트럼 필터로 동일 고소음 입력에서 감지율을 <span class="metric-inline">v1 100% vs v2.1 7%</span>(실제 코골이 2/2 분리)로 대조 검증했습니다.
       </div>
     </div>
 
@@ -850,13 +850,13 @@
         <tr>
           <td class="row-key">4. 사실체크 ② 카페인 피크 · 함량 · 외삽</td>
           <td>섭취 직후(t=0) 100% 최고치 가정, 50mg 불일치, Gardiner 집단 평균의 개인 선형 외삽, 몬스터(160→100mg) 등 해외 함량 혼용.</td>
-          <td>경구 흡수-제거 <strong>Bateman 함수</strong>(<code>Tmax ≈ 45분</code>) 도입, <code>35.0 mg</code> 안정선 수렴, 국내 식약처 · 브랜드 함량 교정, Gardiner 문헌 참고 표기 전환.</td>
+          <td>경구 흡수-제거 <strong>Bateman 함수</strong>(<code>Tmax ≈ 45분</code>) 도입, Gardiner 역산 <code>35.0 mg</code> 참고 컷오프 수렴, 국내 식약처·용량(mL) 기준 교정, Gardiner 문헌 참고 표기 전환.</td>
           <td class="highlight">45분 피크(<span class="metric-inline">134.5mg</span>), 107mg→35mg <span class="metric-inline">8.3h</span>(문헌 8.8h 수렴).</td>
         </tr>
         <tr>
           <td class="row-key">5. 사실체크 ③ 무호흡 표현 · NSF · 휴리스틱</td>
           <td>음향만으로 <code>호흡 공백 의심</code> 표기 시 의학 오해 위험, NSF 청년 수면 <code>7~8.5h</code> 축소 오기, 자체 4축 점수와 임상 기준 혼동.</td>
-          <td><code>10초+ 코골이 중단 후 재개(참고 패턴)</code> 정정, NSF <code>7.0~9.0h</code>(Hirshkowitz 2015) · 침실 <code>18~20°C</code> · <code>Lovato 2010</code> 교정, 휴리스틱 명시.</td>
+          <td><code>10초+ 코골이 중단 후 재개(참고 패턴)</code> 정정, NSF <code>7.0~9.0h</code>(Hirshkowitz 2015) · 침실 <code>18~20°C</code> · 낮잠 <code>Lovato 2010</code> 교정, 휴리스틱 명시.</td>
           <td class="highlight">과학적 정직성 확보 및 <strong>17/17 자동 검증</strong> 전 항목 통과.</td>
         </tr>
       </tbody>
@@ -901,7 +901,7 @@
       <img src="screenshots/02_caffeine.png" alt="Bateman 경구 약동학 곡선, Gardiner 2023 참고 기준선 및 논문 근거 7종 방해 요인 화면" />
       <div class="figcaption">
         <span class="fig-num">그림 2</span>
-        <strong>탭 2 · 카페인과 생활 요인:</strong> 경구 흡수-제거 Bateman 곡선(Tmax ≈ 45분 완만한 상승 피크), 취침 시 잔존 52.9 mg(안정 기준선 35.0 mg 초과), 국내 시판 음료 함량 프리셋, Gardiner(2023) 8.8h(14:57) · 13.2h(10:33) 참고 기준선 및 7종 문헌 근거 방해 요인.
+        <strong>탭 2 · 카페인과 생활 요인:</strong> 경구 흡수-제거 Bateman 곡선(Tmax ≈ 45분 완만한 상승 피크), 취침 시 잔존 52.9 mg(Gardiner 역산 참고 기준선 35.0 mg 초과), 국내 시판 음료(mL 기준) 프리셋, Gardiner(2023) 8.8h(14:57) · 13.2h(10:33) 참고 기준선 및 7종 문헌 근거 방해 요인.
       </div>
     </div>
 
@@ -1049,7 +1049,7 @@
     <h3 class="first">6.1 달성한 점</h3>
     <ul>
       <li><strong>원인-수면-개선의 닫힌 루프(Closed-Loop) 통합 구현:</strong> 카페인 경구 약동학(Bateman), 수면 음향 DSP v2.1, NSF 연속성 판정, 다중 일자 생체리듬(SRI · SJL)과 상관관계 코칭을 하나의 로컬 웹앱으로 연결했습니다.</li>
-      <li><strong>정량 검증과 전수 사실체크를 통한 신뢰성 확보:</strong> 5종 PCM16 WAV 파일과 17개 자동화 테스트 스위트로 v1→v2.1 오탐지 절감(100%→7%)을 증명했고, 코드 내 7건의 과학·단위 오차를 스스로 찾아 교정했습니다.</li>
+      <li><strong>정량 검증과 도메인 수식 교정을 통한 신뢰성 확보:</strong> 5종 PCM16 WAV 파일과 17개 자동화 테스트 스위트로 동일 고소음 입력에서 v1(100%) 대비 v2.1(7%) 대조 검증을 수행했고, 코드 내 7건의 도메인 수식·단위·기준치 오차를 직접 교정했습니다.</li>
       <li><strong>프라이버시 친화적 무설치 배포성:</strong> 수면 음성을 외부 서버로 전송하지 않고 브라우저 메모리에서 FFT 처리하며, 외부 패키지 의존성이 없어 오프라인 환경에서도 즉시 실행 · 재현 가능합니다.</li>
     </ul>
 

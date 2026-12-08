@@ -11,7 +11,7 @@
   <style>
     @page {
       size: A4;
-      margin: 11.5mm 14mm 11.5mm 14mm;
+      margin: 11mm 13.5mm 11mm 13.5mm;
     }
 
     :root {
@@ -36,9 +36,9 @@
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 8.6pt;
+      font-size: 8.15pt;
       font-weight: 400;
-      line-height: 1.54;
+      line-height: 1.49;
       word-break: keep-all;
       overflow-wrap: anywhere;
       -webkit-font-smoothing: antialiased;
@@ -47,7 +47,7 @@
     }
 
     .page {
-      min-height: 271mm;
+      min-height: 272mm;
       display: flex;
       flex-direction: column;
       page-break-after: always;
@@ -73,11 +73,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 7px;
+      padding-bottom: 6px;
       border-bottom: 1px solid var(--rule);
-      font-size: 8pt;
+      font-size: 7.7pt;
       color: var(--ink-muted);
-      margin-bottom: 14px;
+      margin-bottom: 11px;
     }
 
     .brand-inline {
@@ -94,30 +94,30 @@
     }
 
     .title-block {
-      margin-bottom: 12px;
+      margin-bottom: 9px;
     }
 
     .doc-kicker {
-      font-size: 8.4pt;
+      font-size: 8pt;
       font-weight: 500;
       color: var(--accent);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .kicker-tick {
       display: inline-block;
       width: 2px;
-      height: 11px;
+      height: 10px;
       background: var(--accent);
       border-radius: 1px;
     }
 
     h1 {
-      margin: 0 0 4px;
-      font-size: 18.5pt;
+      margin: 0 0 3px;
+      font-size: 17.5pt;
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: -0.02em;
@@ -126,18 +126,31 @@
 
     .title-sub {
       margin: 0;
-      font-size: 9pt;
+      font-size: 8.6pt;
       color: var(--ink-secondary);
     }
 
     .meta-strip {
       display: grid;
-      grid-template-columns: 1.45fr 0.72fr 0.95fr 1.08fr;
-      gap: 12px;
-      padding: 8px 0;
+      grid-template-columns: 1.45fr 0.72fr 0.98fr 1.05fr;
+      gap: 10px;
+      padding: 7px 0;
       border-top: 1.5px solid var(--rule-strong);
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 11px;
+      margin-bottom: 9px;
+    }
+
+    .meta-cell-label {
+      font-size: 7.2pt;
+      color: var(--ink-muted);
+      margin-bottom: 1px;
+    }
+
+    .meta-cell-val {
+      font-size: 8.2pt;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
     }
 
     .meta-cell-val a {
@@ -146,27 +159,15 @@
       border-bottom: 1px solid var(--rule);
     }
 
-    .meta-cell-label {
-      font-size: 7.5pt;
-      color: var(--ink-muted);
-      margin-bottom: 1px;
-    }
-
-    .meta-cell-val {
-      font-size: 8.5pt;
-      font-weight: 500;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
     .intro-note {
       background: var(--warm);
       border-left: 2.5px solid var(--accent);
       border-radius: 0 5px 5px 0;
-      padding: 7px 11px;
-      margin-bottom: 13px;
-      font-size: 8.1pt;
+      padding: 6.5px 10px;
+      margin-bottom: 10px;
+      font-size: 7.75pt;
       color: var(--ink-secondary);
+      line-height: 1.48;
     }
 
     .intro-note strong {
@@ -177,37 +178,37 @@
     .section-head {
       display: flex;
       align-items: baseline;
-      gap: 8px;
-      margin: 0 0 8px;
-      padding-bottom: 5px;
+      gap: 7px;
+      margin: 0 0 6px;
+      padding-bottom: 4px;
       border-bottom: 1px solid var(--rule);
     }
 
     .section-head.spaced {
-      margin-top: 14px;
+      margin-top: 11px;
     }
 
     .section-num {
       font-family: var(--font-mono);
-      font-size: 9.2pt;
+      font-size: 8.8pt;
       font-weight: 500;
       color: var(--accent);
     }
 
     h2 {
       margin: 0;
-      font-size: 11.4pt;
+      font-size: 10.6pt;
       font-weight: 700;
       color: var(--ink);
       letter-spacing: -0.015em;
     }
 
-    /* Editorial Chronological Timeline Entries (Zero Nested Grid Boxes) */
+    /* Editorial Chronological Timeline Entries */
     .phase-entry {
       display: grid;
-      grid-template-columns: 142px minmax(0, 1fr);
-      gap: 14px;
-      padding: 9px 0;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 11px;
+      padding: 7px 0;
       border-bottom: 1px solid var(--rule);
       page-break-inside: avoid;
       break-inside: avoid;
@@ -220,30 +221,30 @@
     .phase-aside {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      padding-right: 6px;
+      gap: 2.5px;
+      padding-right: 4px;
     }
 
     .phase-id {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-family: var(--font-mono);
-      font-size: 8pt;
+      font-size: 7.6pt;
       font-weight: 500;
       color: var(--accent);
     }
 
     .phase-title {
-      font-size: 8.7pt;
+      font-size: 8.3pt;
       font-weight: 600;
       color: var(--ink);
-      line-height: 1.38;
+      line-height: 1.35;
     }
 
     .phase-time {
       font-family: var(--font-mono);
-      font-size: 7.4pt;
+      font-size: 7.1pt;
       color: var(--ink-muted);
       margin-top: 1px;
     }
@@ -251,23 +252,23 @@
     .phase-content {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3.5px;
     }
 
     .log-row {
       display: grid;
-      grid-template-columns: 78px minmax(0, 1fr);
-      gap: 8px;
-      font-size: 8pt;
-      line-height: 1.48;
+      grid-template-columns: 68px minmax(0, 1fr);
+      gap: 7px;
+      font-size: 7.7pt;
+      line-height: 1.46;
       color: var(--ink-secondary);
     }
 
     .log-key {
-      font-size: 7.6pt;
+      font-size: 7.35pt;
       font-weight: 600;
       color: var(--ink);
-      padding-top: 1px;
+      padding-top: 0.5px;
     }
 
     .log-val strong {
@@ -277,32 +278,39 @@
 
     .log-val.highlight-box {
       background: var(--warm);
-      padding: 5px 8px;
+      padding: 4.5px 7.5px;
       border-radius: 4px;
+    }
+
+    .log-val.reflect-box {
+      background: var(--accent-soft);
+      border-left: 2px solid var(--accent);
+      padding: 4.5px 7.5px;
+      border-radius: 0 4px 4px 0;
     }
 
     code {
       font-family: var(--font-mono);
-      font-size: 7.7pt;
+      font-size: 7.3pt;
       background: var(--warm);
       color: var(--ink);
-      padding: 0.5px 3.5px;
+      padding: 0.5px 3px;
       border-radius: 3px;
       border: 1px solid rgba(24, 24, 27, 0.08);
     }
 
-    /* Booktabs Decision Summary Table */
+    /* Booktabs Tables */
     table.booktabs {
       width: 100%;
       border-collapse: collapse;
-      margin: 6px 0 10px;
-      font-size: 8pt;
+      margin: 4px 0 8px;
+      font-size: 7.6pt;
     }
 
     table.booktabs thead th {
       text-align: left;
-      padding: 7px 8px 6px;
-      font-size: 7.9pt;
+      padding: 5.5px 7px 5px;
+      font-size: 7.5pt;
       font-weight: 600;
       color: var(--ink);
       background: var(--warm);
@@ -311,11 +319,11 @@
     }
 
     table.booktabs tbody td {
-      padding: 6.5px 8px;
+      padding: 5px 7px;
       border-bottom: 1px solid var(--rule);
       vertical-align: top;
       color: var(--ink-secondary);
-      line-height: 1.48;
+      line-height: 1.43;
     }
 
     table.booktabs tbody tr:last-child td {
@@ -333,22 +341,22 @@
 
     .page-footer {
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 6px;
       border-top: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
-      font-size: 7.8pt;
+      font-size: 7.4pt;
       color: var(--ink-muted);
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== PAGE 1: HEADER & PHASES 01 ~ 04 ==================== -->
+  <!-- ==================== PAGE 1: HEADER, ENV & PHASES 01 ~ 03 ==================== -->
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
           <path d="M15 6v3M18 5v5M21 7v1" />
         </svg>
@@ -360,23 +368,23 @@
     <header class="title-block">
       <div class="doc-kicker">
         <span class="kicker-tick"></span>
-        <span>필수 제출물 · 시간순 AI 협업 및 검증 로그</span>
+        <span>필수 제출물 · 시간순 AI 협업 · 검증 및 의사결정 로그</span>
       </div>
       <h1>AI 협업 및 문제 해결 진행 기록서</h1>
-      <p class="title-sub">프로젝트: SleepSense (슬립센스) — 기획 · 구현 · 오류 수정 · 논문 근거화 · 전수 사실체크 전 과정 기록</p>
+      <p class="title-sub">프로젝트: SleepSense (슬립센스) — 기획 · 구현 · 오류 수정 · 논문 반영 · 도메인 수식 검증 · 교차 리뷰 전 과정 기록</p>
     </header>
 
     <div class="meta-strip">
       <div>
         <div class="meta-cell-label">저장소 (1인 개인)</div>
-        <div class="meta-cell-val mono" style="font-size:8pt;"><a href="https://github.com/jangsooho1016-prog/SleepSense">jangsooho1016-prog/SleepSense</a></div>
+        <div class="meta-cell-val mono" style="font-size:7.8pt;"><a href="https://github.com/jangsooho1016-prog/SleepSense">jangsooho1016-prog/SleepSense</a></div>
       </div>
       <div>
         <div class="meta-cell-label">작성일</div>
         <div class="meta-cell-val mono">2026-12-08</div>
       </div>
       <div>
-        <div class="meta-cell-label">기록 범위</div>
+        <div class="meta-cell-label">기록 범위 (시간순)</div>
         <div class="meta-cell-val mono" style="color:var(--accent);">Phase 01 ~ 10</div>
       </div>
       <div>
@@ -386,32 +394,33 @@
     </div>
 
     <div class="intro-note">
-      본 문서는 공고 04 · 05(진행 과정 기록 20점)에 따라 프로젝트 기획부터 구현, 자동화 테스트, 오류 수정, UI 리팩터링, 문헌 반영, 인체 데이터 전수 사실체크 및 최종 문서화까지 <strong>실제 프롬프트 · AI 주요 응답 · 적용 결과 · 본인의 판단과 변경 이력</strong>을 시간순으로 기록했습니다.
+      <strong>문서 목적 및 평가 근거:</strong> 공고 02 최종 평가 기준(총 100점 = 주제 참신성 20 · 구현의 구체성 25 · <strong>AI 활용 및 구현 과정 25</strong> · <strong>진행 과정 기록 20</strong> · 최종 발표 10) 중 AI 활용·기록 영역(합산 45점)의 <strong>진행 과정 기록(20점)</strong> 증빙 문서입니다.<br/>
+      <strong>실험 · 협업 환경:</strong> 도구 <code>Google Antigravity IDE</code> · 모델 <code>Gemini</code> 에이전트 · 검증 런타임 <code>Node.js v24.11.1</code> · <code>Microsoft Edge Headless</code> · <code>Windows 11</code>. 외부 오픈소스(<code>heydamir/unslop</code> UI 가이드)와 수면 문헌 10편을 참조했으며, 각 단계의 인간–AI 역할 분담과 실제 한계를 있는 그대로 기록했습니다.
     </div>
 
     <div class="section-head">
       <span class="section-num">01</span>
-      <h2>시간순 AI 협업 진행 이력 (Phase 01 ~ Phase 04)</h2>
+      <h2>시간순 AI 협업 진행 이력 (Phase 01 ~ Phase 03)</h2>
     </div>
 
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 01</div>
-        <div class="phase-title">공고 분석 및 프로젝트 주제 탐색</div>
+        <div class="phase-title">공고 분석 및 100개 주제 탐색</div>
         <div class="phase-time">12-08 17:31 ~ 18:28</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
           <div class="log-key">프롬프트</div>
-          <div class="log-val">① “최종 발표 공고 PDF를 기반으로 프로그램을 개발하려고 해, 발표는 문서로 대체하게 되어 있어.”<br/>② “마땅히 주제가 생각나지 않아서 그런데 아무 주제나 100개 정도 던져줄 수 있어?”</div>
+          <div class="log-val">① “다음 문서(최종 발표 공고 PDF)를 기반으로 프로그램을 개발하려고 해, 발표는 문서로 대체하게 되어 있어.”<br/>② “마땅히 주제가 생각나지 않아서 그런데 아무 주제나 100개 정도 던져줄 수 있어?”</div>
         </div>
         <div class="log-row">
           <div class="log-key">AI 응답</div>
-          <div class="log-val">평가 배점(구현 25 · AI 활용/기록 45 · 참신성 20 · 발표/문서 10)을 분석하고 10개 분야 100개 주제를 제시. 발표 문서 대체 특성상 정량 검증과 시각화가 분명한 주제를 권장.</div>
+          <div class="log-val">공고 02의 5개 평가 항목(주제 참신성 20 · 구현의 구체성 25 · AI 활용 및 구현 과정 25 · 진행 과정 기록 20 · 최종 발표 10)을 분석하고 10개 분야 100개 후보를 제시. 발표 문서 대체 특성상 정량 검증과 시각화가 명확한 주제를 권장.</div>
         </div>
         <div class="log-row">
-          <div class="log-key">판단 · 전환</div>
-          <div class="log-val">건강 · 수면 후보(카페인 · 수면 부채)에서 착안해 단순 기록을 넘어 <strong>카페인 · 생활 요인 + 수면 음성 수집 + 취침/기상 추적 + 수면 개선 제안</strong>을 결합한 독자 주제로 확장 결정.</div>
+          <div class="log-key">작성자 판단</div>
+          <div class="log-val">건강·수면 후보(카페인·수면 부채)에서 착안해 단순 기록 앱을 넘어 <strong>카페인·생활 요인 + 수면 음향 수집 + 취침·기상 추적 + 맞춤 개선 제안</strong>을 결합한 독자 주제로 확장 결정.</div>
         </div>
       </div>
     </article>
@@ -419,21 +428,25 @@
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 02</div>
-        <div class="phase-title">타당성 검토 및 핵심 기능 4개 확정</div>
-        <div class="phase-time">12-08 18:28 ~ 18:31</div>
+        <div class="phase-title">타당성 검토 · 핵심 4기능 및 아키텍처 대안 확정</div>
+        <div class="phase-time">12-08 18:28 ~ 18:30</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
           <div class="log-key">프롬프트</div>
-          <div class="log-val">① “카페인같이 수면에 영향을 끼치는 요소를 파악하고 수면 시 음성 데이터를 수집하고 수면 시작 · 기상 시간을 추적해 수면 질을 개선하는 앱은 어떨까?”<br/>② “핵심 기능 4개 다 좋아 보이네 그대로 진행하자.”</div>
+          <div class="log-val">① “카페인같이 수면에 영향을 끼치는 요소를 파악하고 수면 시 음성 데이터를 수집하고 수면 시작·기상 시간을 추적해 수면 질을 파악·개선하는 앱은 어떨까?” ② “핵심 기능 4개 다 좋아 보이네 그대로 진행하자.”</div>
         </div>
         <div class="log-row">
           <div class="log-key">AI 응답</div>
-          <div class="log-val">① 카페인 반감기 &amp; 생활 요인, ② 수면 음향 수집 · 신호 분석(3모드), ③ 수면 시간 · 4축 점수화, ④ 상관관계 &amp; 맞춤 코칭 구조를 제안하고 ‘밤샘 녹음 시연 불가’ 리스크를 지적.</div>
+          <div class="log-val">① 카페인·생활 요인, ② 수면 음향 분석(실시간 마이크 · WAV 업로드 · 시뮬레이션 3모드), ③ 4축 수면 품질 점수화(<strong>수면 시간 35 · 수면 효율 및 연속성 25 · 야간 음향 안정도 20 · 카페인 및 취침 전 청정도 20</strong>), ④ 다중 일자 상관관계·코칭 구조를 제안하고 ‘밤샘 녹음 시연 불가’ 및 프라이버시 리스크를 지적.</div>
         </div>
         <div class="log-row">
-          <div class="log-key">판단 · 적용</div>
-          <div class="log-val">음성 사생활 보호를 위해 <strong>100% 브라우저 로컬 Web Audio + 자체 FFT</strong>를 채택하고, 시연 리스크 해소를 위해 <strong>시뮬레이션 · WAV 업로드 · 실시간 마이크 3모드</strong>를 병행 구현하기로 확정.</div>
+          <div class="log-key">아키텍처<br/>대안 결정</div>
+          <div class="log-val highlight-box">
+            • <strong>음향 처리 위치 (클라우드 음성 AI API vs 로컬 DSP):</strong> 수면 음성 사생활 보호와 오프라인 안정성을 위해 <strong>브라우저 100% 로컬 DSP(Digital Signal Processing) + FFT(Fast Fourier Transform)</strong> 채택.<br/>
+            • <strong>모듈 로딩 (ES Module+Vite 빌드 vs UMD 무빌드):</strong> <code>server.js</code> 없이 <code>index.html</code>을 <code>file://</code>로 직접 더블클릭할 때 <code>&lt;script type="module"&gt;</code>이 브라우저 CORS로 차단되므로, 무서버 직접 실행 · 로컬 서버 마이크 모드 · Node <code>require()</code> 테스트를 단일 코드로 동시 지원하는 <strong>UMD(Universal Module Definition)</strong> 채택.<br/>
+            • <strong>외부 LLM 연동 (앱 내 API 키 필수 입력 vs 로컬 통계+프롬프트 복사):</strong> API 비용·장애 없이 로컬 통계 처방을 기본 제공하고, 심층 상담은 <code>AI 상담 프롬프트 복사</code> 버튼으로 분리.
+          </div>
         </div>
       </div>
     </article>
@@ -441,77 +454,92 @@
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 03</div>
-        <div class="phase-title">핵심 엔진 1차 구현 및 검증 실패 발견</div>
-        <div class="phase-time">12-08 18:31 ~ 18:36</div>
+        <div class="phase-title">핵심 엔진 1차 구현(v1·v2.0) 및 1차 검증 실패</div>
+        <div class="phase-time">12-08 18:30 ~ 18:36</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
-          <div class="log-key">구현 내역</div>
-          <div class="log-val"><code>caffeine.js</code>, <code>audioAnalyzer.js</code>, <code>sleepScorer.js</code>, <code>insights.js</code>, <code>sampleData.js</code>를 UMD 모듈로 작성하고 4종 PCM16 WAV 생성기 및 11개 자동 검증 스위트(<code>tests/verify.js</code>) 구축.</div>
+          <div class="log-key">역할 분담<br/>&amp; 구현</div>
+          <div class="log-val">Phase 02 작성자 승인에 따라 AI 에이전트가 핵심 모듈 5개(<code>caffeine.js</code>, <code>audioAnalyzer.js</code>, <code>sleepScorer.js</code>, <code>insights.js</code>, <code>sampleData.js</code>), 14일 대학생 가상(샘플) 수면 로그, 30초 8kHz PCM16(16-bit Pulse-Code Modulation) WAV 4종(<code>quiet</code> · <code>snoring</code> · <code>fan_noise</code> · <code>restless</code>), 자동 검증 11건(<code>tests/verify.js</code>: 카페인 2 · WAV/DSP 6 · 점수 2 · 인사이트 1)을 연속 구현.</div>
+        </div>
+        <div class="log-row">
+          <div class="log-key">DSP 버전<br/>초기 정의</div>
+          <div class="log-val"><strong><code>v1</code>(기준 모델):</strong> 고정 임계값(<code>-26.0 dB</code>, 당시 미분리 표기) 초과 프레임 비율만 단순 집계하며 이벤트 미구분.<br/><strong><code>v2.0</code>(개선 모델):</strong> 100ms 분석 프레임(30초=300프레임, <code>hop=800</code>, 1024-point Hann FFT)에서 25백분위 배경 바닥선 보정 + <code>SNR(Signal-to-Noise Ratio) ≥ 6.5 dB</code> 상대 게이팅 + 대역별(저 <code>80~500Hz</code> · 중 <code>500~1800Hz</code> · 고 <code>1800~4000Hz</code>) 파워 비율 및 평탄도 분류기 구현.</div>
         </div>
         <div class="log-row">
           <div class="log-key">오류 발견</div>
-          <div class="log-val highlight-box"><strong>1차 검증 9/11 PASS, 2건 FAIL:</strong> ① <code>fan_noise</code> 배경 RMS가 <code>-27.4 dBFS</code>로 생성돼 v1(<code>-26 dBFS</code>) 오탐지 스트레스 조건 미달, ② <code>restless</code>의 18.5초 외부 충격음(<code>719Hz, 0.2s</code>)이 <code>ambient</code> 대신 <code>movement</code>로 오분류(<code>mov=4, amb=0</code>).</div>
-        </div>
-      </div>
-    </article>
-
-    <article class="phase-entry">
-      <div class="phase-aside">
-        <div class="phase-id"><span class="kicker-tick"></span>Phase 04</div>
-        <div class="phase-title">스펙트럼 로그 기반 DSP 분류기 수정</div>
-        <div class="phase-time">12-08 18:36 ~ 18:38</div>
-      </div>
-      <div class="phase-content">
-        <div class="log-row">
-          <div class="log-key">원인 진단</div>
-          <div class="log-val"><code>verification_results.json</code> 이벤트별 FFT 로그 비교: 실제 이불 뒤척임 3건은 <code>3099~3554Hz, 0.7~0.9s</code> 고주파 마찰인 반면, 오분류된 충격음은 <code>719Hz, 0.2s</code> 중주파 단발 신호였음.</div>
-        </div>
-        <div class="log-row">
-          <div class="log-key">수정 · 검증</div>
-          <div class="log-val"><code>movement</code> 분류 조건을 <code>avgHigh ≥ 0.45</code>, <code>peakFreq ≥ 1600Hz</code>, <code>duration ≥ 0.35s</code>로 정교화하고 선풍기 배경음을 <code>-23.0 dBFS</code>로 현실화 → <strong>11/11 PASS</strong>(선풍기 오탐지 <strong>100%→7%</strong>, 코골이 2/2 · 뒤척임 3/3 · 외부 1/1 분리).</div>
+          <div class="log-val highlight-box"><strong>1차 검증 9/11 PASS, 2건 FAIL:</strong> ① <code>fan_noise</code> 합성 배경 RMS(Root Mean Square)가 <code>-27.4 dB</code>(당시 표기, Phase 09에서 dBFS로 교정)로 낮게 생성되어 <code>v1(-26 dB)</code> 고정 임계값을 초과하는 고소음 스트레스 대조 조건에 미달, ② <code>restless</code>의 18.5초 외부 충격음(<code>719 Hz, 0.2s</code>)이 <code>ambient</code> 대신 <code>movement</code>로 오분류(<code>mov=4, amb=0</code>).</div>
         </div>
       </div>
     </article>
 
     <footer class="page-footer">
       <span>SleepSense · AI 협업 및 문제 해결 진행 기록서</span>
-      <span class="mono">01 / 03</span>
+      <span class="mono">01 / 04</span>
     </footer>
   </div>
 
-  <!-- ==================== PAGE 2: PHASES 05 ~ 09 ==================== -->
+  <!-- ==================== PAGE 2: PHASES 04 ~ 07 ==================== -->
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
           <path d="M15 6v3M18 5v5M21 7v1" />
         </svg>
         <span>SleepSense AI 협업 기록서</span>
       </span>
-      <span>01. 시간순 진행 이력 (Phase 05 ~ Phase 09)</span>
+      <span>01. 시간순 진행 이력 (Phase 04 ~ Phase 07)</span>
     </div>
 
     <div class="section-head">
       <span class="section-num">01</span>
-      <h2>시간순 AI 협업 진행 이력 (계속: Phase 05 ~ Phase 09)</h2>
+      <h2>시간순 AI 협업 진행 이력 (계속: Phase 04 ~ Phase 07)</h2>
     </div>
 
     <article class="phase-entry">
       <div class="phase-aside">
+        <div class="phase-id"><span class="kicker-tick"></span>Phase 04</div>
+        <div class="phase-title">movement 분류기 수정 및 고소음 스트레스 대조 검증</div>
+        <div class="phase-time">12-08 18:36 ~ 18:38</div>
+      </div>
+      <div class="phase-content">
+        <div class="log-row">
+          <div class="log-key">역할 · 원인</div>
+          <div class="log-val">AI 에이전트가 <code>verification_results.json</code> 이벤트별 FFT 로그를 대조: 실제 이불 뒤척임 3건(<code>3099~3554 Hz, 0.7~0.9s</code>)은 고주파 마찰인 반면, 오분류된 외부 충격음 1건은 중주파 단발 신호(<code>719 Hz, 0.2s</code>)였음.</div>
+        </div>
+        <div class="log-row">
+          <div class="log-key">수정 및<br/>대조 검증</div>
+          <div class="log-val">
+            1) <strong><code>movement</code> 분류기 코드 수정:</strong> <code>avgHigh ≥ 0.45</code>(<code>avgHigh</code> = <code>60~4000 Hz</code> 전체 FFT 파워 대비 <code>1800~4000 Hz</code> 고주파 파워 합 비율의 이벤트 구간 평균, <code>0~1</code>), <code>peakFreq ≥ 1600 Hz</code>, <code>duration ≥ 0.35s</code>로 변경 → <code>restless</code>에서 코골이 2/2 · 뒤척임 3/3 · 외부 1/1 분리.<br/>
+            2) <strong>고소음 스트레스 입력 대조 검증:</strong> <code>v1</code> 고정 임계값(<code>-26 dB</code>)을 상회하는 스트레스 조건을 구성하기 위해 합성 <code>fan_noise</code> 배경 진폭을 <code>-23.0 dB</code>(당시 표기; 상대 디지털 값으로 물리 음압을 대표하지 않음)로 상향 재생성. 동일 입력에 대해 <strong>기준 모델 <code>v1</code>(감지 프레임 비율 100%, PASS 기준 ≥80%) vs 개선 모델 <code>v2.0</code>(감지 프레임 비율 7% = 전체 300개 100ms 프레임 중 실제 코골이 2회 구간 21프레임, PASS 기준 &lt;20%, 코골이 2/2 분리)</strong> 대조 검증 통과 (<strong>11/11 PASS</strong>).
+          </div>
+        </div>
+        <div class="log-row">
+          <div class="log-key">공학적 한계</div>
+          <div class="log-val reflect-box"><strong>합성 데이터 과적합(Overfitting) 한계:</strong> 자가 생성한 소수 합성 샘플(N=4)의 로그를 확인해 경계값을 조정했으므로 테스트셋 누수(data leakage) 성격이 존재합니다. 본 통과 결과는 합성 벤치마크 회귀 검증일 뿐, 실제 가정 환경 수면 음향에 대한 일반화 성능 입증이 아닙니다.</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="phase-entry">
+      <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 05</div>
-        <div class="phase-title">웹앱 UI 구현 · 실화면 캡처 및 결함 수정</div>
+        <div class="phase-title">웹앱 UI · 로컬 서버 구현 및 캡처 결함 3건 해결</div>
         <div class="phase-time">12-08 18:38 ~ 18:48</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
-          <div class="log-key">구현 내역</div>
-          <div class="log-val">Retina Canvas 차트 4종(<code>charts.js</code>), 4탭 인터랙티브 UI(<code>index.html</code>, <code>app.js</code>), 로컬 마이크용 HTTP 서버(<code>server.js</code>, <code>start_sleepsense.bat</code>) 구현.</div>
+          <div class="log-key">역할 · 구현</div>
+          <div class="log-val">AI 에이전트가 Retina Canvas 차트 4종(<code>charts.js</code>), 4탭 인터랙티브 UI(<code>index.html</code>, <code>app.js</code> — <code>AI 상담 프롬프트 복사</code> 포함), 마이크 권한용 경량 서버(<code>server.js</code>, <code>start_sleepsense.bat</code>)를 구현하고 5종 화면(<code>01_dashboard</code> · <code>02_caffeine</code> · <code>03_audio_fan_v1v2</code> · <code>04_audio_snoring</code> · <code>05_insights</code>) 자동 캡처 검수 후 결과를 보고.</div>
         </div>
         <div class="log-row">
-          <div class="log-key">결함 해결</div>
-          <div class="log-val">① 캡처 스크립트 <code>execFileSync</code> 데드락 → 비동기 <code>execFile</code> 전환, ② 숨겨진 탭 캔버스 680px 축소 → <code>parentElement.clientWidth === 0</code> 스킵 및 <code>width: 100%</code>, ③ <code>fadeIn</code> 도중 어두운 스냅샷 → 동기식 탭 렌더링으로 수정 후 5종 화면 육안 검수 완료.</div>
+          <div class="log-key">결함 3건<br/>원인 · 해결</div>
+          <div class="log-val highlight-box">
+            ① <strong>단일 프로세스 self-deadlock:</strong> <code>capture_screenshots.js</code>가 동일 Node.js 프로세스 내에서 정적 HTTP 서버를 띄운 직후 동기 <code>execFileSync</code>로 Edge를 호출해 이벤트 루프가 블로킹되며 자기 서버 요청에 응답 불가 → 비동기 <code>execFile</code>로 전환해 해소.<br/>
+            ② <strong>숨겨진 탭 캔버스 680px 축소:</strong> <code>charts.js</code> <code>setupCanvas()</code>가 비활성(<code>display: none</code>) 탭에서 <code>parentElement.clientWidth === 0</code>일 때 내부 폴백 상수 <code>680px</code>을 인라인 너비로 고착 → <code>clientWidth === 0</code>이면 그리기를 스킵하고 <code>width: 100%</code>를 유지하며, 탭 클릭(<code>switchTab()</code>) 시 해당 탭 렌더 함수를 즉시 재호출하도록 수정.<br/>
+            ③ <strong><code>fadeIn</code> 도중 어두운 스냅샷:</strong> <code>.tab-panel</code>의 CSS <code>fadeIn</code>(<code>opacity: 0→1</code>) 전환 도중 헤드리스 캡처가 촬영됨 → 탭 패널 페이드인 애니메이션을 제거하고 동기 렌더링 완료 직후 캡처하도록 수정.
+          </div>
         </div>
       </div>
     </article>
@@ -524,8 +552,8 @@
       </div>
       <div class="phase-content">
         <div class="log-row">
-          <div class="log-key">점검 · 수정</div>
-          <div class="log-val">Edge Headless 기반 A4 PDF 자동 출력 파이프라인(<code>scripts/export_pdfs.js</code>) 구축. 1차 출력 검수에서 소제목 단독 잔류와 하단 공백을 발견해 페이지 분할과 여백을 보정.</div>
+          <div class="log-key">역할 · 보정</div>
+          <div class="log-val">AI 에이전트가 <code>scripts/export_pdfs.js</code>(Edge Headless A4 출력)를 작성하고 1차 PDF 육안 검수에서 소제목 단독 잔류와 그림 하단 공백을 여백·페이지 분할 조정으로 보정해 작성자 검토용 초안을 산출.</div>
         </div>
       </div>
     </article>
@@ -533,26 +561,50 @@
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 07</div>
-        <div class="phase-title">unslop 스킬 도입 및 9단계 UI 리팩터링</div>
+        <div class="phase-title">Antigravity unslop 도입 및 9단계 UI 리팩터링</div>
         <div class="phase-time">12-08 19:20 ~ 19:39</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
           <div class="log-key">프롬프트</div>
-          <div class="log-val">① “https://github.com/heydamir/unslop을 안티그래비티에 설치하자.”<br/>② “SleepSense 웹앱 UI에 바로 unslop을 해줘.” → Audit · 방향성 검토 후 “지금 방향 좋아 보이네 그대로 진행시켜줘.”</div>
+          <div class="log-val">① “https://github.com/heydamir/unslop을 안티그래비티에 설치하자.”<br/>② “SleepSense 웹앱 UI에 바로 unslop을 해줘.” → Audit 및 5줄 방향성 검토 후 “지금 방향 좋아 보이네 그대로 진행시켜줘.”</div>
         </div>
         <div class="log-row">
-          <div class="log-key">적용 결과</div>
-          <div class="log-val">보라 · 파랑 그라데이션 · 글로우를 제거하고 <strong>야간 침실 계측기(흑연 표면 + 침실 앰버 단일 액센트 + 248px 사이드바 + Pretendard/IBM Plex Mono + <code>keep-all</code>)</strong>로 전면 개편. 비대시보드 직접 진입 시 사이드바 <code>--:--</code> 초기화 누락도 발견 · 수정.</div>
+          <div class="log-key">도구 설명<br/>&amp; 적용</div>
+          <div class="log-val"><code>Google Antigravity IDE</code>에 외부 오픈소스 UI 리팩터링 스킬 <code>heydamir/unslop</code>을 설치하고 <strong>9단계 패스(방향성 → 간격 → 색상 → 아이콘 → 카피 → 타이포그래피 → 레이아웃 → 디테일 → 시각·모션)</strong>를 적용해 흑연 표면 + 침실 앰버 단일 액센트 + <code>248px</code> 사이드바 + <code>Pretendard</code>/<code>IBM Plex Mono</code> + <code style="white-space:nowrap;">word-break: keep-all</code>로 개편. 비대시보드 탭 직접 진입 시 사이드바 계측 요약이 실제 값으로 채워지지 않고 초기 플레이스홀더(<code style="white-space:nowrap;">--:--</code>)로 남던 버그도 <code>init()</code> 선실행으로 수정.</div>
         </div>
       </div>
     </article>
 
+    <footer class="page-footer">
+      <span>SleepSense · AI 협업 및 문제 해결 진행 기록서</span>
+      <span class="mono">02 / 04</span>
+    </footer>
+  </div>
+
+  <!-- ==================== PAGE 3: PHASES 08 ~ 09 ==================== -->
+  <div class="page">
+    <div class="running-head">
+      <span class="brand-inline">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
+          <path d="M15 6v3M18 5v5M21 7v1" />
+        </svg>
+        <span>SleepSense AI 협업 기록서</span>
+      </span>
+      <span>01. 시간순 진행 이력 (Phase 08 ~ Phase 09)</span>
+    </div>
+
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>시간순 AI 협업 진행 이력 (계속: Phase 08 ~ Phase 09)</h2>
+    </div>
+
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 08</div>
-        <div class="phase-title">동료심사 수면 논문 탐색 및 모델 고도화</div>
-        <div class="phase-time">12-08 19:41 ~ 20:05</div>
+        <div class="phase-title">동료심사 수면 논문 반영 및 DSP v2.1 고도화</div>
+        <div class="phase-time">12-08 19:41 ~ 20:10</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
@@ -560,8 +612,11 @@
           <div class="log-val">“수면에 영향을 주는 관련된 여러 논문들을 탐색하고, 이 프로젝트에 반영할 수 있는 부분이 있으면 기능으로 반영하면 좋을 것 같아.”</div>
         </div>
         <div class="log-row">
-          <div class="log-key">기능 반영</div>
-          <div class="log-val">Gardiner(2023/2025), Phillips(2017) SRI, Wittmann(2006) SJL, Ohayon(2017) NSF 3기준, Pevernagie(2010) 구개/혼합 대역 분류 및 40초 공백 WAV(<code>sample_apnea_pause_night.wav</code>), Chang(2015) · Stutz(2019) · Chung(2020) · Okamoto-Mizuno(2012) 기반 7종 요인 및 문헌 근거표 탑재(16/16 PASS).</div>
+          <div class="log-key">구현 내역<br/>(v2.0→v2.1)</div>
+          <div class="log-val">
+            • <strong>문헌 지표 반영:</strong> Gardiner et al.(2023/2025) 메타분석, Phillips et al.(2017) <strong>SRI(Sleep Regularity Index)</strong>, Wittmann et al.(2006) <strong>SJL(Social Jetlag, 사회적 시차)</strong>, Ohayon et al.(2017) <strong>NSF(National Sleep Foundation)</strong> 연속성 3기준, Chang(2015)·Stutz(2019)·Chung(2020)·Okamoto-Mizuno(2012) 기반 7종 방해 요인 및 문헌 근거표 UI 탑재.<br/>
+            • <strong>DSP <code>v2.1</code> 및 신규 산출물:</strong> <code>v2.0</code>에 Pevernagie et al.(2010) 기반 구개형(<code>&lt;500Hz</code>) vs 혼합형(<code>&gt;500Hz</code> 포함) 코골이 세분류와 <code>10초+</code> 코골이 중단 후 재개 탐지를 추가. 전체 길이 40초 테스트 클립 내에 <strong>13.0초 코골이 중단 + 재개 구간</strong>을 담은 5번째 WAV(<code>sample_apnea_pause_night.wav</code>)와 6번째 스크린샷(<code>06_audio_apnea_pause.png</code>)을 추가하고 검증 테스트를 11→16개로 확장(<strong>16/16 PASS</strong>).
+          </div>
         </div>
       </div>
     </article>
@@ -569,117 +624,164 @@
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 09</div>
-        <div class="phase-title">인체 데이터 전수 사실체크 및 7건 교정</div>
-        <div class="phase-time">12-08 20:15 ~ 20:36</div>
+        <div class="phase-title">시안 검토 중 도메인 수식 · 단위 · 문헌 기준치 전수 교정 (7건)</div>
+        <div class="phase-time">12-08 20:14 ~ 20:36</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
-          <div class="log-key">프롬프트</div>
-          <div class="log-val">“이 프로젝트는 사람의 신체 데이터를 기반으로 작동하는 프로그램이잖아, 일부 논문 기반 기능 외에 나머지 기능은 아직 사실체크가 안 된 것 같아. 전체적으로 체크하면 좋을 것 같아.” → 7건 진단 보고 검토 후 “그렇게 진행하자.”</div>
+          <div class="log-key">프롬프트<br/>&amp; 전환</div>
+          <div class="log-val"><code>20:14~20:18</code> 보고서 <code>unslop</code> 리디자인 가능 여부를 묻고 기존 남색 템플릿(Before)과 웜 에디토리얼 시안(After)의 1페이지 비교 이미지를 확인. 직후 <code>20:28</code> 작성자가 “사람 신체 데이터를 기반으로 작동하는 프로그램인데 논문 기반 외 나머지 기능은 사실체크가 안 된 것 같아 전체적으로 체크하자”며 문서 리디자인을 보류하고 전수 검증을 우선 지시 → 7건 진단 보고 검토 후 <code>20:31</code> 교정 승인.</div>
         </div>
         <div class="log-row">
-          <div class="log-key">7건 교정<br/>및 재검증</div>
+          <div class="log-key">7건 교정<br/>(교정 전→후)</div>
           <div class="log-val highlight-box">
-            ① <strong>SRI 원식:</strong> <code>100·P</code>(92.5) → Phillips 원식 <code>-100+200·P</code>(<strong>85.0</strong>), ② <strong>음향 단위:</strong> <code>dB</code> → <code>dBFS</code> / <code>dB SNR</code> 분리, ③ <strong>카페인 약동학:</strong> 즉시 피크 → <strong>Bateman 경구 흡수(Tmax ≈ 45분)</strong> · <code>35.0 mg</code> 안정선 · Gardiner 집단 평균 참고 표기 전환, ④ <strong>국내 음료 함량:</strong> 몬스터 100mg · 핫식스 60mg · 콜드브루 155mg 등 식약처 기준 교정, ⑤ <strong>기준 보정:</strong> NSF 청년 <code>7.0~9.0h</code>(Hirshkowitz 2015) · 침실 <code>18~20°C</code> · <code>Lovato &amp; Lack 2010</code> 추가, ⑥ <strong>점수 투명성:</strong> 4축 휴리스틱 지수와 임상 합의 기준 분리, ⑦ <strong>비진단 용어:</strong> <code>10초+ 코골이 중단 후 재개 (참고 패턴)</code>으로 정정. <strong>17/17 PASS &amp; 6종 스크린샷 재캡처 완료.</strong>
+            <span style="color:var(--ink-muted);">※ 실제 피험자 생체 측정이 아니라, 코드 내 도메인 수식 · 음향 단위 · 문헌 기준치 · 비진단 고지를 전수 대조해 교정한 작업</span><br/>
+            ① <strong>SRI 원식:</strong> <code>100·P</code>(92.5) → Phillips(2017) 원식 <code>-100 + 200·P</code>(<strong>85.0</strong>, 8h 비겹침 교대 <code>-33.3</code>). <code>P</code>는 연속 두 날 동일 시각 1분 에폭(M=1440) 수면/각성 일치 확률이며, <code>85.0</code>은 내장 14일 가상 샘플 로그(13쌍) 산출치(원논문 액티그래피 대신 자가기록 취침·기상을 1분 이진 시계열로 근사 적용).<br/>
+            ② <strong>음향 단위 분리:</strong> 미분리 <code>dB</code> → <strong><code>dBFS</code>(decibels relative to Full Scale) · <code>dB SNR</code></strong>로 분리하고 보정 없는 마이크의 물리 음압 <strong><code>dB SPL</code>(Sound Pressure Level) 측정 불가</strong> 명시.<br/>
+            ③ <strong>Bateman 약동학 &amp; 35.0 mg 참고선:</strong> <code>t=0</code> 즉각 피크 · <code>50 mg</code> · Gardiner 개인 선형 외삽 → 1-구획 Bateman 식(<code>F=1.0</code>, <code>kₐ=4.6 h⁻¹</code>, <code>Tmax≈45분</code>, <code>kₑ=ln(2)/t₁/₂</code>, <code>t₁/₂∈{3.5, 5.0, 7.0}h</code>) 및 Gardiner(2023) 집단 평균 참고 표기로 전환. <strong><code>35.0 mg</code></strong>은 임상 절대 안전치가 아니라 Gardiner <code>107mg·8.8h</code> / <code>217.5mg·13.2h</code>를 <code>t₁/₂=5h</code>로 역산한 잔존량(약 33~36 mg)에 정합시킨 <strong>앱 내부 참고 컷오프</strong>(CYP1A2 반감기 개인차 2~10h+ 명시).<br/>
+            ④ <strong>국내 음료 기준 용량·함량:</strong> 해외 기준 혼용 → 식약처·국내 브랜드 기준 통일(<code>몬스터 에너지 355mL 160→100mg</code>, <code>핫식스 250mL 60mg</code>, <code>스타벅스 톨 355mL 기준 아메리카노 2샷 150mg · 콜드브루 155mg · 디카페인 10mg</code>).<br/>
+            ⑤ <strong>문헌 기준치 3건 보정:</strong> NSF 청년 수면 <code>7.0~8.5h</code> → <strong><code>7.0~9.0h</code></strong>(Hirshkowitz et al., 2015), 침실 열환경 <code>18~22°C</code> → <strong><code>약 18~20°C(침구 조건별 차이)</code></strong>(Okamoto-Mizuno &amp; Mizuno, 2012), 늦은·긴 낮잠(오후 3시 이후 30분 이상) 근거 미기재 → <strong><code>Lovato &amp; Lack (2010)</code> 인용 추가</strong>.<br/>
+            ⑥ <strong>척도 경계 분리:</strong> 4축 100점 분해를 <strong>PSQI(Pittsburgh Sleep Quality Index) 등 검증 임상 척도가 아닌 자체 휴리스틱 종합 지수</strong>로 명시해 NSF 3기준 · SRI · SJL과 구분.<br/>
+            ⑦ <strong>비진단 용어 정정:</strong> <code>10초+ 호흡 공백 의심</code> → <strong><code>10초+ 코골이 중단 후 재개 (참고 패턴)</code></strong> 및 <strong>PSG(Polysomnography, 수면다원검사) 비대체</strong> 고지 강화(기존 스크립트 호환용으로 40초 합성 클립 파일명 <code>sample_apnea_pause_night.wav</code>는 유지하되 비진단 합성 샘플임을 명시). → <strong>17/17 PASS</strong> 및 6종 스크린샷 재캡처.
           </div>
+        </div>
+        <div class="log-row">
+          <div class="log-key">Test Oracle<br/>성찰 &amp; 검증</div>
+          <div class="log-val reflect-box"><strong>자가참조 테스트(Test Oracle) 한계 성찰:</strong> Phase 08에서 <code>16/16 PASS</code>였음에도 7건의 도메인 결함이 잔존한 것은, AI가 오류 수식과 그에 맞춘 기대값을 동시에 작성했기 때문입니다. 자동화 테스트는 회귀 방지만 보장하므로, 작성자가 1차 문헌 원식(Phillips 2017 · Gardiner 2023 · Hirshkowitz 2015 · 식약처 함량 표)과 코드·PDF 출력을 직접 대조해 검증했습니다.</div>
         </div>
       </div>
     </article>
 
     <footer class="page-footer">
       <span>SleepSense · AI 협업 및 문제 해결 진행 기록서</span>
-      <span class="mono">02 / 03</span>
+      <span class="mono">03 / 04</span>
     </footer>
   </div>
 
-  <!-- ==================== PAGE 3: PHASE 10 & SECTION 02 (DECISION TABLE) ==================== -->
+  <!-- ==================== PAGE 4: PHASE 10, DECISION TABLE & ARTIFACT MAP ==================== -->
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
           <path d="M15 6v3M18 5v5M21 7v1" />
         </svg>
         <span>SleepSense AI 협업 기록서</span>
       </span>
-      <span>Phase 10 · 02. 주요 의사결정 요약표</span>
+      <span>Phase 10 · 02. 의사결정 요약 · 03. 산출물 증감</span>
     </div>
 
     <article class="phase-entry">
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 10</div>
-        <div class="phase-title">보고서 · 협업기록 unslop 리디자인 및 검수</div>
-        <div class="phase-time">12-08 20:10 ~ 완료</div>
+        <div class="phase-title">보고서 리디자인 · GitHub 배포 및 교차 리뷰 교정</div>
+        <div class="phase-time">12-08 20:38 ~ 22:15</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
-          <div class="log-key">프롬프트</div>
-          <div class="log-val">① “보고서도 unslop 스킬로 수정할 수 있어?”<br/>② “텍스트로는 이해가 잘 안 돼서 비교할 수 있도록 예시용 이미지를 줄 수 있어?” → Before/After 1페이지 시안 시각 비교 후 오른쪽(Warm Editorial Monograph) 시안 승인.</div>
-        </div>
-        <div class="log-row">
-          <div class="log-key">최종 적용</div>
-          <div class="log-val">기존 남색·파랑 막대·4면 격자 템플릿을 걷어내고 <strong>웜 에디토리얼 모노그래프(Warm Paper #F6F4EF + Deep Amber #9A5B13 + Booktabs 수평선 표 + Pretendard/IBM Plex Mono + 무이탤릭 · 무그림자)</strong>로 최종 보고서(7p)와 협업 기록서(3p)를 일괄 개편. 사실체크 수치(17/17 PASS · SRI 85.0 · dBFS · Bateman 35mg) 및 최신 6종 스크린샷 전면 동기화 후 전 페이지 PDF 육안 검수 완료.</div>
+          <div class="log-key">프롬프트<br/>&amp; 의사결정</div>
+          <div class="log-val">
+            ① <code>20:38~20:45</code>: Phase 09 교정 완료 후, 앞서 비교 검토해 채택한 웜 에디토리얼 모노그래프 시안(Warm Paper <code>#F6F4EF</code> · Deep Amber <code>#9A5B13</code> · Booktabs 수평선 표 · 무이탤릭 · 무그림자)으로 최종 보고서(7p) · 협업 기록서 개편.<br/>
+            ② <code>20:59~21:55</code>: GitHub 저장소(<code>jangsooho1016-prog/SleepSense</code>) 푸시, Git URL 제출에 맞춰 학번·이름 플레이스홀더 제거 및 README 보고서 하이퍼링크 추가, 공지 01·02 대조 후 <code>01장 정의 문제 ↔ 04장 해결</code> 2단 연결 및 외부 출처·AI 범위 명시.<br/>
+            ③ <code>22:03~22:15</code>: <strong>비판적 교차 리뷰 지적 사항 전면 반영</strong> — 시간축·시제 일치, DSP 버전(<code>v1/v2.0/v2.1</code>)·<code>avgHigh</code>·Bateman 파라미터·<code>SRI P</code> 명세, 합성 과적합·<code>Test Oracle</code> 성찰 추가 및 01장–02장 맥락 동기화 후 최종 PDF 재출력·검수 및 GitHub 푸시 완료.
+          </div>
         </div>
       </div>
     </article>
 
     <div class="section-head spaced">
       <span class="section-num">02</span>
-      <h2>주요 기술 · 설계 · 사실체크 의사결정 요약표</h2>
+      <h2>주요 기술 · 설계 · 도메인 검증 의사결정 요약표</h2>
     </div>
 
     <table class="booktabs avoid-break">
       <thead>
         <tr>
-          <th style="width:19%;">의사결정 지점</th>
-          <th style="width:25%;">검토한 대안</th>
-          <th style="width:27%;">최종 선택</th>
-          <th style="width:29%;">선택 근거</th>
+          <th style="width:18%;">의사결정 지점 (근거 Phase)</th>
+          <th style="width:24%;">검토한 대안</th>
+          <th style="width:26%;">최종 선택</th>
+          <th style="width:32%;">선택 근거</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="row-key">음향 처리 위치</td>
+          <td class="row-key">음향 처리 위치<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02</span></td>
           <td>클라우드 음성 AI API 전송 vs 브라우저 로컬 DSP</td>
           <td class="highlight"><strong>브라우저 100% 로컬 DSP</strong></td>
-          <td>수면 중 음성 사생활 보호, API 키 · 네트워크 장애 차단, 오프라인 시연 안정성 확보</td>
+          <td>수면 중 음성 사생활 보호, API 키·네트워크 장애 차단, 오프라인 시연 안정성 확보</td>
         </tr>
         <tr>
-          <td class="row-key">코골이 탐지 구조</td>
-          <td>고정 임계값(v1) vs 배경 보정 + FFT(v2.1)</td>
-          <td class="highlight"><strong>v2.1 채택 및 v1 비교 유지</strong></td>
-          <td>선풍기 오탐지 100%→7% 개선 효과를 시연 · 보고서에서 정량적으로 증명 가능</td>
+          <td class="row-key">DSP 탐지·분류 구조<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 03·04·08</span></td>
+          <td>고정 임계값(<code>v1</code>) vs 배경 보정+FFT(<code>v2.0/v2.1</code>)</td>
+          <td class="highlight"><strong><code>v2.1</code> 채택 및 <code>v1</code> 대조 유지</strong></td>
+          <td>동일 고소음 스트레스 입력(<code>-23.0 dBFS</code>)에서 <code>v1</code> 100% vs <code>v2.1</code> 7%(코골이 2/2) 대조 증명 가능 (단, 합성 검증 한계 병기)</td>
         </tr>
         <tr>
-          <td class="row-key">모듈 로딩 방식</td>
-          <td>ES Module + Vite 빌드 vs UMD 무빌드 모듈</td>
-          <td class="highlight"><strong>UMD 무빌드 + 경량 <code>server.js</code></strong></td>
-          <td>평가자가 <code>npm install</code> 없이 즉시 실행 가능하며 Node 단위 테스트도 직접 <code>require</code> 가능</td>
+          <td class="row-key">모듈 로딩 방식<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·03</span></td>
+          <td>ES Module+Vite 빌드 vs UMD 무빌드 모듈</td>
+          <td class="highlight"><strong>UMD 무빌드 + 선택적 <code>server.js</code></strong></td>
+          <td><code>server.js</code> 없이 <code>index.html</code>을 <code>file://</code>로 직접 열 때의 ESM CORS 차단을 피하면서, 마이크용 서버와 Node <code>require()</code>를 동시 지원</td>
         </tr>
         <tr>
-          <td class="row-key">외부 LLM 연동</td>
-          <td>앱 내 API 키 필수 입력 vs 로컬 통계 + 프롬프트 복사</td>
+          <td class="row-key">외부 LLM 연동<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·05</span></td>
+          <td>앱 내 API 키 필수 입력 vs 로컬 통계+프롬프트 복사</td>
           <td class="highlight"><strong>로컬 통계 코칭 + 프롬프트 복사</strong></td>
-          <td>API 비용 · 오류 없이 정확한 개인 통계를 보장하면서 필요 시 LLM 심층 상담 확장 지원</td>
+          <td>API 비용·장애 없이 정확한 로컬 통계를 보장하면서 필요 시 외부 LLM 심층 상담으로 확장 가능</td>
         </tr>
         <tr>
-          <td class="row-key">수면 지표 · 약동학</td>
-          <td>임의 경험칙 · 즉각 피크 vs 논문 원식 · Bateman PK</td>
-          <td class="highlight"><strong>동료심사 논문 원식 구현 (Bateman · SRI · SJL · NSF)</strong></td>
-          <td>Gardiner(2023), Phillips(2017), Wittmann(2006), Hirshkowitz(2015), Ohayon(2017) 등 재현 가능한 학술 근거 확보</td>
+          <td class="row-key">수면 지표·약동학<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 08·09</span></td>
+          <td>임의 경험칙·즉각 피크 vs 논문 원식·Bateman PK</td>
+          <td class="highlight"><strong>동료심사 문헌 원식 구현 (Bateman·SRI·SJL·NSF)</strong></td>
+          <td>Gardiner(2023/2025), Phillips(2017), Wittmann(2006), Hirshkowitz(2015), Ohayon(2017), Pevernagie(2010), Lovato &amp; Lack(2010) 근거 확보</td>
         </tr>
         <tr>
-          <td class="row-key">의학 · 휴리스틱 경계</td>
-          <td>단일 점수 · 무호흡 추정 표기 vs 척도 분리 · 비진단 고지</td>
-          <td class="highlight"><strong>임상 합의 지표 · 휴리스틱 분리 및 dBFS · 비진단 명시</strong></td>
-          <td>인체 데이터 도구의 과학적 정직성 준수(PSG · PSQI · dB SPL 비대체 명시로 과장 오해 원천 차단)</td>
+          <td class="row-key">의학·휴리스틱 경계<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 09</span></td>
+          <td>단일 점수·무호흡 추정 vs 척도 분리·비진단 고지</td>
+          <td class="highlight"><strong>임상 척도·휴리스틱 분리 및 dBFS·비진단 명시</strong></td>
+          <td>PSG · PSQI · dB SPL 비대체와 35.0 mg 참고선 성격을 투명하게 고지해 의학적 과장 오해 차단</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-head spaced">
+      <span class="section-num">03</span>
+      <h2>단계별 검증 산출물 · 테스트 커버리지 증감 요약</h2>
+    </div>
+
+    <table class="booktabs avoid-break">
+      <thead>
+        <tr>
+          <th style="width:18%;">산출물 구분</th>
+          <th style="width:27%;">Phase 03 ~ 05 (초기 구축)</th>
+          <th style="width:27%;">Phase 08 (문헌 · v2.1 확장)</th>
+          <th style="width:28%;">Phase 09 ~ 10 (도메인 교정 · 최종)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-key">합성 WAV 샘플</td>
+          <td><strong>4종 (각 30초):</strong> <code>quiet</code> · <code>snoring</code> · <code>fan_noise</code> · <code>restless</code></td>
+          <td><strong>+1종 → 5종:</strong> <code>sample_apnea_pause_night.wav</code> (40초, 13.0초 중단)</td>
+          <td class="highlight"><strong>5종 유지</strong> (<code>manifest.json</code> 동기화, 비진단 합성 클립 명시)</td>
+        </tr>
+        <tr>
+          <td class="row-key">실화면 스크린샷</td>
+          <td><strong>5종:</strong> <code>01_dashboard</code> · <code>02_caffeine</code> · <code>03_audio_fan_v1v2</code> · <code>04_audio_snoring</code> · <code>05_insights</code></td>
+          <td><strong>+1종 → 6종:</strong> <code>06_audio_apnea_pause.png</code> (중단 패턴 검증 화면)</td>
+          <td class="highlight"><strong>6종 전면 재캡처</strong> (Bateman 곡선 · <code>dBFS</code> · <code>SRI 85.0</code> 반영)</td>
+        </tr>
+        <tr>
+          <td class="row-key">자동 검증 스위트</td>
+          <td><strong>11개 (9/11 → 11/11 PASS):</strong> 카페인 2 · WAV/DSP 6 · 점수 2 · 인사이트 1</td>
+          <td><strong>+5개 → 16/16 PASS:</strong> Gardiner · SRI · SJL · NSF · 10초+ 중단 추가</td>
+          <td class="highlight"><strong>+1개 → 17/17 PASS:</strong> Bateman 35mg 수렴 · 국내 음료 함량 · 7종 요인 인용 재편</td>
         </tr>
       </tbody>
     </table>
 
     <footer class="page-footer">
       <span>국립목포대학교 · 인공지능활용실습 개인 텀프로젝트 (SleepSense)</span>
-      <span class="mono">03 / 03</span>
+      <span class="mono">04 / 04</span>
     </footer>
   </div>
 

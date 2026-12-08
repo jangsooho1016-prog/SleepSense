@@ -7,27 +7,27 @@
 
 | 문서 | PDF (최종본 · A4) | Markdown (웹 바로 읽기) |
 | :--- | :--- | :--- |
-| **최종 보고서 (발표 대체 문서, 7p)** | [SleepSense_final_report.pdf](docs/SleepSense_final_report.pdf) | [docs/final_report.md](docs/final_report.md) |
+| **최종 보고서 (발표 대체 문서, 8p)** | [SleepSense_final_report.pdf](docs/SleepSense_final_report.pdf) | [docs/final_report.md](docs/final_report.md) |
 | **AI 협업 및 문제 해결 기록서 (4p)** | [SleepSense_ai_collaboration_log.pdf](docs/SleepSense_ai_collaboration_log.pdf) | [docs/ai_collaboration_log.md](docs/ai_collaboration_log.md) |
-| **자동화 검증 결과 (17/17 PASS)** | [tests/verification_results.json](tests/verification_results.json) | [실행 화면 스크린샷 모음](docs/screenshots/) |
+| **자동화 회귀 검증 결과 (18/18 PASS)** | [tests/verification_results.json](tests/verification_results.json) | [실행 화면 스크린샷 모음](docs/screenshots/) |
 
 ---
 
-## 핵심 기능 4가지 (동료심사 수면 과학 문헌 근거 · 전수 사실체크 반영)
+## 핵심 기능 4가지 (동료심사 문헌 13편 참고 · 합성 회귀 검증 18/18 PASS)
 1. **카페인 약동학 & 생활 요인 시뮬레이터 (`src/caffeine.js`)**
-   - 국내 시판 식약처·브랜드 기준 10종 음료 프리셋(아메리카노 2샷 150mg, 콜드브루 155mg, 몬스터 100mg, 핫식스 60mg 등)과 **1-구획 경구 흡수-제거 Bateman 모델**($k_a = 4.6\,\text{h}^{-1}$, $T_{\max} \approx 45$분)로 체내 잔존 곡선 및 `35.0 mg` 안정 컷오프 시각 산출
+   - 국내 시판 식약처·브랜드 용량(mL) 기준 10종 프리셋(아메리카노 2샷 355mL 150mg, 콜드브루 355mL 155mg, 몬스터 355mL 100mg, 핫식스 250mL 60mg 등)과 **1-구획 경구 흡수-제거 Bateman 모델**($F=1.0$, $k_a = 4.6\,\text{h}^{-1}$, $T_{\max} \approx 45$분)로 체내 잔존 곡선 및 `35.0 mg` 참고 컷오프 시각 산출(체중 미반영 내부 모델 가정)
    - **Gardiner et al. (2023)** 메타분석 8.8h(107mg) · 13.2h(217.5mg) 기준선 및 집단 평균(-45분 TST · -7% 효율) 문헌 참고 표기
-   - 7종 비카페인 방해 요인(취침 3시간 이내 야식 · 음주 · 1시간 발광 화면 · 1시간 고강도 운동 · 약 18~20°C 열환경 · 스트레스 · 30분 이상 낮잠)
+   - 7종 비카페인 방해 요인(문헌 6종: 취침 3시간 이내 야식 · 음주 · 1시간 발광 화면[Chang 4h 노출 단순화 참고] · 1시간 고강도 운동 · 침실 고온·다습[과열] · 오후 3시 이후 30분 이상 낮잠 + 휴리스틱 1종: 스트레스)
 2. **수면 음향 수집 & DSP v2.1 신호 분석기 (`src/audioAnalyzer.js`)**
-   - **3가지 입력 모드**: ① 검증 시뮬레이션(5종 결정론적 합성 오디오) ② `.wav`/`.mp3` 파일 업로드 ③ 실시간 마이크(3초 배경 캘리브레이션)
-   - 미보정 마이크의 한계를 반영해 디지털 상대 음량(`dBFS`)과 배경 대비 `SNR(dB)`을 분리 계산하며, 배경 보정 + Radix-2 FFT + 평탄도 필터로 선풍기 오탐지 `100% → 7%` 해소
-   - **Pevernagie et al. (2010)** 기반 구개형(`<500Hz`) vs 혼합형(`>500Hz`) 코골이 분류 및 **10초+ 코골이 중단 후 재개 (참고 패턴)** 탐지(비진단 고지 포함)
-3. **수면 시간 추적 & NSF 3기준 · 4축 점수화 (`src/sleepScorer.js`)**
-   - 자정 경계 시각 정규화 + **Hirshkowitz et al. (2015)** 청년 권장 `7.0~9.0시간` 및 **Ohayon et al. (2017, NSF)** 임상 3기준(`효율 ≥85%`, `입면 ≤30분`, `WASO ≤20분`) 자동 판정
-   - 임상 합의 척도와 구분해 사용자 직관 이해용 4축 휴리스틱 종합 지수(시간 35 · 효율 25 · 음향 20 · 청정도 20) 제공
-4. **생체리듬(SRI · SJL) · 상관관계 분석 & 맞춤 코칭 (`src/insights.js`)**
-   - **Phillips et al. (2017)** 원식 $\text{SRI} = -100 + 200 P$ (1분 에폭, 1440구간) 및 **Wittmann et al. (2006)** 평일·주말 **사회적 시차(SJL)** 자동 산출
-   - 피어슨 상관계수($r$), 요인별 점수 하락폭($\Delta$), 문헌 근거표 및 내일의 개선 처방전 생성
+   - **3가지 입력 모드**: ① 검증 시뮬레이션(5종 결정론적 합성 오디오) ② `.wav`/`.mp3` 파일 업로드(25백분위 배경 보정) ③ 실시간 마이크(시작 3초 고정 보정)
+   - 디지털 상대 음량(`dBFS`)과 상대 레벨 차 `SNR(dB) = 피크 − 배경 기준선`을 분리 계산하며, 4단계 배경소음 스윕(`-35 ~ -18 dBFS`)에서 `v2.1`은 배경 오탐률 `0%` · 이벤트 정밀도/재현율 `100%` 유지
+   - **Pevernagie et al. (2010)** 참고: `80~500 Hz` 에너지 비율 `avgLow ≥ 0.72` 구개형 vs `0.45 ≤ avgLow < 0.72` 혼합형 분류 및 **10초+ 코골이 중단 후 재개 (참고 패턴)** 탐지(비진단 고지 포함)
+3. **수면 시간 추적 & NSF 전문가 권고 · 4축 점수화 (`src/sleepScorer.js`)**
+   - 자정 경계 시각 정규화 + **Hirshkowitz et al. (2015)** 청년 권장 `7.0~9.0시간` 및 **Ohayon et al. (2017, NSF)** 전문가 합의 수면 질 권고 3기준(`효율 ≥85%`, `입면 ≤30분`, `WASO ≤20분`) 자동 판정
+   - 문헌 권고 기준과 구분해 사용자 직관 이해용 4축 휴리스틱 종합 지수(시간 35 · 효율 25 · 야간 음향 20 · 자극 억제 20) 제공
+4. **생체리듬(SRI · SJL) · 독립 상관 분석 & 개선 제안 (`src/insights.js`)**
+   - **시연용 합성 14일 예시 로그** 내장 · **Phillips et al. (2017)** 원식 $\text{SRI} = -100 + 200 P$ (자가기록 1분 에폭 근사) 및 **Wittmann et al. (2006)** 평일·주말 **사회적 시차(SJL)** 자동 산출
+   - 자체 4축 점수 순환 상관을 배제하기 위해 **독립 결과변수(기상 컨디션 1~5점)** 기반 피어슨 상관계수($r$) · 요인별 차이($\Delta$), 문헌 근거표(13편) 및 생활 습관 개선 제안 생성(선택적 `AI 상담 프롬프트 복사` 지원)
 
 ---
 
@@ -49,7 +49,7 @@ node scripts/generate_samples.js
 node tests/verify.js
 ```
 - `samples/` 폴더에 5종의 테스트용 16-bit PCM WAV 파일 생성 (`quiet`, `snoring`, `fan_noise`, `restless`, `apnea_pause` 40s)
-- `tests/verification_results.json`에 **17/17 PASS** 단위 · 통합 검증 및 v1 vs v2.1 벤치마크 결과 저장
+- `tests/verification_results.json`에 **18/18 PASS** 합성 회귀 검증 및 4단계 배경소음 스윕(`-35/-28/-23/-18 dBFS`) 결과 저장
 
 ---
 

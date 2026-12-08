@@ -443,9 +443,11 @@
 
   /**
    * Deterministic synthetic sleep audio scenarios for reproducible testing.
-   * Includes 5 scenarios: quiet, snoring, fan_noise, restless, apnea_pause (40s).
+   * Includes 5 scenarios: quiet, snoring, fan_noise (supports options.fanBgAmp / fanSnoreAmp for sweep),
+   * restless, apnea_pause (40s).
    */
-  function generateSyntheticScenario(scenarioName, durationSec) {
+  function generateSyntheticScenario(scenarioName, durationSec, options) {
+    const opts = options || {};
     const sr = 8000;
     const dur = durationSec || (scenarioName === 'apnea_pause' ? 40 : 30);
     const totalSamples = Math.round(sr * dur);
@@ -541,19 +543,25 @@
         description: '주기적 저주파 구개형 코골이 6회와 고주파 이불 뒤척임 2회가 포함된 샘플입니다.'
       };
     } else if (scenarioName === 'fan_noise') {
-      addBroadbandNoise(0.27);
+      const fanBgAmp = typeof opts.fanBgAmp === 'number' ? opts.fanBgAmp : 0.27;
+      const fanSnoreAmp = typeof opts.fanSnoreAmp === 'number' ? opts.fanSnoreAmp : 0.72;
+      addBroadbandNoise(fanBgAmp);
       for (let i = 0; i < totalSamples; i++) {
-        samples[i] += 0.018 * Math.sin((2 * Math.PI * 120 * i) / sr);
+        samples[i] += 0.018 * (fanBgAmp / 0.27) * Math.sin((2 * Math.PI * 120 * i) / sr);
       }
-      addSnoreBurst(7.5, 1.5, 0.72, 150, 0);
-      addSnoreBurst(19.5, 1.4, 0.74, 142, 0);
+      addSnoreBurst(7.5, 1.5, fanSnoreAmp, 150, 0);
+      addSnoreBurst(19.5, 1.4, fanSnoreAmp * 1.03, 142, 0);
       groundTruth = {
         snores: 2,
         movements: 0,
         ambient: 0,
         pauses: 0,
+        intervals: [
+          { startSec: 7.5, endSec: 9.0, type: 'snore' },
+          { startSec: 19.5, endSec: 20.9, type: 'snore' }
+        ],
         label: '선풍기 배경소음 + 간헐 코골이 (v1/v2 비교 핵심)',
-        description: '지속적인 선풍기 소음(약 -23.0 dBFS) 속에서 실제 코골이 2회만 발생하는 오탐지 검증 테스트입니다.'
+        description: '지속적인 배경소음 속에서 실제 코골이 2회(약 2.1~2.9s 구간)만 발생하는 오탐지 검증 테스트입니다.'
       };
     } else if (scenarioName === 'apnea_pause') {
       // Pevernagie et al. (2010): 3 regular snores -> 12.6s silence pause -> strong mixed-band resumption snore -> 2 snores

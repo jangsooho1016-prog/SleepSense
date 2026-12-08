@@ -217,9 +217,9 @@
       ctx.fillText(mg + 'mg', pad.left - 8, y + 4);
     }
 
-    // Reference hairlines (35mg Gardiner-aligned safe threshold, 100mg caution)
+    // Reference hairlines (35mg Gardiner-derived heuristic reference, 100mg caution)
     [
-      { mg: 35, color: C.positive, label: '안정 35mg' },
+      { mg: 35, color: C.positive, label: '참고 35mg' },
       { mg: 100, color: C.negative, label: '주의 100mg' }
     ].forEach((th) => {
       if (th.mg <= maxMg) {
@@ -492,19 +492,20 @@
     if (!setup) return;
     const { ctx, width, height } = setup;
 
-    const pad = { top: 12, right: 64, bottom: 12, left: 212 };
-    const plotW = Math.max(80, width - pad.left - pad.right);
+    const pad = { top: 12, right: 112, bottom: 12, left: 212 };
+    const plotW = Math.max(70, width - pad.left - pad.right);
     ctx.clearRect(0, 0, width, height);
 
-    const maxAbs = Math.max(25, ...topItems.map((it) => Math.abs(it.deltaScore)));
-    const topImpactVal = topItems[0] ? topItems[0].deltaScore : 0;
+    const maxAbs = Math.max(2.5, ...topItems.map((it) => Math.abs(typeof it.deltaMood === 'number' ? it.deltaMood : 0)));
+    const topImpactVal = topItems[0] && typeof topItems[0].deltaMood === 'number' ? topItems[0].deltaMood : 0;
 
     topItems.forEach((item, idx) => {
       const y = pad.top + idx * rowH;
       const barH = 10;
-      const absVal = Math.abs(item.deltaScore);
+      const val = typeof item.deltaMood === 'number' ? item.deltaMood : 0;
+      const absVal = Math.abs(val);
       const bw = Math.max(4, (absVal / maxAbs) * plotW);
-      const isLead = item.deltaScore <= topImpactVal + 0.5;
+      const isLead = val <= topImpactVal + 0.05;
 
       // Full untruncated Korean label
       ctx.fillStyle = isLead ? C.text : C.secondary;
@@ -524,12 +525,12 @@
       ctx.roundRect(pad.left, y + 7, bw, barH, 3);
       ctx.fill();
 
-      // Right mono figure
+      // Right mono figure (independent morning mood delta + subgroup count n)
       ctx.fillStyle = isLead ? C.text : C.secondary;
-      ctx.font = '500 12px ' + MONO;
+      ctx.font = '500 11.5px ' + MONO;
       ctx.textAlign = 'left';
-      const txt = (item.deltaScore > 0 ? '+' : '') + item.deltaScore.toFixed(1) + '점';
-      ctx.fillText(txt, pad.left + bw + 10, y + 16);
+      const txt = (val > 0 ? '+' : '') + val.toFixed(2) + '점 (n=' + item.daysWith + ')';
+      ctx.fillText(txt, pad.left + bw + 8, y + 16);
     });
   }
 

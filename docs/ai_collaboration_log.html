@@ -388,14 +388,14 @@
         <div class="meta-cell-val mono" style="color:var(--accent);">Phase 01 ~ 10</div>
       </div>
       <div>
-        <div class="meta-cell-label">최종 검증 결과</div>
-        <div class="meta-cell-val mono">17/17 PASS · WAV 5종</div>
+        <div class="meta-cell-label">최종 회귀 검증</div>
+        <div class="meta-cell-val mono">18/18 PASS · WAV 5종</div>
       </div>
     </div>
 
     <div class="intro-note">
       <strong>문서 목적 및 평가 근거:</strong> 공고 02 최종 평가 기준(총 100점 = 주제 참신성 20 · 구현의 구체성 25 · <strong>AI 활용 및 구현 과정 25</strong> · <strong>진행 과정 기록 20</strong> · 최종 발표 10) 중 AI 활용·기록 영역(합산 45점)의 <strong>진행 과정 기록(20점)</strong> 증빙 문서입니다.<br/>
-      <strong>실험 · 협업 환경:</strong> 도구 <code>Google Antigravity IDE</code> · 모델 <code>Gemini</code> 에이전트 · 검증 런타임 <code>Node.js v24.11.1</code> · <code>Microsoft Edge Headless</code> · <code>Windows 11</code>. 외부 오픈소스(<code>heydamir/unslop</code> UI 가이드)와 수면 문헌 10편을 참조했으며, 각 단계의 인간–AI 역할 분담과 실제 한계를 있는 그대로 기록했습니다.
+      <strong>실험 · 협업 환경:</strong> 도구 <code>Google Antigravity IDE</code> · 모델 <code>Gemini</code> 에이전트 · 검증 런타임 <code>Node.js v24.11.1</code> · <code>Microsoft Edge Headless</code> · <code>Windows 11</code>. 외부 오픈소스(<code>heydamir/unslop</code> UI 가이드)와 동료심사 수면 문헌 13편을 참조했으며, 각 단계의 인간–AI 역할 분담과 실제 한계를 있는 그대로 기록했습니다.
     </div>
 
     <div class="section-head">
@@ -675,7 +675,7 @@
       <div class="phase-aside">
         <div class="phase-id"><span class="kicker-tick"></span>Phase 10</div>
         <div class="phase-title">보고서 리디자인 · GitHub 배포 및 교차 리뷰 교정</div>
-        <div class="phase-time">12-08 20:38 ~ 22:15</div>
+        <div class="phase-time">12-08 20:38 ~ 22:35</div>
       </div>
       <div class="phase-content">
         <div class="log-row">
@@ -683,7 +683,7 @@
           <div class="log-val">
             ① <code>20:38~20:45</code>: Phase 09 교정 완료 후, 앞서 비교 검토해 채택한 웜 에디토리얼 모노그래프 시안(Warm Paper <code>#F6F4EF</code> · Deep Amber <code>#9A5B13</code> · Booktabs 수평선 표 · 무이탤릭 · 무그림자)으로 최종 보고서(7p) · 협업 기록서 개편.<br/>
             ② <code>20:59~21:55</code>: GitHub 저장소(<code>jangsooho1016-prog/SleepSense</code>) 푸시, Git URL 제출에 맞춰 학번·이름 플레이스홀더 제거 및 README 보고서 하이퍼링크 추가, 공지 01·02 대조 후 <code>01장 정의 문제 ↔ 04장 해결</code> 2단 연결 및 외부 출처·AI 범위 명시.<br/>
-            ③ <code>22:03~22:15</code>: <strong>비판적 교차 리뷰 지적 사항 전면 반영</strong> — 시간축·시제 일치, DSP 버전(<code>v1/v2.0/v2.1</code>)·<code>avgHigh</code>·Bateman 파라미터·<code>SRI P</code> 명세, 합성 과적합·<code>Test Oracle</code> 성찰 추가 및 01장–02장 맥락 동기화 후 최종 PDF 재출력·검수 및 GitHub 푸시 완료.
+            ③ <code>22:03~22:35</code>: <strong>2차에 걸친 비판적 교차 리뷰 전면 반영</strong> — 시간축·시제 일치, <code>v1/v2.0/v2.1</code>·<code>avgHigh</code>·Bateman 파라미터·<code>SRI P</code> 명세, 합성 과적합·<code>Test Oracle</code> 성찰 추가에 이어, <strong>순환 상관 제거(독립 결과변수 '기상 컨디션 1~5점' 전환)</strong> · <strong>4단계 배경소음 스윕(-35/-28/-23/-18 dBFS) 및 이벤트 P/R·배경 오탐률(0%) 분리</strong> · <strong>Okamoto-Mizuno(고온·다습 한정) · Chang(4h 단순화 명시) · 13편 전체 DOI 서지 보강</strong>(최종 보고서 8p, <code>18/18 PASS</code>) 후 6종 스크린샷·PDF 재출력 및 GitHub 푸시 완료.
           </div>
         </div>
       </div>
@@ -714,7 +714,7 @@
           <td class="row-key">DSP 탐지·분류 구조<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 03·04·08</span></td>
           <td>고정 임계값(<code>v1</code>) vs 배경 보정+FFT(<code>v2.0/v2.1</code>)</td>
           <td class="highlight"><strong><code>v2.1</code> 채택 및 <code>v1</code> 대조 유지</strong></td>
-          <td>동일 고소음 스트레스 입력(<code>-23.0 dBFS</code>)에서 <code>v1</code> 100% vs <code>v2.1</code> 7%(코골이 2/2) 대조 증명 가능 (단, 합성 검증 한계 병기)</td>
+          <td>4단계 배경 스윕(<code>-35~-18 dBFS</code>)에서 <code>v2.1</code> 배경 오탐 0% · 이벤트 P/R 100% 대조 확인 (단, 합성 검증 한계 병기)</td>
         </tr>
         <tr>
           <td class="row-key">모듈 로딩 방식<br/><span class="mono" style="font-size:6.8pt;color:var(--ink-muted);">Phase 02·03</span></td>
@@ -774,7 +774,7 @@
           <td class="row-key">자동 검증 스위트</td>
           <td><strong>11개 (9/11 → 11/11 PASS):</strong> 카페인 2 · WAV/DSP 6 · 점수 2 · 인사이트 1</td>
           <td><strong>+5개 → 16/16 PASS:</strong> Gardiner · SRI · SJL · NSF · 10초+ 중단 추가</td>
-          <td class="highlight"><strong>+1개 → 17/17 PASS:</strong> Bateman 35mg 수렴 · 국내 음료 함량 · 7종 요인 인용 재편</td>
+          <td class="highlight"><strong>+2개 → 18/18 PASS:</strong> Bateman 35mg 내부 정합성 · 국내 mL 함량 · 4단계 배경 스윕(P/R·배경오탐 0%) · 독립 기상 컨디션 상관</td>
         </tr>
       </tbody>
     </table>

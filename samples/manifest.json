@@ -40,8 +40,20 @@
       "movements": 0,
       "ambient": 0,
       "pauses": 0,
+      "intervals": [
+        {
+          "startSec": 7.5,
+          "endSec": 9,
+          "type": "snore"
+        },
+        {
+          "startSec": 19.5,
+          "endSec": 20.9,
+          "type": "snore"
+        }
+      ],
       "label": "선풍기 배경소음 + 간헐 코골이 (v1/v2 비교 핵심)",
-      "description": "지속적인 선풍기 소음(약 -23.0 dBFS) 속에서 실제 코골이 2회만 발생하는 오탐지 검증 테스트입니다."
+      "description": "지속적인 배경소음 속에서 실제 코골이 2회(약 2.1~2.9s 구간)만 발생하는 오탐지 검증 테스트입니다."
     }
   },
   {

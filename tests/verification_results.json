@@ -1,10 +1,10 @@
 {
-  "executedAt": "2026-12-08T11:43:03.810Z",
+  "executedAt": "2026-12-08T13:36:57.385Z",
   "tests": [
     {
-      "name": "Bateman PK oral absorption peaks around Tmax ~45-48 min (not instantaneous at t=0)",
+      "name": "Bateman PK oral absorption peaks around Tmax ~45-48 min (D=150mg, t1/2=5.0h, F=1.0, ka=4.6)",
       "status": "PASS",
-      "detail": "t=0:0.0mg, t=15m:100.4mg, t=45m(peak):134.5mg, t=5h:77.3mg"
+      "detail": "D=150mg, t1/2=5h -> t=0:0.0mg, t=15m:100.4mg, t=45m(peak):134.5mg, t=5h:77.3mg"
     },
     {
       "name": "Cross-midnight bedtime timeline & residual caffeine (01:30 bedtime)",
@@ -17,9 +17,9 @@
       "detail": "107mg(8.8h)=14:42, 217.5mg(13.2h)=10:18"
     },
     {
-      "name": "Bateman 35mg cutoff converges with Gardiner 8.8h for 107mg coffee",
+      "name": "Bateman 35mg reference consistency (midpoint of Gardiner 107mg@8.8h & 217.5mg@13.2h; internal check)",
       "status": "PASS",
-      "detail": "107mg -> <=35mg requires 8.3h (cutoff 15:13)"
+      "detail": "107mg@8.8h=32.6mg, 217.5mg@13.2h=36.0mg -> 35mg cutoff=8.3h (15:13 for 23:30 bed)"
     },
     {
       "name": "Korean MFDS / brand beverage presets reflect official domestic caffeine contents",
@@ -42,9 +42,14 @@
       "detail": "snore=6/6 (palatal=6), movement=2/2"
     },
     {
-      "name": "Audio v2.1 vs v1: fan_noise eliminates false-positive explosion",
+      "name": "Audio v2.1 vs v1: fan_noise eliminates background false-positives (event P/R + bg FP rate)",
       "status": "PASS",
-      "detail": "v1 flagged=100% -> v2 flagged=7%, snores=2/2"
+      "detail": "v1(bgFP=100%, P=0%, R=0%) vs v2.1(bgFP=0%, P=100%, R=100%, flagged=7%)"
+    },
+    {
+      "name": "Audio DSP multi-level background sweep (-35 / -28 / -23 / -18 dBFS): v1 vs v2.1 event P/R",
+      "status": "PASS",
+      "detail": "-35dBFS: v1(bgFP=0%,R=100%) vs v2(bgFP=0%,P=100%,R=100%) | -28.1dBFS: v1(bgFP=0%,R=100%) vs v2(bgFP=0%,P=100%,R=100%) | -23dBFS: v1(bgFP=100%,R=0%) vs v2(bgFP=0%,P=100%,R=100%) | -18.4dBFS: v1(bgFP=100%,R=0%) vs v2(bgFP=0%,P=100%,R=100%)"
     },
     {
       "name": "Audio v2.1: restless scenario separates snores, movements, and ambient",
@@ -77,14 +82,14 @@
       "detail": "MSW=03:00, MSF=05:00, SJL=120m"
     },
     {
-      "name": "Insights engine computes fact-checked SRI (-100+200P), SJL, correlations, and 8 references",
+      "name": "Insights engine uses independent morningMood for Pearson r & avoids highSnoring/lateMeal collinearity",
       "status": "PASS",
-      "detail": "avg=82.6, SRI=85 (P=92.5%), SJL=88m, r=-0.84, cutoff=13:54"
+      "detail": "avgScore=82.5, avgMood=3.29/5, SRI=85, SJL=88m, caf_r(mood)=-0.84, cutoff=13:54"
     },
     {
-      "name": "Lifestyle factors include updated evidence timings (3h meal, 1h vigorous exercise, 18-20C thermal, Lovato nap)",
+      "name": "Lifestyle factors accurately reflect literature (Okamoto-Mizuno heat/humid, Chang 4h context, Lovato nap)",
       "status": "PASS",
-      "detail": "factors=7, napCitation=Lovato & Lack 2010"
+      "detail": "factors=7 (6 literature + 1 heuristic stress), thermal=침실 고온 · 다습 환경 (과열)"
     }
   ],
   "audioBenchmark": [
@@ -269,7 +274,15 @@
       "v1": {
         "detectedCount": 1,
         "flaggedFrameRatioPct": 100,
-        "quietRatioPct": 0
+        "quietRatioPct": 0,
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0,
+          "recall": 0,
+          "bgFpRatePct": 100
+        }
       },
       "v2": {
         "noiseFloorDbfs": -23,
@@ -311,7 +324,15 @@
             "avgSpectralFlatness": 0.04,
             "avgPeakFreqHz": 141
           }
-        ]
+        ],
+        "metrics": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100,
+          "bgFpRatePct": 0
+        }
       }
     },
     {
@@ -551,13 +572,112 @@
       }
     }
   ],
+  "noiseSweep": [
+    {
+      "label": "저소음 (-35 dBFS)",
+      "noiseFloorDbfs": -35,
+      "v1": {
+        "events": 2,
+        "flaggedPct": 6.7,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "bgFpRatePct": 0
+      },
+      "v2": {
+        "snores": 2,
+        "flaggedPct": 7,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "bgFpRatePct": 0
+      }
+    },
+    {
+      "label": "중저소음 (-28 dBFS)",
+      "noiseFloorDbfs": -28.1,
+      "v1": {
+        "events": 2,
+        "flaggedPct": 8.3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "bgFpRatePct": 0
+      },
+      "v2": {
+        "snores": 2,
+        "flaggedPct": 7,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "bgFpRatePct": 0
+      }
+    },
+    {
+      "label": "중고소음 (-23 dBFS)",
+      "noiseFloorDbfs": -23,
+      "v1": {
+        "events": 1,
+        "flaggedPct": 100,
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0,
+        "recall": 0,
+        "bgFpRatePct": 100
+      },
+      "v2": {
+        "snores": 2,
+        "flaggedPct": 7,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "bgFpRatePct": 0
+      }
+    },
+    {
+      "label": "고소음 (-18 dBFS)",
+      "noiseFloorDbfs": -18.4,
+      "v1": {
+        "events": 1,
+        "flaggedPct": 100,
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0,
+        "recall": 0,
+        "bgFpRatePct": 100
+      },
+      "v2": {
+        "snores": 2,
+        "flaggedPct": 5.3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100,
+        "bgFpRatePct": 0
+      }
+    }
+  ],
   "historySummary": {
     "count": 14,
     "summary": {
-      "avgScore": 82.6,
+      "avgScore": 82.5,
+      "avgMood": 3.29,
       "avgSleepHours": 6.69,
       "avgEfficiency": 91.7,
-      "avgResidualCaffeine": 35,
+      "avgResidualCaffeine": 34.7,
       "avgLatencyMin": 21,
       "avgBedTimeStr": "00:37",
       "bedtimeStdMin": 44,
@@ -566,7 +686,7 @@
     "sri": {
       "score": 85,
       "rawMatchPct": 92.5,
-      "label": "양호 (주말 변동 존재)",
+      "label": "양호 · 주말 변동 (자체 구간)",
       "level": "good",
       "pairs": 13,
       "citation": "Phillips et al. (2017), Scientific Reports"
@@ -586,30 +706,34 @@
       {
         "id": "caffeine",
         "label": "취침 시 잔존 카페인(mg)",
+        "outcome": "기상 컨디션(1~5점)",
         "r": -0.84,
         "direction": "negative",
-        "interpretation": "매우 강한 상관 (r = -0.84)"
+        "interpretation": "강한 상관 (vs 기상 컨디션)"
       },
       {
         "id": "duration",
         "label": "총 수면 시간(시간)",
-        "r": 0.96,
+        "outcome": "기상 컨디션(1~5점)",
+        "r": 0.92,
         "direction": "positive",
-        "interpretation": "매우 강한 상관 (r = +0.96)"
+        "interpretation": "강한 상관 (vs 기상 컨디션)"
       },
       {
         "id": "snore",
         "label": "수면 중 코골이 횟수",
-        "r": -0.83,
+        "outcome": "기상 컨디션(1~5점)",
+        "r": -0.79,
         "direction": "negative",
-        "interpretation": "매우 강한 상관 (r = -0.83)"
+        "interpretation": "강한 상관 (vs 기상 컨디션)"
       },
       {
         "id": "lifestyle",
         "label": "취침 전 방해 요인 개수",
-        "r": -0.88,
+        "outcome": "기상 컨디션(1~5점)",
+        "r": -0.82,
         "direction": "negative",
-        "interpretation": "매우 강한 상관 (r = -0.88)"
+        "interpretation": "강한 상관 (vs 기상 컨디션)"
       }
     ],
     "factorImpacts": [
@@ -618,19 +742,25 @@
         "label": "코골이 빈번 (4회 이상 감지)",
         "daysWith": 3,
         "daysWithout": 11,
-        "avgWith": 58,
-        "avgWithout": 89.4,
-        "deltaScore": -31.4,
-        "extraNote": "음향 안정도 및 수면 연속성 저하 동반"
+        "avgMoodWith": 1.67,
+        "avgMoodWithout": 3.73,
+        "deltaMood": -2.06,
+        "avgWith": 59,
+        "avgWithout": 88.9,
+        "deltaScore": -29.9,
+        "extraNote": "야간 음향 안정도 및 기상 컨디션 저하 동반"
       },
       {
         "id": "lateMeal",
         "label": "취침 3시간 이내 야식 · 과식",
-        "daysWith": 3,
-        "daysWithout": 11,
-        "avgWith": 58,
-        "avgWithout": 89.4,
-        "deltaScore": -31.4,
+        "daysWith": 4,
+        "daysWithout": 10,
+        "avgMoodWith": 2,
+        "avgMoodWithout": 3.8,
+        "deltaMood": -1.8,
+        "avgWith": 61.5,
+        "avgWithout": 90.9,
+        "deltaScore": -29.4,
         "extraNote": "취침 3시간 이내 식사는 야간 각성(WASO) 증가와 수면 분절과 연관됩니다."
       },
       {
@@ -638,50 +768,65 @@
         "label": "높은 스트레스 · 시험 압박",
         "daysWith": 4,
         "daysWithout": 10,
-        "avgWith": 65.5,
-        "avgWithout": 89.5,
-        "deltaScore": -24,
-        "extraNote": "교감신경 항진과 각성도 상승으로 얕은 수면과 중간 각성 빈도가 증가합니다."
-      },
-      {
-        "id": "poorThermal",
-        "label": "침실 열환경 불량 (과열 · 한랭)",
-        "daysWith": 2,
-        "daysWithout": 12,
-        "avgWith": 63.5,
-        "avgWithout": 85.8,
-        "deltaScore": -22.3,
-        "extraNote": "권장 침실 온도(약 18~20°C, 침구 조건별 차이)를 크게 벗어나면 서파수면(SWS)과 REM 비율이 저하됩니다."
+        "avgMoodWith": 2,
+        "avgMoodWithout": 3.8,
+        "deltaMood": -1.8,
+        "avgWith": 64,
+        "avgWithout": 89.9,
+        "deltaScore": -25.9,
+        "extraNote": "교감신경 항진과 각성도 상승으로 얕은 수면과 중간 각성 빈도 증가와 연관될 수 있습니다."
       },
       {
         "id": "lateCaffeine",
         "label": "오후 4시 이후 카페인 섭취",
         "daysWith": 5,
         "daysWithout": 9,
-        "avgWith": 69.2,
-        "avgWithout": 90.1,
-        "deltaScore": -20.9,
-        "extraNote": "입면 시간 평균 +20.6분 지연"
+        "avgMoodWith": 2.2,
+        "avgMoodWithout": 3.89,
+        "deltaMood": -1.69,
+        "avgWith": 68.2,
+        "avgWithout": 90.4,
+        "deltaScore": -22.2,
+        "extraNote": "입면 시간 평균 +20.6분 차이"
+      },
+      {
+        "id": "poorThermal",
+        "label": "침실 고온 · 다습 환경 (과열)",
+        "daysWith": 2,
+        "daysWithout": 12,
+        "avgMoodWith": 2,
+        "avgMoodWithout": 3.5,
+        "deltaMood": -1.5,
+        "avgWith": 64,
+        "avgWithout": 85.6,
+        "deltaScore": -21.6,
+        "extraNote": "실생활 침구 조건에서 고온·다습한 침실은 각성 증가 및 서파수면(SWS)·REM 저하와 연관됩니다(한랭 노출은 침구 사용 시 수면 단계 변화가 상대적으로 적음)."
       },
       {
         "id": "alcohol",
         "label": "취침 전 음주 (맥주 · 소주 등)",
         "daysWith": 2,
         "daysWithout": 12,
-        "avgWith": 65.5,
-        "avgWithout": 85.5,
-        "deltaScore": -20,
-        "extraNote": "입면 착시와 달리 REM 수면을 억제하고 후반부 각성과 코골이를 악화시킵니다."
+        "avgMoodWith": 2,
+        "avgMoodWithout": 3.5,
+        "deltaMood": -1.5,
+        "avgWith": 67,
+        "avgWithout": 85.1,
+        "deltaScore": -18.1,
+        "extraNote": "입면이 빨라지는 체감과 달리 REM 수면 억제 및 후반부 각성·코골이 증가와 연관된 것으로 보고됩니다."
       },
       {
         "id": "lateScreen",
         "label": "취침 전 1시간 발광 화면 · 스마트폰",
         "daysWith": 6,
         "daysWithout": 8,
-        "avgWith": 73.3,
-        "avgWithout": 89.6,
-        "deltaScore": -16.3,
-        "extraNote": "야간 단파장 화면 노출은 멜라토닌 리듬을 약 1.5시간 지연시키고 REM을 줄입니다."
+        "avgMoodWith": 2.5,
+        "avgMoodWithout": 3.88,
+        "deltaMood": -1.38,
+        "avgWith": 72.5,
+        "avgWithout": 90,
+        "deltaScore": -17.5,
+        "extraNote": "Chang et al.(2015)은 취침 전 4시간 연속 발광 eBook 노출 시 멜라토닌 약 1.5시간 지연을 보고했으며, 본 항목은 일상 체크용 단순 참고 감점입니다."
       }
     ],
     "cutoffGuide": {
@@ -697,37 +842,37 @@
       "pooledSeChangePct": -7,
       "pooledSolChangeMin": 9,
       "pooledWasoChangeMin": 12,
-      "exposureBand": "주의 (문헌 8.8h 기준선 초과)",
+      "exposureBand": "낮음 (문헌 컷오프 이내 추정)",
       "citation": "Gardiner et al. (2023), Sleep Medicine Reviews"
     },
     "recommendations": [
       {
         "priority": "HIGH",
         "category": "카페인 관리 · Gardiner 2023",
-        "title": "내일 카페인 컷오프: 13:54 이전으로 제한 (35mg 기준)",
-        "evidence": "오후 4시 이후 카페인 섭취일(5일)의 평균 점수가 20.9점 낮았고(69.2점 vs 90.1점), 입면 시간 평균 +20.6분 지연. Gardiner et al.(2023) 메타분석 기준 표준 커피(107 mg)는 취침 8.8시간 전(15:49), 고용량(217.5 mg)은 13.2시간 전(11:25) 이전이 권장됩니다.",
-        "action": "13:54 이후에는 디카페인 커피(약 10 mg)나 보리차·루이보스 같은 무카페인 음료로 전환해 보세요."
+        "title": "내일 카페인 참고 컷오프: 13:54 이전 (150mg · 취침 00:37 · 35mg 기준)",
+        "evidence": "오후 4시 이후 섭취일(n=5)의 평균 기상 컨디션이 1.69점 낮았고(2.2점 vs 3.89점), 입면 시간 평균 +20.6분 차이. 평균 취침(00:37) 기준 150mg 음료는 13:54 이전이 35mg 참고 기준이며, Gardiner(2023) 메타분석 기준 표준 커피(107 mg, 8.8h 전)는 15:49, 고용량(217.5 mg, 13.2h 전)은 11:25 이전이 참고선입니다.",
+        "action": "13:54 이후에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)"
       },
       {
         "priority": "HIGH",
         "category": "음향 · REM 보호 · Gardiner 2025",
-        "title": "음주와 코골이 동반 악화 차단 및 수면 자세 교정",
-        "evidence": "코골이 빈번일의 평균 점수가 31.4점 하락했고 음주 동반일이 2일 확인되었습니다. 알코올은 입면을 앞당기는 듯 보이나 REM 수면을 억제하고 후반부 각성·코골이를 악화시킵니다(Gardiner et al., 2025).",
-        "action": "취침 3시간 전 금주를 지키고, 옆으로 누워 자는 자세(측와위)와 기도 압박을 줄이는 베개 높이를 점검하세요."
+        "title": "음주와 코골이 동반일 관리 및 수면 습관 점검",
+        "evidence": "코골이 빈번일(n=3)의 평균 기상 컨디션이 2.06점 낮았고 음주 동반일이 2일 확인되었습니다(소표본 참고). 알코올은 입면 단축 체감과 달리 REM 수면 억제 및 후반부 각성·코골이 증가와 연관된 것으로 보고됩니다(Gardiner et al., 2025).",
+        "action": "취침 전 음주를 줄이고, 수면 자세(측와위 여부) 등 일반 수면 위생을 점검해 보세요. (의학적 진단 아님)"
       },
       {
         "priority": "MEDIUM",
         "category": "취침 전 습관 · Chung 2020",
-        "title": "최대 습관 방해 요인 '취침 3시간 이내 야식 · 과식' 줄이기",
-        "evidence": "발생일(3일) 평균 58점으로 미발생일(89.4점) 대비 -31.4점 차이가 났습니다.",
-        "action": "Chung et al.(2020) 기준 취침 3시간 이내 식사는 야간 각성(WASO)을 늘립니다. 저녁 식사를 최소 3시간 전 마무리해 보세요."
+        "title": "주요 습관 방해 요인 '취침 3시간 이내 야식 · 과식' 줄이기",
+        "evidence": "발생일(n=4) 평균 기상 컨디션 2점으로 미발생일(3.8점) 대비 -1.80점 차이를 보였습니다(소표본 참고).",
+        "action": "Chung et al.(2020) 기준 취침 3시간 이내 식사는 야간 각성(WASO) 증가와 연관됩니다. 저녁 식사를 가급적 취침 3시간 전 마무리해 보세요."
       },
       {
         "priority": "HIGH",
         "category": "생체리듬 정합 · Phillips 2017 · Wittmann 2006",
         "title": "수면 규칙성(SRI 85) 개선 및 사회적 시차(88분) 축소",
-        "evidence": "현재 SRI는 85점(양호 (주말 변동 존재)), 평일 수면 중간점(MSW 04:00)과 주말(MSF 05:28) 차이는 88분입니다. Phillips et al.(2017)은 대학생의 불규칙한 수면이 생체시계를 지연시키고 학업 성취를 낮춘다고 보고했습니다.",
-        "action": "주말에도 평일 기상 시각과의 차이를 45분 이내로 유지하고, 기상 직후 15분 이상 자연광을 쬐어 생체시계를 고정하세요."
+        "evidence": "현재 SRI는 85점(양호 · 주말 변동 (자체 구간)), 평일 수면 중간점(MSW 04:00)과 주말(MSF 05:28) 차이는 88분입니다. Phillips et al.(2017)은 대학생의 불규칙한 수면이 생체시계 지연 및 학업 성취 저하와 연관된다고 보고했습니다.",
+        "action": "주말과 평일의 기상 시각 격차를 줄이고, 기상 후 아침 자연광 노출을 늘리는 일반 수면 위생 습관을 실천해 보세요."
       }
     ],
     "referenceCount": 8

@@ -13,7 +13,7 @@
     dashboard: '수면 기록',
     caffeine: '카페인과 생활 요인',
     audio: '수면 음향 DSP 분석',
-    insights: '상관관계와 개선 처방'
+    insights: '상관관계와 개선 제안'
   };
 
   const state = {
@@ -165,9 +165,9 @@
 
     $('dashboardKpis').innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">평균 수면 점수 (${analysis.count}일 · 휴리스틱)</div>
+        <div class="kpi-label">평균 수면 점수 (${analysis.count}일 · 시연용 합성)</div>
         <div class="kpi-value">${fmtNum(sum.avgScore, 1)}<span style="font-size:14px;color:var(--text-muted);margin-left:3px;">/100</span></div>
-        <div class="kpi-sub">평균 취침 <span class="mono">${sum.avgBedTimeStr}</span> · 편차 ±${sum.bedtimeStdMin}분</div>
+        <div class="kpi-sub">평균 취침 <span class="mono">${sum.avgBedTimeStr}</span> · 기상 컨디션 ${fmtNum(sum.avgMood, 1)}/5</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">평균 실제 수면</div>
@@ -177,12 +177,12 @@
       <div class="kpi-card">
         <div class="kpi-label">평균 취침 잔존 카페인</div>
         <div class="kpi-value">${fmtNum(sum.avgResidualCaffeine, 1)}<span style="font-size:14px;color:var(--text-muted);margin-left:3px;">mg</span></div>
-        <div class="kpi-sub"><span class="kpi-delta ${cafDiff <= 0 ? 'positive' : 'negative'}">${cafDiff <= 0 ? '' : '+'}${fmtNum(cafDiff, 1)}mg</span>안정 기준 35.0 mg 대비</div>
+        <div class="kpi-sub"><span class="kpi-delta ${cafDiff <= 0 ? 'positive' : 'negative'}">${cafDiff <= 0 ? '' : '+'}${fmtNum(cafDiff, 1)}mg</span>참고 기준 35.0 mg 대비</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">내일 카페인 컷오프</div>
+        <div class="kpi-label">내일 카페인 참고 컷오프</div>
         <div class="kpi-value accent">${analysis.cutoffGuide.cutoffTime}</div>
-        <div class="kpi-sub">150.0 mg · 35.0 mg 이하(반감기 ${fmtNum(getHalfLife(), 1)}h)</div>
+        <div class="kpi-sub">취침 ${sum.avgBedTimeStr} · 150mg · 35mg 기준(${fmtNum(getHalfLife(), 1)}h)</div>
       </div>
     `;
 
@@ -195,7 +195,8 @@
 
     const syncBadge = $('audioSyncBadge');
     if (state.todayAudioSummary) {
-      syncBadge.textContent = `음향 연동 · 코골이 ${state.todayAudioSummary.snoreCount} · 뒤척임 ${state.todayAudioSummary.movementCount}`;
+      const durLabel = state.todayAudioSummary.isDemoClip ? '시연 클립(30s)' : '음향';
+      syncBadge.textContent = `${durLabel} 연동 · 코골이 ${state.todayAudioSummary.snoreCount} · 뒤척임 ${state.todayAudioSummary.movementCount}`;
       syncBadge.className = 'tag tag-positive';
     } else {
       syncBadge.textContent = '음향 미연동 · 기본 15/20';
@@ -429,15 +430,18 @@
     $('cafTotalMg').textContent = fmtNum(curve.totalIntakeMg, 1) + ' mg';
     $('cafBedResidual').textContent = fmtNum(curve.residualAtBedtime, 1) + ' mg';
     $('cafCutoffTime').textContent = cutoff.cutoffTime;
+    if ($('cafCutoffSub')) {
+      $('cafCutoffSub').textContent = `취침 ${bedTime} · 150mg · 35mg 참고 기준(${fmtNum(hl, 1)}h)`;
+    }
 
     const mb = curve.metaBenchmarks;
     $('caffeineMetaImpact').innerHTML = `
       <div class="meta-impact-box">
-        <div class="meta-impact-label">Gardiner(2023) 표준 커피 8.8h</div>
+        <div class="meta-impact-label">Gardiner(2023) 8.8h (취침 ${bedTime})</div>
         <div class="meta-impact-val">${mb.standard107CutoffTime} <span style="font-size:11px;color:var(--text-muted);">(107 mg)</span></div>
       </div>
       <div class="meta-impact-box">
-        <div class="meta-impact-label">Gardiner(2023) 고용량 13.2h</div>
+        <div class="meta-impact-label">Gardiner(2023) 13.2h (취침 ${bedTime})</div>
         <div class="meta-impact-val">${mb.highDose217CutoffTime} <span style="font-size:11px;color:var(--text-muted);">(217.5 mg)</span></div>
       </div>
       <div class="meta-impact-box">
@@ -452,10 +456,10 @@
 
     $('cafInterpretation').textContent =
       curve.residualAtBedtime >= 100
-        ? `취침 시각(${bedTime}) 기준 체내 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg(100.0 mg 이상)입니다. 개인별 대사 편차가 있으나 Gardiner et al.(2023) 메타분석 평균 수준의 수면 단축 위험이 높아 ${cutoff.cutoffTime} 이전 컷오프를 권장합니다.`
+        ? `취침 시각(${bedTime}) 기준 체내 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg(100.0 mg 이상)입니다. 개인별 대사 편차가 있으나 Gardiner et al.(2023) 메타분석 참고 기준선을 크게 상회해 ${cutoff.cutoffTime} 이전 마감을 제안합니다.`
         : curve.residualAtBedtime >= 35
-        ? `취침 시 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 Gardiner(2023) 8.8시간 역산 안정선(35.0 mg)을 초과한 주의 구간입니다. 오후 음료를 디카페인(약 10 mg)으로 대체해 보세요.`
-        : `취침 시 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 안정 권장 기준(35.0 mg 미만) 이내입니다.`;
+        ? `취침 시각(${bedTime}) 기준 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 Gardiner(2023) 역산 참고 기준선(35.0 mg)을 초과한 주의 구간입니다. 오후 음료를 디카페인(약 10 mg)으로 대체해 보세요.`
+        : `취침 시각(${bedTime}) 기준 추정 잔존량이 ${fmtNum(curve.residualAtBedtime, 1)} mg로 참고 기준선(35.0 mg 미만) 이내입니다.`;
 
     Charts.drawCaffeineCurveChart($('chartCaffeineCurve'), curve);
 
@@ -510,7 +514,7 @@
         `코골이 사이 ${fmtNum(pv.durationSec, 1)}초 중단 후 +${fmtNum(pv.surgeDb, 1)} dB 강한 재개 코골이(혼합 대역 ${res.v2.mixedSnoreCount}회 포함)를 참고 패턴으로 감지했습니다. 마이크 음향만으로는 자세 변경에 따른 정상 조용한 호흡과 실제 수면무호흡(기류 중단)을 구분할 수 없으므로 의학적 진단으로 사용하지 마세요.`;
     } else if (res.v1.flaggedFrameRatio >= 60 && res.v2.flaggedFrameRatio < 25) {
       $('v1v2Takeaway').textContent =
-        `지속적인 배경소음(${fmtNum(res.v2.noiseFloorDb, 1)} dBFS) 환경에서 v1 고정 기준(-26.0 dBFS)은 전체의 ${fmtNum(res.v1.flaggedFrameRatio, 1)}%를 오탐지했지만, v2.1은 배경소음을 보정해 실제 코골이 ${res.v2.snoreCount}회(${fmtNum(res.v2.flaggedFrameRatio, 1)}%)만 분리했습니다.`;
+        `지속적인 배경소음(${fmtNum(res.v2.noiseFloorDb, 1)} dBFS) 환경에서 v1 고정 기준(-26.0 dBFS)은 비이벤트 배경 구간 100%를 오감지(1건 병합)했지만, v2.1은 배경 오탐 0%로 실제 코골이 ${res.v2.snoreCount}회(전체 시간의 ${fmtNum(res.v2.flaggedFrameRatio, 1)}%)만 분리했습니다.`;
     } else {
       $('v1v2Takeaway').textContent =
         `v2.1 엔진은 디지털 배경 바닥선을 ${fmtNum(res.v2.noiseFloorDb, 1)} dBFS로 추정한 뒤, FFT 80~500Hz 비중과 평탄도로 코골이 ${res.v2.snoreCount}회(구개형 ${res.v2.palatalSnoreCount} · 혼합형 ${res.v2.mixedSnoreCount}), 뒤척임 ${res.v2.movementCount}회, 외부소음 ${res.v2.ambientCount}회를 분류했습니다.` +
@@ -744,6 +748,7 @@
       const v2 = state.currentAudioResult.v2;
       state.todayAudioSummary = {
         measured: true,
+        isDemoClip: state.currentAudioLabel && state.currentAudioLabel.startsWith('시뮬레이션'),
         snoreCount: v2.snoreCount,
         movementCount: v2.movementCount,
         ambientCount: v2.ambientCount,
@@ -786,7 +791,7 @@
       </div>
     `;
 
-    $('insightSampleCount').textContent = `표본 N=${analysis.count}일`;
+    $('insightSampleCount').textContent = `시연용 합성 N=${analysis.count}일`;
 
     $('correlationCards').innerHTML = analysis.correlations
       .map((c) => {
@@ -849,7 +854,7 @@
     const s = analysis.summary;
     const topFactors = analysis.factorImpacts
       .slice(0, 3)
-      .map((f) => `- ${f.label}: 평균 ${f.deltaScore}점 변화 (${f.daysWith}일 발생)`)
+      .map((f) => `- ${f.label}: 기상 컨디션 평균 ${f.deltaMood.toFixed(2)}점 차이 (n=${f.daysWith}일)`)
       .join('\n');
     const prompt = `[SleepSense 개인 수면 데이터 요약]\n- 분석 기간: 최근 ${analysis.count}일\n- 평균 수면 점수: ${fmtNum(s.avgScore, 1)}/100점, 평균 수면시간: ${fmtNum(s.avgSleepHours, 1)}시간, 평균 효율: ${fmtNum(s.avgEfficiency, 1)}%\n- 평균 취침 시각: ${s.avgBedTimeStr} (편차 ±${s.bedtimeStdMin}분)\n- 평균 취침 시 잔존 카페인: ${fmtNum(s.avgResidualCaffeine, 1)} mg (권장 컷오프: ${analysis.cutoffGuide.cutoffTime})\n- 주요 점수 하락 요인:\n${topFactors}\n\n위 데이터를 바탕으로 대학생 생활 패턴에 맞춰 1주일간 실천할 수 있는 구체적인 수면 개선 루틴을 제안해 주세요.`;
 
@@ -936,6 +941,7 @@
       const v2 = state.currentAudioResult.v2;
       state.todayAudioSummary = {
         measured: true,
+        isDemoClip: state.currentAudioLabel && state.currentAudioLabel.startsWith('시뮬레이션'),
         snoreCount: v2.snoreCount,
         movementCount: v2.movementCount,
         ambientCount: v2.ambientCount,

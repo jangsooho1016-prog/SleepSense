@@ -1,9 +1,7 @@
 /**
- * SleepSense - Fact-Checked Automated Verification & Literature Benchmark Suite (17 Tests)
- * Verifies Bateman Oral Absorption-Elimination PK (Tmax ~45m), Gardiner (2023) 8.8h & 13.2h cutoffs,
- * Korean MFDS presets, Audio DSP v1 vs v2.1 (dBFS/SNR & Pevernagie 2010),
- * NSF Continuity (Hirshkowitz 2015 & Ohayon 2017), exact Phillips (2017) SRI (-100+200P),
- * and Wittmann (2006) Social Jetlag.
+ * SleepSense - Automated Regression & Multi-Level DSP Sweep Suite (18 Tests)
+ * NOTE: Automated tests verify code-specification consistency & regression behavior on synthetic inputs;
+ * they do NOT constitute independent clinical validation.
  */
 const assert = require('assert');
 const fs = require('fs');
@@ -19,6 +17,7 @@ const results = {
   executedAt: new Date().toISOString(),
   tests: [],
   audioBenchmark: [],
+  noiseSweep: [],
   historySummary: null
 };
 
@@ -34,10 +33,10 @@ function runTest(name, fn) {
   }
 }
 
-console.log('=== SleepSense Fact-Checked Verification Suite (17 Tests) ===\n');
+console.log('=== SleepSense Automated Verification & Sweep Suite (18 Tests) ===\n');
 
 // 1. Bateman 1-Compartment Oral PK & Korean Presets
-runTest('Bateman PK oral absorption peaks around Tmax ~45-48 min (not instantaneous at t=0)', () => {
+runTest('Bateman PK oral absorption peaks around Tmax ~45-48 min (D=150mg, t1/2=5.0h, F=1.0, ka=4.6)', () => {
   const at0 = Caffeine.singleDoseBatemanMg(150, 0, 5.0);
   const at15m = Caffeine.singleDoseBatemanMg(150, 0.25, 5.0);
   const at45m = Caffeine.singleDoseBatemanMg(150, 0.75, 5.0);
@@ -45,7 +44,7 @@ runTest('Bateman PK oral absorption peaks around Tmax ~45-48 min (not instantane
   assert.strictEqual(at0, 0);
   assert.ok(at45m > at15m && at45m > at5h);
   assert.ok(at5h >= 75 && at5h <= 79, `Expected ~77.3mg at 5h with absorption lag, got ${at5h.toFixed(1)}`);
-  return `t=0:${at0.toFixed(1)}mg, t=15m:${at15m.toFixed(1)}mg, t=45m(peak):${at45m.toFixed(1)}mg, t=5h:${at5h.toFixed(1)}mg`;
+  return `D=150mg, t1/2=5h -> t=0:${at0.toFixed(1)}mg, t=15m:${at15m.toFixed(1)}mg, t=45m(peak):${at45m.toFixed(1)}mg, t=5h:${at5h.toFixed(1)}mg`;
 });
 
 runTest('Cross-midnight bedtime timeline & residual caffeine (01:30 bedtime)', () => {
@@ -69,10 +68,14 @@ runTest('Gardiner (2023) exact benchmarks: 8.8h (107mg) & 13.2h (217.5mg) cutoff
   return `107mg(8.8h)=${bm.standard107CutoffTime}, 217.5mg(13.2h)=${bm.highDose217CutoffTime}`;
 });
 
-runTest('Bateman 35mg cutoff converges with Gardiner 8.8h for 107mg coffee', () => {
+runTest('Bateman 35mg reference consistency (midpoint of Gardiner 107mg@8.8h & 217.5mg@13.2h; internal check)', () => {
+  const res107at88 = Caffeine.singleDoseBatemanMg(107, 8.8, 5.0);
+  const res217at132 = Caffeine.singleDoseBatemanMg(217.5, 13.2, 5.0);
   const cutoff107 = Caffeine.calculateRecommendedCutoff('23:30', 107, 5.0, 35);
+  assert.ok(res107at88 >= 31 && res107at88 <= 35);
+  assert.ok(res217at132 >= 34 && res217at132 <= 38);
   assert.ok(cutoff107.hoursBeforeBed >= 8.0 && cutoff107.hoursBeforeBed <= 9.0, `Got ${cutoff107.hoursBeforeBed}h`);
-  return `107mg -> <=35mg requires ${cutoff107.hoursBeforeBed}h (cutoff ${cutoff107.cutoffTime})`;
+  return `107mg@8.8h=${res107at88.toFixed(1)}mg, 217.5mg@13.2h=${res217at132.toFixed(1)}mg -> 35mg cutoff=${cutoff107.hoursBeforeBed}h (${cutoff107.cutoffTime} for 23:30 bed)`;
 });
 
 runTest('Korean MFDS / brand beverage presets reflect official domestic caffeine contents', () => {
@@ -168,12 +171,96 @@ runTest('Audio v2.1: snoring scenario detects 6 palatal snores & 2 movements', (
   return `snore=${s.v2.snoreCount}/6 (palatal=${s.v2.palatalSnoreCount}), movement=${s.v2.movementCount}/2`;
 });
 
-runTest('Audio v2.1 vs v1: fan_noise eliminates false-positive explosion', () => {
+function evalEventMetrics(detectedEvents, gtIntervals, totalFrames, frameDurSec) {
+  let tp = 0;
+  const matchedGt = new Set();
+  for (const ev of detectedEvents) {
+    let hit = false;
+    for (let g = 0; g < gtIntervals.length; g++) {
+      const gt = gtIntervals[g];
+      const overlap = Math.min(ev.endSec, gt.endSec) - Math.max(ev.startSec, gt.startSec);
+      // Require event overlap AND not a giant merged full-clip blob (>6s)
+      if (overlap >= 0.4 && ev.durationSec <= 6.0) {
+        hit = true;
+        matchedGt.add(g);
+        break;
+      }
+    }
+    if (hit) tp++;
+  }
+  const fp = detectedEvents.length - tp;
+  const fn = gtIntervals.length - matchedGt.size;
+  const precision = detectedEvents.length > 0 ? Math.round((tp / detectedEvents.length) * 1000) / 10 : 0;
+  const recall = gtIntervals.length > 0 ? Math.round((matchedGt.size / gtIntervals.length) * 1000) / 10 : 100;
+
+  let bgFrames = 0;
+  let bgFpFrames = 0;
+  for (let i = 0; i < totalFrames; i++) {
+    const t = i * frameDurSec + frameDurSec * 0.5;
+    const inGt = gtIntervals.some((gt) => t >= gt.startSec && t <= gt.endSec);
+    if (!inGt) {
+      bgFrames++;
+      const inDet = detectedEvents.some((ev) => t >= ev.startSec && t <= ev.endSec);
+      if (inDet) bgFpFrames++;
+    }
+  }
+  const bgFpRatePct = bgFrames > 0 ? Math.round((bgFpFrames / bgFrames) * 1000) / 10 : 0;
+  return { tp, fp, fn, precision, recall, bgFpRatePct };
+}
+
+runTest('Audio v2.1 vs v1: fan_noise eliminates background false-positives (event P/R + bg FP rate)', () => {
   const f = results.audioBenchmark.find((r) => r.scenario === 'fan_noise');
-  assert.ok(f.v1.flaggedFrameRatioPct >= 80);
-  assert.strictEqual(f.v2.snoreCount, 2);
-  assert.ok(f.v2.flaggedFrameRatioPct < 20);
-  return `v1 flagged=${f.v1.flaggedFrameRatioPct}% -> v2 flagged=${f.v2.flaggedFrameRatioPct}%, snores=${f.v2.snoreCount}/2`;
+  const gen = AudioAnalyzer.generateSyntheticScenario('fan_noise', 30);
+  const an = AudioAnalyzer.analyzeSamples(gen.samples, gen.sampleRate);
+  const v1M = evalEventMetrics(an.v1.events, gen.groundTruth.intervals, an.frames.length, 0.1);
+  const v2M = evalEventMetrics(
+    an.v2.events.filter((e) => e.type === 'snore'),
+    gen.groundTruth.intervals,
+    an.frames.length,
+    0.1
+  );
+  f.v1.metrics = v1M;
+  f.v2.metrics = v2M;
+  assert.strictEqual(v1M.bgFpRatePct, 100);
+  assert.strictEqual(v2M.bgFpRatePct, 0);
+  assert.strictEqual(v2M.precision, 100);
+  assert.strictEqual(v2M.recall, 100);
+  return `v1(bgFP=${v1M.bgFpRatePct}%, P=${v1M.precision}%, R=${v1M.recall}%) vs v2.1(bgFP=${v2M.bgFpRatePct}%, P=${v2M.precision}%, R=${v2M.recall}%, flagged=${f.v2.flaggedFrameRatioPct}%)`;
+});
+
+runTest('Audio DSP multi-level background sweep (-35 / -28 / -23 / -18 dBFS): v1 vs v2.1 event P/R', () => {
+  const sweepSpecs = [
+    { label: '저소음 (-35 dBFS)', fanBgAmp: 0.068, fanSnoreAmp: 0.25 },
+    { label: '중저소음 (-28 dBFS)', fanBgAmp: 0.15, fanSnoreAmp: 0.48 },
+    { label: '중고소음 (-23 dBFS)', fanBgAmp: 0.27, fanSnoreAmp: 0.72 },
+    { label: '고소음 (-18 dBFS)', fanBgAmp: 0.46, fanSnoreAmp: 0.96 }
+  ];
+  const lines = [];
+  for (const sp of sweepSpecs) {
+    const gen = AudioAnalyzer.generateSyntheticScenario('fan_noise', 30, {
+      fanBgAmp: sp.fanBgAmp,
+      fanSnoreAmp: sp.fanSnoreAmp
+    });
+    const an = AudioAnalyzer.analyzeSamples(gen.samples, gen.sampleRate);
+    const v1M = evalEventMetrics(an.v1.events, gen.groundTruth.intervals, an.frames.length, 0.1);
+    const v2M = evalEventMetrics(
+      an.v2.events.filter((e) => e.type === 'snore'),
+      gen.groundTruth.intervals,
+      an.frames.length,
+      0.1
+    );
+    results.noiseSweep.push({
+      label: sp.label,
+      noiseFloorDbfs: an.v2.noiseFloorDb,
+      v1: Object.assign({ events: an.v1.snoreCount, flaggedPct: an.v1.flaggedFrameRatio }, v1M),
+      v2: Object.assign({ snores: an.v2.snoreCount, flaggedPct: an.v2.flaggedFrameRatio }, v2M)
+    });
+    assert.strictEqual(v2M.bgFpRatePct, 0, `v2 bgFP failed at ${sp.label}`);
+    assert.strictEqual(v2M.precision, 100, `v2 precision failed at ${sp.label}`);
+    assert.strictEqual(v2M.recall, 100, `v2 recall failed at ${sp.label}`);
+    lines.push(`${an.v2.noiseFloorDb}dBFS: v1(bgFP=${v1M.bgFpRatePct}%,R=${v1M.recall}%) vs v2(bgFP=${v2M.bgFpRatePct}%,P=100%,R=100%)`);
+  }
+  return lines.join(' | ');
 });
 
 runTest('Audio v2.1: restless scenario separates snores, movements, and ambient', () => {
@@ -251,7 +338,7 @@ runTest('Social Jetlag (Wittmann 2006): 2h weekend shift yields SJL = 120 min', 
   return `MSW=${sjl.mswStr}, MSF=${sjl.msfStr}, SJL=${sjl.sjlMin}m`;
 });
 
-runTest('Insights engine computes fact-checked SRI (-100+200P), SJL, correlations, and 8 references', () => {
+runTest('Insights engine uses independent morningMood for Pearson r & avoids highSnoring/lateMeal collinearity', () => {
   const analysis = Insights.analyzeHistory(SampleData.SAMPLE_LOGS, { halfLifeHours: 5.0, typicalDoseMg: 150 });
   results.historySummary = {
     count: analysis.count,
@@ -267,21 +354,26 @@ runTest('Insights engine computes fact-checked SRI (-100+200P), SJL, correlation
   };
   const cafCorr = analysis.correlations.find((c) => c.id === 'caffeine');
   const lateCafImpact = analysis.factorImpacts.find((f) => f.id === 'lateCaffeine');
-  assert.ok(cafCorr.r < -0.5);
-  assert.ok(lateCafImpact && lateCafImpact.deltaScore < -10);
-  // With true -100 + 200P formula, 14-day student log with 88m weekend SJL yields ~85.0 (not inflated 92.5!)
-  assert.ok(analysis.sri.score >= 80 && analysis.sri.score <= 88, `Expected fact-checked SRI ~85, got ${analysis.sri.score}`);
+  const snoreImpact = analysis.factorImpacts.find((f) => f.id === 'highSnoring');
+  const mealImpact = analysis.factorImpacts.find((f) => f.id === 'lateMeal');
+  assert.strictEqual(cafCorr.outcome, '기상 컨디션(1~5점)');
+  assert.ok(cafCorr.r < -0.4);
+  assert.ok(lateCafImpact && lateCafImpact.deltaMood < -0.5);
+  assert.ok(snoreImpact && mealImpact && snoreImpact.daysWith !== mealImpact.daysWith, 'highSnoring and lateMeal must not share identical dates');
+  assert.ok(analysis.sri.score >= 80 && analysis.sri.score <= 88, `Expected exact SRI ~85, got ${analysis.sri.score}`);
   assert.strictEqual(analysis.references.length, 8);
-  return `avg=${analysis.summary.avgScore}, SRI=${analysis.sri.score} (P=${analysis.sri.rawMatchPct}%), SJL=${analysis.socialJetlag.sjlMin}m, r=${cafCorr.r}, cutoff=${analysis.cutoffGuide.cutoffTime}`;
+  return `avgScore=${analysis.summary.avgScore}, avgMood=${analysis.summary.avgMood}/5, SRI=${analysis.sri.score}, SJL=${analysis.socialJetlag.sjlMin}m, caf_r(mood)=${cafCorr.r}, cutoff=${analysis.cutoffGuide.cutoffTime}`;
 });
 
-runTest('Lifestyle factors include updated evidence timings (3h meal, 1h vigorous exercise, 18-20C thermal, Lovato nap)', () => {
-  const ids = Caffeine.LIFESTYLE_FACTORS.map((f) => f.id);
+runTest('Lifestyle factors accurately reflect literature (Okamoto-Mizuno heat/humid, Chang 4h context, Lovato nap)', () => {
+  const thermal = Caffeine.LIFESTYLE_FACTORS.find((f) => f.id === 'poorThermal');
+  const screen = Caffeine.LIFESTYLE_FACTORS.find((f) => f.id === 'lateScreen');
   const nap = Caffeine.LIFESTYLE_FACTORS.find((f) => f.id === 'lateNap');
-  assert.ok(ids.includes('poorThermal'));
-  assert.strictEqual(ids.length, 7);
+  assert.strictEqual(Caffeine.LIFESTYLE_FACTORS.length, 7);
+  assert.ok(thermal.label.includes('고온') && !thermal.description.includes('18~20'));
+  assert.ok(screen.description.includes('4시간'));
   assert.ok(nap.citation.includes('Lovato'));
-  return `factors=${ids.length}, napCitation=${nap.citation}`;
+  return `factors=7 (6 literature + 1 heuristic stress), thermal=${thermal.label}`;
 });
 
 const outPath = path.join(__dirname, 'verification_results.json');

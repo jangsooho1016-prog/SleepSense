@@ -17,9 +17,11 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // Oral absorption rate constant (h^-1) yielding Tmax ~45 min (0.75-0.8h) for 5h half-life
+  // Oral absorption rate constant (h^-1) yielding Tmax ~45 min (0.75-0.8h) for 5h half-life (F = 1.0 assumed)
   const ABSORPTION_RATE_KA = 4.6;
-  const SAFE_BEDTIME_RESIDUAL_MG = 35.0; // Aligned with Gardiner (2023) 8.8h (107mg -> ~33mg) & 13.2h (217.5mg -> ~36mg)
+  // Heuristic reference threshold (NOT an independent clinical cutoff or weight-adjusted mg/kg limit):
+  // Midpoint (~35 mg) of Gardiner (2023) 107mg@8.8h (~32.6mg) and 217.5mg@13.2h (~36.0mg) at t1/2=5h
+  const SAFE_BEDTIME_RESIDUAL_MG = 35.0;
 
   const BEVERAGE_PRESETS = [
     { id: 'americano_1', name: '아메리카노 (1샷)', mg: 75, category: '커피' },
@@ -53,42 +55,42 @@
       label: '취침 전 음주 (맥주 · 소주 등)',
       penalty: 6,
       citation: 'Gardiner 2025',
-      description: '입면 착시와 달리 REM 수면을 억제하고 후반부 각성과 코골이를 악화시킵니다.'
+      description: '입면이 빨라지는 체감과 달리 REM 수면 억제 및 후반부 각성·코골이 증가와 연관된 것으로 보고됩니다.'
     },
     {
       id: 'lateScreen',
       label: '취침 전 1시간 발광 화면 · 스마트폰',
       penalty: 3,
-      citation: 'Chang 2015',
-      description: '야간 단파장 화면 노출은 멜라토닌 리듬을 약 1.5시간 지연시키고 REM을 줄입니다.'
+      citation: 'Chang 2015 (단순화 참고)',
+      description: 'Chang et al.(2015)은 취침 전 4시간 연속 발광 eBook 노출 시 멜라토닌 약 1.5시간 지연을 보고했으며, 본 항목은 일상 체크용 단순 참고 감점입니다.'
     },
     {
       id: 'lateExercise',
       label: '취침 1시간 이내 고강도 운동',
       penalty: 3,
       citation: 'Stutz 2019',
-      description: '중강도 저녁 운동은 무해하나, 취침 1시간 이내 고강도 운동은 입면과 효율을 낮춥니다.'
+      description: '중강도 저녁 운동은 유의한 악영향이 없으나, 취침 1시간 이내 고강도 운동은 입면·효율 저하와 연관됩니다.'
     },
     {
       id: 'poorThermal',
-      label: '침실 열환경 불량 (과열 · 한랭)',
+      label: '침실 고온 · 다습 환경 (과열)',
       penalty: 3,
       citation: 'Okamoto-Mizuno 2012',
-      description: '권장 침실 온도(약 18~20°C, 침구 조건별 차이)를 크게 벗어나면 서파수면(SWS)과 REM 비율이 저하됩니다.'
+      description: '실생활 침구 조건에서 고온·다습한 침실은 각성 증가 및 서파수면(SWS)·REM 저하와 연관됩니다(한랭 노출은 침구 사용 시 수면 단계 변화가 상대적으로 적음).'
     },
     {
       id: 'highStress',
       label: '높은 스트레스 · 시험 압박',
       penalty: 4,
       citation: '수면위생 (휴리스틱)',
-      description: '교감신경 항진과 각성도 상승으로 얕은 수면과 중간 각성 빈도가 증가합니다.'
+      description: '교감신경 항진과 각성도 상승으로 얕은 수면과 중간 각성 빈도 증가와 연관될 수 있습니다.'
     },
     {
       id: 'lateNap',
       label: '오후 3시 이후 30분 이상 낮잠',
       penalty: 3,
       citation: 'Lovato & Lack 2010',
-      description: '30분 이상 서파수면 진입 낮잠이나 늦은 낮잠은 수면 관성과 야간 수면 압력 감소를 유발합니다.'
+      description: '30분 이상 서파수면 진입 낮잠이나 늦은 낮잠은 수면 관성 및 야간 수면 압력 감소와 연관성이 보고됩니다.'
     }
   ];
 

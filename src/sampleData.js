@@ -1,7 +1,7 @@
 /**
- * SleepSense - Realistic 14-Day Korean University Student Sample Dataset
- * Demonstrates clear patterns: late caffeine during assignment/exam days, alcohol + snoring nights,
- * and clean high-quality recovery nights.
+ * SleepSense - Synthetic 14-Day University Student Demonstration Dataset
+ * NOTE: This is a built-in synthetic demo dataset for functional demonstration and UI preview
+ * (NOT real human participant measurements).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -67,7 +67,7 @@
       sleepLatencyMin: 14,
       awakeDuringNightMin: 8,
       subjectiveFeeling: 4,
-      caffeineIntakes: [{ name: '녹차 / 홍차 / 밀크티', time: '14:00', mg: 45 }],
+      caffeineIntakes: [{ name: '녹차 · 홍차 (티백 1잔)', time: '14:00', mg: 40 }],
       lifestyleFactors: ['lateScreen'],
       audioSummary: { measured: true, snoreCount: 1, movementCount: 2, ambientCount: 0, quietRatio: 95.6, noiseFloorDb: -45.1 },
       note: '토요일 늦잠 보충 수면. 총 시간은 충분하나 주말 취침 리듬이 뒤로 밀림.'
@@ -97,9 +97,9 @@
         { name: '아메리카노 (2샷/톨)', time: '09:00', mg: 150 },
         { name: '아메리카노 (2샷/톨)', time: '17:30', mg: 150 }
       ],
-      lifestyleFactors: ['lateScreen', 'highStress'],
+      lifestyleFactors: ['lateMeal', 'lateScreen', 'highStress'],
       audioSummary: { measured: true, snoreCount: 2, movementCount: 3, ambientCount: 1, quietRatio: 91.0, noiseFloorDb: -44.0 },
-      note: '월요일 오후 졸려서 5시 반에 커피 추가 섭취 → 밤에 뒤척임.'
+      note: '월요일 오후 5시 반 커피 + 야식 후 뒤척임.'
     },
     {
       id: 'log-2026-12-01',
@@ -151,10 +151,10 @@
       sleepLatencyMin: 14,
       awakeDuringNightMin: 24,
       subjectiveFeeling: 2,
-      caffeineIntakes: [{ name: '아메리카노 (2샷/톨)', time: '13:30', mg: 150 }],
-      lifestyleFactors: ['alcohol', 'lateMeal'],
+      caffeineIntakes: [{ name: '아메리카노 (톨/2샷, 355ml)', time: '13:30', mg: 150 }],
+      lifestyleFactors: ['alcohol'],
       audioSummary: { measured: true, snoreCount: 6, movementCount: 4, ambientCount: 1, quietRatio: 81.2, noiseFloorDb: -43.0 },
-      note: '금요일 저녁 술자리. 또다시 코골이 증가 및 새벽 각성.'
+      note: '금요일 저녁 술자리. 코골이 증가 및 새벽 각성.'
     },
     {
       id: 'log-2026-12-05',
@@ -179,11 +179,11 @@
       subjectiveFeeling: 3,
       caffeineIntakes: [
         { name: '아메리카노 (1샷)', time: '11:00', mg: 75 },
-        { name: '캔커피 / 편의점 커피', time: '17:00', mg: 110 }
+        { name: '몬스터 에너지 (355ml)', time: '17:00', mg: 100 }
       ],
       lifestyleFactors: ['lateScreen', 'lateExercise', 'poorThermal'],
       audioSummary: { measured: true, snoreCount: 2, movementCount: 3, ambientCount: 0, quietRatio: 91.5, noiseFloorDb: -44.6 },
-      note: '밤 11시 고강도 운동 + 보일러 과열로 침실 온도 상승.'
+      note: '밤 11시 고강도 운동 + 난방 과열로 침실 고온.'
     },
     {
       id: 'log-2026-12-07',
@@ -210,9 +210,9 @@
         { name: '아메리카노 (2샷/톨)', time: '10:00', mg: 150 },
         { name: '믹스커피 (1봉)', time: '16:30', mg: 55 }
       ],
-      lifestyleFactors: ['lateScreen', 'highStress'],
+      lifestyleFactors: ['lateMeal', 'lateScreen', 'highStress'],
       audioSummary: { measured: true, snoreCount: 3, movementCount: 2, ambientCount: 1, quietRatio: 90.2, noiseFloorDb: -43.9 },
-      note: '최종 제출 준비로 약간의 스트레스. 오후 믹스커피도 잔존 영향 확인.'
+      note: '최종 제출 준비로 야식과 스트레스. 오후 믹스커피 잔존 확인.'
     }
   ];
 

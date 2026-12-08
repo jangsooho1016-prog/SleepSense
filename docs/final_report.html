@@ -40,9 +40,9 @@
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 9pt;
+      font-size: 8.85pt;
       font-weight: 400;
-      line-height: 1.58;
+      line-height: 1.56;
       word-break: keep-all;
       overflow-wrap: anywhere;
       -webkit-font-smoothing: antialiased;
@@ -73,16 +73,15 @@
       break-after: avoid;
     }
 
-    /* Running Header */
     .running-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding-bottom: 7px;
       border-bottom: 1px solid var(--rule);
-      font-size: 8pt;
+      font-size: 7.9pt;
       color: var(--ink-muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .brand-inline {
@@ -98,13 +97,12 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Title Block */
     .title-block {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .doc-kicker {
-      font-size: 8.6pt;
+      font-size: 8.4pt;
       font-weight: 500;
       color: var(--accent);
       margin-bottom: 5px;
@@ -122,8 +120,8 @@
     }
 
     h1 {
-      margin: 0 0 6px;
-      font-size: 21pt;
+      margin: 0 0 5px;
+      font-size: 20.5pt;
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: -0.02em;
@@ -133,21 +131,33 @@
 
     .title-sub {
       margin: 0;
-      font-size: 9.8pt;
+      font-size: 9.5pt;
       color: var(--ink-secondary);
-      line-height: 1.52;
-      max-width: 92%;
+      line-height: 1.5;
+      max-width: 94%;
     }
 
-    /* Meta Strip */
     .meta-strip {
       display: grid;
-      grid-template-columns: 1.45fr 0.72fr 0.98fr 1.05fr;
-      gap: 12px;
-      padding: 10px 0;
+      grid-template-columns: 1.42fr 0.72fr 0.96fr 1.1fr;
+      gap: 10px;
+      padding: 9px 0;
       border-top: 1.5px solid var(--rule-strong);
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .meta-cell-label {
+      font-size: 7.6pt;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-cell-val {
+      font-size: 8.4pt;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
     }
 
     .meta-cell-val a {
@@ -156,28 +166,15 @@
       border-bottom: 1px solid var(--rule);
     }
 
-    .meta-cell-label {
-      font-size: 7.8pt;
-      color: var(--ink-muted);
-      margin-bottom: 2px;
-    }
-
-    .meta-cell-val {
-      font-size: 8.8pt;
-      font-weight: 500;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    /* 3-Point Executive Brief */
+    /* 3-Point Executive Brief (labeled 핵심 ①/②/③ so no collision with section 01/02/03) */
     .brief-panel {
       background: var(--warm);
       border-radius: 6px;
-      padding: 13px 15px;
-      margin-bottom: 18px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 13px;
     }
 
     .brief-col {
@@ -189,23 +186,22 @@
     .brief-head {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 8.8pt;
+      gap: 5px;
+      font-size: 8.6pt;
       font-weight: 600;
       color: var(--ink);
     }
 
     .brief-num {
-      font-family: var(--font-mono);
-      font-size: 8pt;
-      font-weight: 500;
+      font-size: 7.9pt;
+      font-weight: 600;
       color: var(--accent);
     }
 
     .brief-body {
-      font-size: 8.2pt;
+      font-size: 8pt;
       color: var(--ink-secondary);
-      line-height: 1.54;
+      line-height: 1.52;
       margin: 0;
     }
 
@@ -214,48 +210,47 @@
       font-weight: 600;
     }
 
-    /* Editorial Section Headings */
     .section-head {
       display: flex;
       align-items: baseline;
       gap: 8px;
-      margin: 0 0 10px;
-      padding-bottom: 6px;
+      margin: 0 0 9px;
+      padding-bottom: 5px;
       border-bottom: 1px solid var(--rule);
     }
 
     .section-head.spaced {
-      margin-top: 16px;
+      margin-top: 12px;
     }
 
     .section-num {
       font-family: var(--font-mono);
-      font-size: 9.5pt;
+      font-size: 9.2pt;
       font-weight: 500;
       color: var(--accent);
     }
 
     h2 {
       margin: 0;
-      font-size: 12.2pt;
+      font-size: 11.8pt;
       font-weight: 700;
       color: var(--ink);
       letter-spacing: -0.015em;
     }
 
     h3 {
-      margin: 12px 0 5px;
-      font-size: 9.6pt;
+      margin: 10px 0 4px;
+      font-size: 9.3pt;
       font-weight: 600;
       color: var(--ink);
     }
 
     h3.first {
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     p {
-      margin: 0 0 8px;
+      margin: 0 0 7px;
       color: var(--ink-secondary);
     }
 
@@ -265,13 +260,13 @@
     }
 
     ul {
-      margin: 4px 0 11px;
+      margin: 4px 0 9px;
       padding-left: 16px;
       color: var(--ink-secondary);
     }
 
     li {
-      margin-bottom: 4px;
+      margin-bottom: 3.5px;
     }
 
     li strong {
@@ -279,41 +274,39 @@
       font-weight: 600;
     }
 
-    /* Inline Code & Accent Numbers */
     code {
       font-family: var(--font-mono);
-      font-size: 8pt;
+      font-size: 7.7pt;
       background: var(--warm);
       color: var(--ink);
-      padding: 1px 4px;
+      padding: 0.5px 3.5px;
       border-radius: 3px;
       border: 1px solid rgba(24, 24, 27, 0.08);
     }
 
     code.nowrap {
       white-space: nowrap;
-      font-size: 7.4pt;
+      font-size: 7.3pt;
     }
 
     .metric-inline {
       font-family: var(--font-mono);
-      font-size: 8.2pt;
+      font-size: 8pt;
       color: var(--accent);
       font-weight: 500;
     }
 
-    /* Booktabs Academic Tables */
     table.booktabs {
       width: 100%;
       border-collapse: collapse;
-      margin: 6px 0 12px;
-      font-size: 8.2pt;
+      margin: 5px 0 10px;
+      font-size: 8pt;
     }
 
     table.booktabs thead th {
       text-align: left;
-      padding: 7px 8px 6px;
-      font-size: 8pt;
+      padding: 6.5px 7.5px 5.5px;
+      font-size: 7.8pt;
       font-weight: 600;
       color: var(--ink);
       background: var(--warm);
@@ -322,11 +315,11 @@
     }
 
     table.booktabs tbody td {
-      padding: 7px 8px;
+      padding: 6px 7.5px;
       border-bottom: 1px solid var(--rule);
       vertical-align: top;
       color: var(--ink-secondary);
-      line-height: 1.5;
+      line-height: 1.48;
     }
 
     table.booktabs tbody tr:last-child td {
@@ -343,42 +336,26 @@
     }
 
     table.booktabs.compact tbody td {
-      padding: 5.5px 7px;
-      font-size: 8pt;
-      line-height: 1.46;
+      padding: 5px 7px;
+      font-size: 7.75pt;
+      line-height: 1.43;
     }
 
     table.booktabs.dense tbody td {
-      padding: 4.8px 7px;
-      font-size: 7.8pt;
-      line-height: 1.42;
+      padding: 4.4px 6.5px;
+      font-size: 7.55pt;
+      line-height: 1.4;
     }
 
-    .solve-card {
-      background: var(--accent-soft);
-      border-left: 2.5px solid var(--accent);
-      border-radius: 0 6px 6px 0;
-      padding: 8px 11px;
-      font-size: 8pt;
-      line-height: 1.48;
-      color: var(--ink-secondary);
-    }
-
-    .solve-card strong {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    /* Callouts & Prompt Notes */
     .callout {
       background: var(--warm);
       border-left: 2.5px solid var(--accent);
       border-radius: 0 5px 5px 0;
-      padding: 8px 12px;
-      margin: 8px 0 11px;
-      font-size: 8.2pt;
+      padding: 7.5px 11px;
+      margin: 7px 0 9px;
+      font-size: 7.9pt;
       color: var(--ink-secondary);
-      line-height: 1.52;
+      line-height: 1.5;
     }
 
     .callout strong {
@@ -393,16 +370,26 @@
     .decision-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 6px 0 12px;
+      gap: 9px;
+      margin: 5px 0 10px;
     }
 
     .decision-card {
       background: var(--warm);
       border-radius: 6px;
-      padding: 10px 12px;
-      font-size: 8.1pt;
-      line-height: 1.52;
+      padding: 8.5px 11px;
+      font-size: 7.85pt;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    .solve-card {
+      background: var(--accent-soft);
+      border-left: 2.5px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 7.5px 10.5px;
+      font-size: 7.8pt;
+      line-height: 1.46;
       color: var(--ink-secondary);
     }
 
@@ -410,45 +397,44 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 8.4pt;
+      font-size: 8.1pt;
       font-weight: 600;
       color: var(--ink);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
-    .decision-card strong {
+    .decision-card strong, .solve-card strong {
       color: var(--ink);
       font-weight: 600;
     }
 
-    /* Architecture Flow */
     .arch-panel {
       background: var(--warm);
       border-radius: 6px;
-      padding: 11px 12px;
-      margin: 7px 0 11px;
+      padding: 10px 11px;
+      margin: 6px 0 10px;
     }
 
     .arch-flow {
       display: grid;
-      grid-template-columns: 1fr 18px 1.2fr 18px 1fr;
+      grid-template-columns: 1fr 16px 1.24fr 16px 1fr;
       align-items: center;
-      gap: 6px;
-      font-size: 8pt;
+      gap: 5px;
+      font-size: 7.8pt;
     }
 
     .arch-col {
       background: var(--paper);
       border: 1px solid var(--rule);
       border-radius: 5px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       color: var(--ink-secondary);
-      line-height: 1.52;
+      line-height: 1.48;
     }
 
     .arch-col h4 {
-      margin: 0 0 5px;
-      font-size: 8.3pt;
+      margin: 0 0 4px;
+      font-size: 8.1pt;
       font-weight: 600;
       color: var(--ink);
       border-bottom: 1px solid var(--rule);
@@ -458,17 +444,16 @@
     .arch-arrow {
       text-align: center;
       font-family: var(--font-mono);
-      font-size: 10pt;
+      font-size: 9.5pt;
       color: var(--accent);
       font-weight: 500;
     }
 
-    /* Semantic Print Badges */
     .tag {
       display: inline-block;
       padding: 1px 5px;
       border-radius: 3px;
-      font-size: 7.4pt;
+      font-size: 7.2pt;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -476,9 +461,8 @@
     .tag-pass { background: var(--pass-bg); color: var(--pass-fg); }
     .tag-fail { background: var(--fail-bg); color: var(--fail-fg); }
 
-    /* Screenshots / Figures */
     .figure {
-      margin: 6px 0 12px;
+      margin: 5px 0 11px;
       text-align: center;
       page-break-inside: avoid;
       break-inside: avoid;
@@ -486,7 +470,7 @@
 
     .figure img {
       max-width: 100%;
-      max-height: 101mm;
+      max-height: 99mm;
       object-fit: contain;
       border: 1px solid rgba(24, 24, 27, 0.16);
       border-radius: 4px;
@@ -495,14 +479,14 @@
     }
 
     .figure.compact-fig img {
-      max-height: 88mm;
+      max-height: 76mm;
     }
 
     .figcaption {
-      margin-top: 5px;
-      font-size: 7.9pt;
+      margin-top: 4.5px;
+      font-size: 7.75pt;
       color: var(--ink-secondary);
-      line-height: 1.48;
+      line-height: 1.46;
       text-align: left;
     }
 
@@ -513,25 +497,32 @@
       margin-right: 4px;
     }
 
-    /* References List */
-    .ref-list {
-      font-size: 7.9pt;
+    /* Full Academic Bibliography List */
+    ol.bib-list {
+      margin: 5px 0 14px;
+      padding-left: 18px;
+      font-size: 7.8pt;
+      line-height: 1.5;
       color: var(--ink-secondary);
-      line-height: 1.52;
-      margin: 4px 0 9px;
-      padding: 9px 11px;
-      background: var(--warm);
-      border-radius: 5px;
     }
 
-    /* Running Footer */
+    ol.bib-list li {
+      margin-bottom: 5.5px;
+    }
+
+    ol.bib-list .doi {
+      font-family: var(--font-mono);
+      font-size: 7.2pt;
+      color: var(--accent);
+    }
+
     .page-footer {
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 7px;
       border-top: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
-      font-size: 7.8pt;
+      font-size: 7.6pt;
       color: var(--ink-muted);
     }
   </style>
@@ -557,40 +548,40 @@
         <span>개인 텀프로젝트 발표 대체 문서</span>
       </div>
       <h1>SleepSense (슬립센스)</h1>
-      <p class="title-sub">카페인 경구 약동학 · 수면 음향 DSP · 생체리듬 지표(SRI · SJL)를 결합한 로컬 기반 개인 수면 품질 분석 및 개선 웹앱</p>
+      <p class="title-sub">카페인 경구 약동학 · 로컬 수면 음향 DSP · 생체리듬 지표(SRI · SJL)를 결합한 개인 수면 분석 및 습관 개선 프로토타입 웹앱</p>
     </header>
 
     <div class="meta-strip">
       <div>
         <div class="meta-cell-label">저장소 (1인 개인)</div>
-        <div class="meta-cell-val mono" style="font-size:8.2pt;"><a href="https://github.com/jangsooho1016-prog/SleepSense">jangsooho1016-prog/SleepSense</a></div>
+        <div class="meta-cell-val mono" style="font-size:7.9pt;"><a href="https://github.com/jangsooho1016-prog/SleepSense">jangsooho1016-prog/SleepSense</a></div>
       </div>
       <div>
         <div class="meta-cell-label">제출일</div>
         <div class="meta-cell-val mono">2026-12-08</div>
       </div>
       <div>
-        <div class="meta-cell-label">검증 및 문헌 근거</div>
-        <div class="meta-cell-val mono" style="color:var(--accent);">17/17 PASS · 논문 10편</div>
+        <div class="meta-cell-label">회귀 테스트 (합성 기준)</div>
+        <div class="meta-cell-val mono" style="color:var(--accent);">18/18 PASS · WAV 5종</div>
       </div>
       <div>
-        <div class="meta-cell-label">제출 산출물</div>
-        <div class="meta-cell-val">웹앱 · WAV 5종 · 협업기록</div>
+        <div class="meta-cell-label">참고 문헌 및 산출물</div>
+        <div class="meta-cell-val">문헌 13편 · 웹앱 · 협업기록</div>
       </div>
     </div>
 
-    <section class="brief-panel" aria-label="공고 필수 전달 요약">
+    <section class="brief-panel" aria-label="공고 필수 전달 3요소 요약">
       <div class="brief-col">
-        <div class="brief-head"><span class="brief-num">01</span><span>진행 과정</span></div>
-        <p class="brief-body">주제 탐색(100개 후보) 후 4개 엔진을 구현하고, DSP 오탐지 수정 → <strong>unslop</strong> UI 리팩터링 → 수면 논문 반영 → <strong>전수 사실체크 7건 교정(17/17 PASS)</strong>까지 단계적으로 고도화했습니다.</p>
+        <div class="brief-head"><span class="brief-num">핵심 ①</span><span>진행 과정</span></div>
+        <p class="brief-body">100개 주제 탐색 후 4개 분석 엔진을 구현하고, 음향 분류 오류 수정 → UI 리팩터링 → 문헌 13편 반영 → <strong>도메인 수식·기준치 7개 영역 교정</strong> 및 교차 리뷰 수정까지 10단계로 고도화했습니다.</p>
       </div>
       <div class="brief-col">
-        <div class="brief-head"><span class="brief-num">02</span><span>주요 의사결정</span></div>
-        <p class="brief-body">음성 사생활 보호와 오프라인 실행을 위해 <strong>브라우저 100% 로컬 DSP</strong>를 채택했습니다. 밤샘 녹음 제약은 시뮬레이션 · WAV 업로드 · 실시간 마이크 3모드로 해소했습니다.</p>
+        <div class="brief-head"><span class="brief-num">핵심 ②</span><span>주요 의사결정</span></div>
+        <p class="brief-body">수면 음성의 자동 외부 전송을 막기 위해 <strong>브라우저 로컬 신호처리(FFT)</strong>를 채택했고, 밤샘 녹음 시연 제약은 시뮬레이션 · WAV 업로드 · 실시간 마이크 3모드로 보완했습니다.</p>
       </div>
       <div class="brief-col">
-        <div class="brief-head"><span class="brief-num">03</span><span>결과물 및 한계</span></div>
-        <p class="brief-body">동일 고소음 입력에서 <span class="metric-inline">v1 100% vs v2.1 7%</span> 대조 검증과 Bateman · SRI(<span class="metric-inline">85.0</span>) · SJL(<span class="metric-inline">88분</span>)을 구현했습니다. PSG 비대체 · 미보정 dBFS · 합성 과적합 한계도 명확히 기록했습니다.</p>
+        <div class="brief-head"><span class="brief-num">핵심 ③</span><span>결과물 및 한계</span></div>
+        <p class="brief-body">4단계 배경소음 스윕(<span class="metric-inline">-35~-18 dBFS</span>)에서 <code>v2.1</code> 배경 오탐 <span class="metric-inline">0%</span>(정밀도·재현율 100%)을 확인했습니다. 단, 합성 검증 과적합 · PSG 비대체 · 미보정 dBFS 한계를 명시합니다.</p>
       </div>
     </section>
 
@@ -600,44 +591,44 @@
         <h2>문제와 사용자</h2>
       </div>
 
-      <h3 class="first">1.1 해결하려는 문제</h3>
+      <h3 class="first">1.1 해결하려는 문제와 대상 사용자 설정 이유</h3>
       <p>
-        대학생과 1인 가구는 과제 · 시험 기간의 불규칙한 취침, 오후 늦은 커피 · 에너지드링크 섭취, 취침 전 발광 화면 노출, 수면 중 코골이와 뒤척임으로 인해 <strong>잠을 자고도 피로가 풀리지 않는 문제</strong>를 겪습니다. 기존 수면 기록 앱에는 두 가지 구조적 공백이 있습니다.
+        본 프로젝트는 <strong>대학생 및 1인 가구(단독 침실 환경)</strong>를 대상으로 합니다. 대학생은 시험·과제 기간의 불규칙한 취침(주말 사회적 시차)과 오후 늦은 카페인 섭취가 잦고, <strong>1인 가구의 단독 침실</strong>은 동반자 코골이·대화가 혼입되지 않아 단일 마이크 기반 수면 음향 프로토타입의 측정 전제 조건에 가장 부합합니다.
       </p>
       <ul>
-        <li><strong>원인과 결과의 단절:</strong> 취침 · 기상 시각만 기록할 뿐, 낮에 마신 카페인의 취침 시점 체내 잔존량이나 야식 · 음주 · 침실 열환경 같은 선행 요인과 수면 질 저하의 연결고리를 정량적으로 제시하지 못합니다.</li>
-        <li><strong>배경소음 오탐지와 프라이버시 우려:</strong> 단순 음량 임계값 방식은 선풍기 · 에어컨 소음을 코골이로 오탐지하기 쉽고, 수면 음성 원본을 외부 서버로 전송하는 구조는 민감한 사생활 침해 우려를 낳습니다.</li>
+        <li><strong>낮의 행동과 밤의 수면 기록 간 단절:</strong> 기본 알람·수면 일정 앱(예: iOS 수면 일정, 기본 시계 앱)은 취침·기상 시각 기록에 초점이 있어, 낮의 카페인 잔존량·야식·음주·고온 침실 같은 선행 요인과 다음 날 기상 컨디션의 연결고리를 한 화면에서 추적하기 어렵습니다.</li>
+        <li><strong>음향 분석의 환경 소음 취약성과 로컬 투명성 요구:</strong> 상용 수면 음향 앱(예: Sleep Cycle, SnoreLab 등)은 로컬 감지와 소음 필터를 제공하지만 유료 구독·클라우드 동기화 중심의 블랙박스 구조가 많아, 학습·시연 환경에서 배경소음 기준선 보정 원리와 스펙트럼 분류 과정을 외부 전송 없이 직접 검증하기 어렵습니다.</li>
       </ul>
 
-      <h3>1.2 대상 사용자 및 차별화 가치</h3>
+      <h3>1.2 기존 도구 범주와의 비교 및 프로토타입의 위치</h3>
       <table class="booktabs avoid-break">
         <thead>
           <tr>
-            <th style="width:16%;">구분</th>
-            <th style="width:38%;">기존 수면 기록 · 알람 앱</th>
-            <th style="width:46%;">SleepSense (본 프로젝트)</th>
+            <th style="width:16%;">비교 항목</th>
+            <th style="width:39%;">기존 앱 범주 (기본 수면 일정 · 상용 음향 앱)</th>
+            <th style="width:45%;">SleepSense (본 로컬 프로토타입)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td class="row-key">핵심 대상</td>
-            <td>일반 수면 시간 측정 사용자</td>
-            <td class="highlight">카페인 섭취와 불규칙한 리듬이 잦은 <strong>대학생 및 1인 가구</strong></td>
+            <td class="row-key">대상 · 전제</td>
+            <td>범용 모바일 수면 기록·알람 사용자</td>
+            <td class="highlight">카페인·불규칙 리듬이 잦고 동반자 소음이 적은 <strong>대학생 · 1인 가구</strong></td>
           </tr>
           <tr>
-            <td class="row-key">분석 범위</td>
-            <td>취침 · 기상 시각 단순 기록 중심</td>
-            <td class="highlight"><strong>낮의 행동(Bateman 약동학 · 7종 요인) + 밤의 음향(FFT) + 생체리듬(SRI · SJL)</strong> 통합</td>
+            <td class="row-key">통합 범위</td>
+            <td>시각 기록(기본 앱) 또는 음향 녹음(상용 앱) 중심 분리 운영</td>
+            <td class="highlight"><strong>카페인 약동학 · 7종 요인 + 로컬 FFT 음향 + 생체리듬(SRI · SJL)</strong> 단일 웹앱 통합</td>
           </tr>
           <tr>
-            <td class="row-key">음향 처리</td>
-            <td>고정 데시벨 임계값 또는 클라우드 전송</td>
-            <td class="highlight"><strong>브라우저 100% 로컬 처리</strong> + 배경 바닥선 보정(dBFS/SNR) · 10초+ 중단 패턴 탐지</td>
+            <td class="row-key">음향 투명성</td>
+            <td>알고리즘 비공개, 일부 클라우드 백업·유료 기능 결합</td>
+            <td class="highlight"><strong>자동 외부 전송 없는 로컬 FFT</strong> + 배경 기준선(dBFS/SNR) · 분류 수치 공개</td>
           </tr>
           <tr>
             <td class="row-key">개선 제안</td>
-            <td>일반적인 수면 위생 상식 나열</td>
-            <td class="highlight">개인 로그 상관계수(r) · 논문 문헌 근거 기반 <strong>맞춤 카페인 컷오프 및 우선순위 처방</strong></td>
+            <td>일반 수면 위생 안내 또는 유료 리포트</td>
+            <td class="highlight">독립 결과변수(기상 컨디션) 상관 · 반감기 시뮬레이션 컷오프 · 문헌 근거 표 병기</td>
           </tr>
         </tbody>
       </table>
@@ -645,7 +636,7 @@
 
     <footer class="page-footer">
       <span>SleepSense · 개인 텀프로젝트 최종 보고서</span>
-      <span class="mono">01 / 07</span>
+      <span class="mono">01 / 08</span>
     </footer>
   </div>
 
@@ -667,15 +658,15 @@
       <h2>구현한 기능 및 시스템 구성</h2>
     </div>
     <p>
-      공고 권장 기준(핵심 기능 3~5개)에 맞추어 <strong>선행 요인 기록 → 수면 음향 수집 · 분석 → 품질 평가 → 생체리듬 · 맞춤 처방</strong>으로 이어지는 4개 분석 엔진을 하나의 로컬 웹앱으로 통합했습니다. 학술 합의 척도(NSF · SRI · SJL · Gardiner)와 자체 이해용 종합 점수(4축 100점)를 명확히 분리해 표기합니다.
+      교과목 공지 02의 권장 기준(핵심 기능 3~5개)에 맞추어 4개 분석 엔진을 통합했습니다. <strong>문헌 기반 지표 · 권고 기준(NSF 권고 · SRI · SJL · Gardiner 메타분석 기준선)</strong>과 사용자 직관용 <strong>4축 휴리스틱 종합 점수</strong>를 명확히 구분해 표시합니다.
     </p>
 
-    <table class="booktabs avoid-break">
+    <table class="booktabs compact avoid-break">
       <thead>
         <tr>
-          <th style="width:19%;">핵심 기능</th>
-          <th style="width:22%;">구현 모듈</th>
-          <th style="width:59%;">세부 구현 내용 및 학술 근거</th>
+          <th style="width:18%;">핵심 기능</th>
+          <th style="width:21%;">구현 모듈</th>
+          <th style="width:61%;">세부 구현 내용 및 적용 규칙</th>
         </tr>
       </thead>
       <tbody>
@@ -683,28 +674,28 @@
           <td class="row-key">① 카페인 약동학 &amp; 생활 요인 시뮬레이터</td>
           <td><code class="nowrap">src/caffeine.js</code></td>
           <td class="highlight">
-            국내 시판 식약처 · 브랜드 기준 10종 프리셋(아메리카노 2샷 355mL 150mg, 콜드브루 355mL 155mg, 몬스터 355mL 100mg, 핫식스 250mL 60mg 등)과 <strong>1-구획 경구 흡수-제거 Bateman 모델</strong>(<code>F = 1.0</code>, <code>kₐ = 4.6 h⁻¹</code>, <code>Tmax ≈ 45분</code>)로 잔존 곡선 및 <strong>35.0 mg 참고 컷오프 시각</strong> 계산. <strong>Gardiner et al.(2023)</strong> 8.8h(107mg) · 13.2h(217.5mg) 기준선 및 집단 평균 영향(-45분 TST · -7% 효율)을 문헌 참고 지표로 병기하고 7종 방해 요인(3h 야식 · 음주 · 1h 발광 화면 · 1h 고강도 운동 · 18~20°C 열환경 · 스트레스 · 30분 이상 낮잠) 반영.
+            국내 시판 용량(mL) 기준 10종 프리셋(아메리카노 2샷 355mL 150mg, 콜드브루 355mL 155mg, 몬스터 355mL 100mg, 핫식스 250mL 60mg 등)과 <strong>1-구획 경구 Bateman 모델</strong>(<code>F=1.0</code>, <code>kₐ=4.6 h⁻¹</code>, <code>Tmax≈45분</code>, <code>t₁/₂∈{3.5, 5.0, 7.0}h</code>)로 잔존 곡선 및 <strong>35.0 mg 참고 컷오프</strong>(체중 미반영 내부 모델 가정) 산출. <strong>Gardiner(2023)</strong> <code>8.8h(107mg)</code>·<code>13.2h(217.5mg)</code> 참고선 및 집단 평균(-45분 TST·-7% 효율) 병기. <strong>7종 방해 요인</strong>(문헌 6종: 취침 3h 야식·음주·1h 발광 화면[단순화 참고]·1h 고강도 운동·침실 고온·다습[과열]·오후 3시 이후 30분 이상 낮잠 + 휴리스틱 1종: 스트레스) 반영.
           </td>
         </tr>
         <tr>
           <td class="row-key">② 수면 음향 수집 &amp; DSP v2.1 분석기</td>
           <td><code class="nowrap">src/audioAnalyzer.js</code></td>
           <td class="highlight">
-            <strong>3가지 입력 모드</strong>(실시간 마이크 3초 보정, <code>.wav/.mp3</code> 파일 업로드, 5종 합성 시뮬레이션). 미보정 마이크의 한계를 반영해 물리 음압(dB SPL) 대신 <strong>디지털 상대 음량(dBFS)과 배경 대비 SNR(dB)</strong>로 계산. 순수 JS Radix-2 FFT + Hann Window로 <strong>Pevernagie et al.(2010)</strong> 구개형(<code>&lt;500Hz</code>) vs 혼합형(<code>&gt;500Hz</code>) 코골이를 분류하고 <strong>10초+ 코골이 중단 후 재개(참고 패턴)</strong>를 비진단 고지와 함께 표시.
+            <strong>3모드 입력:</strong> 파일/시뮬레이션(녹음 전체 25백분위 RMS를 배경 기준선으로 산출) · 실시간 마이크(시작 3초 평균 보정, 야간 동적 갱신 미구현). 디지털 음량(<code>dBFS</code>)과 상대 레벨 차 <code>SNR(dB) = 피크(dBFS) − 배경 기준선(dBFS)</code>으로 계산. <code>60~4000 Hz</code> 1024-pt Hann FFT를 저(<code>80~500</code>)·중(<code>500~1800</code>)·고(<code>1800~4000 Hz</code>) 에너지 비율로 분해해 코골이(<code>0.4~4.5s, avgLow≥0.45, 평탄도&lt;0.42, 주주파수≤550Hz</code>)를 <strong>구개형(<code>avgLow≥0.72</code>)</strong>과 <strong>혼합형(<code>0.45≤avgLow&lt;0.72</code>: 500~1800Hz 성분 ≥28% 동반)</strong>으로 세분류하고 <strong>10초+ 코골이 중단 후 재개(참고 패턴)</strong> 표시.
           </td>
         </tr>
         <tr>
-          <td class="row-key">③ 수면 시간 추적 &amp; NSF 3기준 · 4축 점수</td>
+          <td class="row-key">③ 수면 시간 추적 &amp; NSF 권고 · 4축 점수</td>
           <td><code class="nowrap">src/sleepScorer.js</code></td>
           <td class="highlight">
-            자정(00:00) 경계 취침 시각을 연속 시간축으로 정규화해 실수면과 효율(%)을 산출. <strong>Hirshkowitz et al.(2015)</strong> 청년 권장 수면(<code>7.0~9.0시간</code>)과 <strong>Ohayon et al.(2017, NSF)</strong> 임상 3기준(효율 <code>≥85%</code> · 입면 <code>≤30분</code> · WASO <code>≤20분</code>)을 자동 판정하고, 4축 휴리스틱 종합 점수(시간 35 · 효율 25 · 음향 20 · 청정도 20)를 분리 제공.
+            자정 경계 취침 시각을 연속 시간축으로 정규화. <strong>Hirshkowitz(2015)</strong> 청년 권장 수면(<code>7.0~9.0h</code>)과 <strong>Ohayon(2017) NSF 전문가 합의 권고 3기준</strong>(효율 <code>≥85%</code> · 입면 <code>≤30분</code> · 각성 <code>≤20분</code>) 자동 판정. 4축 휴리스틱 종합 점수(수면 시간 35 · 효율 25 · 야간 음향 20 · 취침 전 자극 억제 20)를 분리 제공.
           </td>
         </tr>
         <tr>
-          <td class="row-key">④ 생체리듬(SRI · SJL) · 상관관계 &amp; 코칭</td>
+          <td class="row-key">④ 생체리듬 · 독립 상관 &amp; 개선 제안</td>
           <td><code class="nowrap">src/insights.js</code><br/><code class="nowrap">src/sampleData.js</code></td>
           <td class="highlight">
-            14일 대학생 로그 내장 + LocalStorage 누적 저장. <strong>Phillips et al.(2017)</strong> 원식 <code>SRI = -100 + 200·P</code>(1분 에폭, 1440구간)와 <strong>Wittmann et al.(2006)</strong> 평일 · 주말 <strong>사회적 시차(SJL = |MSF − MSW|)</strong>, 피어슨 상관계수(r), 요인 하락폭(Δ), 8항목 문헌 근거표 및 우선순위 처방전 생성.
+            <strong>시연용 합성 14일 예시 로그</strong> 내장 + LocalStorage 저장. <strong>Phillips(2017)</strong> 원식 <code>SRI=-100+200·P</code>(1분 에폭 자가기록 근사, 구간 라벨은 앱 자체 표기) · <strong>Wittmann(2006)</strong> 사회적 시차(<code>SJL=|MSF−MSW|</code>) · <strong>독립 결과변수(기상 컨디션 1~5점) 기반 피어슨 r 및 요인별 차이(Δ)</strong> 산출 · 8개 주제별 문헌 근거표(13편) · <strong>선택적 <code>AI 상담 프롬프트 복사</code></strong> 기능 제공.
           </td>
         </tr>
       </tbody>
@@ -715,27 +706,27 @@
       <div class="arch-flow">
         <div class="arch-col">
           <h4>입력 계층 (브라우저 로컬)</h4>
-          • 취침 · 기상 · 입면 · 각성 입력<br/>
+          • 취침·기상·입면·각성·기상 컨디션<br/>
           • 국내 카페인 10종 &amp; 7종 요인<br/>
-          • 실시간 마이크 (Web Audio)<br/>
+          • 실시간 마이크 (3초 초기 보정)<br/>
           • WAV / MP3 파일 업로드<br/>
-          • 5종 검증 시뮬레이션 오디오
+          • 5종 결정론적 합성 시뮬레이션
         </div>
         <div class="arch-arrow">→</div>
         <div class="arch-col">
           <h4>핵심 분석 엔진 (<code>src/*.js</code>)</h4>
           • <strong>Caffeine:</strong> Bateman PK · Gardiner<br/>
           • <strong>Audio DSP:</strong> dBFS/SNR + FFT v2.1<br/>
-          • <strong>SleepScorer:</strong> NSF 3기준 · 4축 지수<br/>
-          • <strong>Insights:</strong> SRI · SJL · Pearson r
+          • <strong>SleepScorer:</strong> NSF 권고 · 4축 지수<br/>
+          • <strong>Insights:</strong> SRI·SJL·기상 컨디션 r
         </div>
         <div class="arch-arrow">→</div>
         <div class="arch-col">
-          <h4>시각화 · 저장 · 검증</h4>
+          <h4>시각화 · 저장 · 회귀 검증</h4>
           • 4종 고해상도 Retina Canvas 차트<br/>
-          • LocalStorage 영속성 · JSON 내보내기<br/>
-          • <code>tests/verify.js</code> (17/17 PASS)<br/>
-          • <code>samples/*.wav</code> 5종 PCM16 파일
+          • LocalStorage · 프롬프트 복사(선택)<br/>
+          • <code>tests/verify.js</code> (18/18 PASS)<br/>
+          • <code>samples/*.wav</code> 5종 PCM16
         </div>
       </div>
     </div>
@@ -743,29 +734,29 @@
     <table class="booktabs compact avoid-break">
       <thead>
         <tr>
-          <th style="width:22%;">구성 영역</th>
-          <th style="width:78%;">선택 기술 및 선정 사유</th>
+          <th style="width:21%;">구성 영역</th>
+          <th style="width:79%;">선택 기술 및 선정 사유</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td class="row-key">프론트엔드 · 차트</td>
-          <td>HTML5, CSS3(<code>unslop</code> 흑연·앰버 계측기 테마), Vanilla JS(UMD 모듈), HTML5 Canvas 2D — 외부 패키지 설치·빌드 없이 <code>index.html</code> 또는 <code>server.js</code>로 즉시 실행 가능해 제출·시연 오류를 차단.</td>
+          <td>HTML5, CSS3(야간 눈부심을 줄인 무채색 다크 배경과 단일 황색 강조색), Vanilla JS(UMD 모듈), Canvas 2D — <code>server.js</code> 없이 <code>index.html</code>을 <code>file://</code>로 직접 열 때의 ES Module CORS 차단을 피하면서 마이크 서버·Node <code>require()</code>를 동시 지원.</td>
         </tr>
         <tr>
           <td class="row-key">신호처리 · 오디오</td>
-          <td>Web Audio API + 순수 JS Radix-2 FFT 및 16-bit PCM WAV 인코더/디코더 — 외부 API 키나 서버 전송 없이 100% 브라우저 로컬 메모리에서 음향 특징을 추출해 프라이버시 보장.</td>
+          <td>Web Audio API + 순수 JS Radix-2 FFT 및 16-bit PCM WAV 인코더/디코더 — 외부 API 키 없이 브라우저 로컬 메모리에서만 음향 특징을 계산(수면 음성 자동 외부 전송 없음).</td>
         </tr>
         <tr>
-          <td class="row-key">검증 · 문서 자동화</td>
-          <td>Node.js v24.11.1(<code>assert</code> 기반 17개 단위 · 통합 검증 스위트), Microsoft Edge Headless(1440px 실행 화면 자동 캡처 및 A4 PDF 출력).</td>
+          <td class="row-key">회귀 검증 · 문서</td>
+          <td>Node.js v24.11.1(<code>assert</code> 기반 18개 합성 회귀·스윕 테스트), Microsoft Edge Headless(1440px 실행 화면 캡처 및 A4 PDF 출력).</td>
         </tr>
       </tbody>
     </table>
 
     <footer class="page-footer">
       <span>SleepSense · 개인 텀프로젝트 최종 보고서</span>
-      <span class="mono">02 / 07</span>
+      <span class="mono">02 / 08</span>
     </footer>
   </div>
 
@@ -787,84 +778,84 @@
       <h2>AI 활용 과정 및 주요 의사결정</h2>
     </div>
     <p>
-      완성 코드를 한 번에 생성하는 대신 <strong>주제 탐색 → 기능 확정 → 모듈 구현 → 자동 검증 및 결함 수정 → UI 리팩터링 → 문헌 반영 → 전수 사실체크</strong>의 10단계 반복 협업으로 진행했습니다. 외부 오픈소스(<code>heydamir/unslop</code> UI 가이드)와 수면 논문 10편의 출처를 명시하며, AI(Antigravity · Gemini)는 구현 · 디버깅 · 문헌 탐색 보조에 활용하고 핵심 기능 선정 · 사실체크 지시 · 최종 검수는 본인이 주도했습니다. (전체 로그는 별첨 「AI 협업 기록서」 수록)
+      10단계 반복 협업(<strong>① 주제 탐색 → ② 4기능 확정 → ③ 엔진 1차 구현 → ④ DSP 보정 → ⑤ UI·캡처 수정 → ⑥ 1차 PDF → ⑦ UI 리팩터링 → ⑧ 문헌 반영 → ⑨ 도메인 7개 영역 교정 → ⑩ 문서 리디자인 · GitHub 배포 · 교차 리뷰 반영</strong>)으로 진행했습니다. 외부 오픈소스 UI 리팩터링 가이드(<code>heydamir/unslop</code>: AI 생성 UI의 과도한 그라데이션·글로우 제거)와 문헌 13편을 참조했으며, AI(Antigravity · Gemini)는 구현·디버깅·문헌 탐색 보조, 본인은 기능 선정·검증 지시·최종 대조를 주도했습니다. (상세 로그는 별첨 「AI 협업 기록서」 수록)
     </p>
 
-    <div class="decision-grid avoid-break" style="margin-bottom:10px;">
-      <div class="decision-card" style="padding:8px 11px;">
-        <div class="decision-label"><span class="kicker-tick"></span><span>단계 1 — 주제 확장 및 시연 리스크 선제 해소</span></div>
-        100개 후보 탐색 후 카페인 · 음향 · 수면 추적을 통합한 주제로 확장. 밤샘 녹음 시연 불가 리스크를 선제적으로 해소하기 위해 <strong>실시간 마이크 + WAV 업로드 + 5종 시뮬레이션</strong> 3모드를 초기 확정.
+    <div class="decision-grid avoid-break" style="margin-bottom:9px;">
+      <div class="decision-card">
+        <div class="decision-label"><span class="kicker-tick"></span><span>의사결정 ① — 로컬 DSP + 3모드 입력 및 선택적 LLM 복사</span></div>
+        수면 음성 원본을 앱이 외부 서버로 자동 전송하지 않는 <strong>로컬 FFT</strong>를 채택하고, 밤샘 녹음 시연 제약은 3모드 입력으로 해결했습니다. 외부 LLM 연동은 필수 API 키 대신 사용자가 원할 때 요약 텍스트만 복사하는 <code>AI 상담 프롬프트 복사</code> 버튼으로 분리했습니다.
       </div>
-      <div class="decision-card" style="padding:8px 11px;">
-        <div class="decision-label"><span class="kicker-tick"></span><span>단계 2 — 로컬 프라이버시 아키텍처 및 도메인 수식 검증</span></div>
-        음성 원본을 외부로 보내지 않는 <strong>100% 로컬 FFT</strong>와 UMD 무빌드 구조 채택(LLM은 요약 프롬프트 복사 방식). 도메인 수식 · 단위 오류 방지를 위해 최종화 전 <strong>전체 코드·문헌 기준치 검증</strong>을 직접 지시해 7건 교정.
+      <div class="decision-card">
+        <div class="decision-label"><span class="kicker-tick"></span><span>의사결정 ② — 도메인 수식 교정 및 순환 상관 제거</span></div>
+        자동 테스트 통과(<code>16/16 PASS</code>)만으로는 도메인 수식 오류와 순환 상관을 막지 못한다는 한계를 확인하고, 7개 도메인 영역(SRI 원식·dBFS·Bateman·국내 함량·문헌 기준·척도 분리·비진단 용어)과 <strong>독립 결과변수(기상 컨디션) 상관</strong>으로 재설계했습니다.
       </div>
     </div>
 
-    <div class="section-head spaced" style="margin-top:11px;margin-bottom:7px;">
+    <div class="section-head spaced" style="margin-top:9px;margin-bottom:6px;">
       <span class="section-num">04</span>
       <h2>주요 문제 해결 (정의한 문제 해결 &amp; 구현 · 검증 오류 교정)</h2>
     </div>
 
-    <h3 class="first" style="margin-bottom:5px;">4.1 「01. 문제와 사용자」에서 정의한 핵심 문제의 해결</h3>
-    <div class="decision-grid avoid-break" style="margin:4px 0 9px;">
+    <h3 class="first" style="margin-bottom:4px;">4.1 「01. 문제와 사용자」에서 정의한 핵심 문제의 해결</h3>
+    <div class="decision-grid avoid-break" style="margin:3px 0 8px;">
       <div class="solve-card">
-        <div class="decision-label"><span>정의 문제 ① · 원인과 결과의 단절 → 해결</span></div>
-        Bateman 경구 약동학(<code>35.0 mg</code> 컷오프) · 7종 문헌 방해요인 · 14일 누적 피어슨 <code>r</code>(카페인 <span class="metric-inline">-0.84</span> · 방해요인 <span class="metric-inline">-0.88</span>, 야식 <span class="metric-inline">-31.4점</span>)과 생체리듬(<code>SRI 85.0</code> · <code>SJL 88분</code>)을 연결해 “왜 덜 개운했는지 → 내일 <code>13:54</code> 컷오프” 처방 루프를 구현했습니다.
+        <div class="decision-label"><span>정의 문제 ① · 낮의 행동과 밤의 기록 단절 → 해결</span></div>
+        Bateman 약동학(선택 반감기·용량 시뮬레이션) · 7종 요인 · 생체리듬(<code>SRI 85.0</code> · <code>SJL 88분</code>)을 통합하고, 자체 4축 점수가 아닌 <strong>독립 결과변수(기상 컨디션 1~5점)</strong>와의 상관 분석(시연용 합성 14일 예시 기준 카페인 <code>r=-0.84</code> 등) 및 참고 컷오프 안내로 연결 구조를 구현했습니다.
       </div>
       <div class="solve-card">
-        <div class="decision-label"><span>정의 문제 ② · 배경소음 오탐지 &amp; 프라이버시 우려 → 해결</span></div>
-        수면 음성을 외부 서버로 전송하지 않는 <strong>100% 브라우저 로컬 Radix-2 FFT</strong>로 사생활 침해를 원천 차단했고, 25백분위 배경 바닥선 보정(<code>-23.0 dBFS</code>)과 스펙트럼 필터로 동일 고소음 입력에서 감지율을 <span class="metric-inline">v1 100% vs v2.1 7%</span>(실제 코골이 2/2 분리)로 대조 검증했습니다.
+        <div class="decision-label"><span>정의 문제 ② · 배경소음 취약성 &amp; 로컬 투명성 → 해결</span></div>
+        수면 음성을 외부로 자동 전송하지 않는 <strong>로컬 FFT</strong>에서 배경 기준선과 대역별 수치를 투명하게 공개했습니다. 4단계 배경소음 스윕(<code>-35 ~ -18 dBFS</code>)에서 <code>v2.1</code>은 모든 구간에서 <strong>배경 오탐률 0% · 이벤트 정밀도/재현율 100%</strong>를 유지했습니다.
       </div>
     </div>
 
-    <h3 style="margin:7px 0 4px;">4.2 구현 · 검증 중 발견한 기술 · 과학 오류 및 수정 과정</h3>
-    <table class="booktabs dense avoid-break" style="margin-top:3px;margin-bottom:6px;">
+    <h3 style="margin:6px 0 4px;">4.2 구현 · 검증 중 발견한 기술 · 도메인 오류 및 수정 과정</h3>
+    <table class="booktabs dense avoid-break" style="margin-top:2px;margin-bottom:4px;">
       <thead>
         <tr>
           <th style="width:19%;">발견된 오류 · 한계</th>
           <th style="width:29%;">원인 분석 (검증 · 문헌 근거)</th>
           <th style="width:31%;">수정 · 교정 방법</th>
-          <th style="width:21%;">검증된 개선 결과</th>
+          <th style="width:21%;">검증 결과 (회귀 확인)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="row-key">1. DSP v1 오탐지 &amp; 외부 충격음 오분류</td>
-          <td>선풍기(<code>-23.0 dBFS</code>)에서 v1(<code>-26.0 dBFS</code>)이 <strong>100% 오탐지</strong>. 1차 <code>restless</code> 검증에서 18.5s 충격음(<code>719Hz, 0.2s</code>)이 <code>movement</code>로 오분류(<code>mov=4, amb=0</code>).</td>
-          <td>v2.1에 25백분위 바닥선 보정 · <code>SNR ≥ 6.5 dB</code> · 80~500Hz 필터 적용. <code>movement</code>는 고주파 마찰(<code>avgHigh ≥ 0.45</code> · <code>≥1600Hz</code> · <code>≥0.35s</code>)로 분리.</td>
-          <td class="highlight">선풍기 <span class="metric-inline">100%→7%</span>(코골이 2/2), <code>restless</code> <strong>2/3/1 전 유형 정확 분류</strong>.</td>
+          <td class="row-key">1. DSP 배경 오탐 &amp; 외부 충격음 오분류</td>
+          <td>고소음(<code>-23/-18 dBFS</code>)에서 <code>v1(-26 dBFS)</code>이 비이벤트 배경 100% 오탐지(1건 병합). 복합 소음(<code>restless</code>)에서 18.5s 충격음(<code>719Hz, 0.2s</code>)이 뒤척임으로 오분류.</td>
+          <td><code>v2.1</code>에 25백분위 배경 보정 · <code>SNR≥6.5 dB</code> · 대역 비율 필터 적용. 뒤척임 조건을 고주파 마찰(<code>avgHigh≥0.45 · ≥1600Hz · ≥0.35s</code>)로 정교화.</td>
+          <td class="highlight">4단계 스윕 <code>v2.1</code> 배경 오탐 <span class="metric-inline">0%</span>(P/R 100%), 복합 소음 코골이 2·뒤척임 3·외부 1 분리.</td>
         </tr>
         <tr>
-          <td class="row-key">2. 자정 경계 &amp; 캔버스 · 사이드바 결함</td>
-          <td>01:30 취침 시 단순 뺄셈 음수 위험, 비활성 탭 캔버스 680px 축소, 비대시보드 직접 진입 시 사이드바 계측값(<code>--:--</code>) 미초기화.</td>
-          <td><code>resolveSleepTimeline()</code> 연속 시간축 정규화, <code>parentElement.clientWidth</code> 동적 렌더링, <code>init()</code> 사이드바 선초기화 및 <code>unslop</code> 9단계 적용.</td>
-          <td class="highlight">자정 테스트(<code>01:30→07:10</code>) 및 6종 1440px 캡처 무결점 통과.</td>
+          <td class="row-key">2. 자정 경계 · 캔버스 축소 · 사이드바 누락</td>
+          <td><code>01:30</code> 취침 음수 위험, 비활성 탭(<code>clientWidth=0</code>) 캔버스 <code>680px</code> 폴백 고착, 비대시보드 직접 진입 시 사이드바 <code>--:--</code> 미갱신.</td>
+          <td><code>resolveSleepTimeline()</code> 연속 시간축 정규화, 숨김 탭 스킵 및 <code>switchTab()</code> 즉시 재렌더링, <code>init()</code> 사이드바 선초기화 수정.</td>
+          <td class="highlight">자정 단위 테스트(<code>01:30→07:10</code>) 및 6종 1440px 캡처 무결점 통과.</td>
         </tr>
         <tr>
-          <td class="row-key">3. 사실체크 ① SRI 원식 &amp; dBFS 단위 혼동</td>
-          <td>SRI를 <code>100·P</code>로 계산해 원논문(<code>-100+200·P</code>)보다 과대 표기(<code>92.5</code> vs <code>85.0</code>), 미보정 디지털 PCM을 물리 음압 <code>dB</code>로 혼동 표기.</td>
-          <td>Phillips(2017) 원식 <code>-100+200·P</code> 적용(교대 시 음수 영역 반영), 코드 · UI · 테스트 전체를 <code>dBFS</code>와 <code>dB SNR</code>로 분리하고 미보정 한계 명시.</td>
-          <td class="highlight">14일 SRI <span class="metric-inline">85.0</span>(P=92.5%) · 비겹침 8h 교대 <span class="metric-inline">-33.3</span> 정확 검증.</td>
+          <td class="row-key">3. 순환 상관 &amp; 합성 데이터 공선성</td>
+          <td>4축 점수 자체에 카페인·수면시간·코골이가 포함되어 점수 대상 피어슨 <code>r</code>이 순환 상관 발생. 14일 예시에서 야식과 코골이가 같은 3일에 겹침.</td>
+          <td>상관·요인 비교 결과변수를 <strong>독립 변수(기상 컨디션 1~5점)</strong>로 교체하고, 예시 데이터의 야식(4일)·코골이(3일) 일자를 분리하며 <strong>시연용 합성</strong>임을 명시.</td>
+          <td class="highlight">순환 상관 제거 및 독립 기상 컨디션 기반 기능 동작 확인 완료.</td>
         </tr>
         <tr>
-          <td class="row-key">4. 사실체크 ② 카페인 피크 · 함량 · 외삽</td>
-          <td>섭취 직후(t=0) 100% 최고치 가정, 50mg 불일치, Gardiner 집단 평균의 개인 선형 외삽, 몬스터(160→100mg) 등 해외 함량 혼용.</td>
-          <td>경구 흡수-제거 <strong>Bateman 함수</strong>(<code>Tmax ≈ 45분</code>) 도입, Gardiner 역산 <code>35.0 mg</code> 참고 컷오프 수렴, 국내 식약처·용량(mL) 기준 교정, Gardiner 문헌 참고 표기 전환.</td>
-          <td class="highlight">45분 피크(<span class="metric-inline">134.5mg</span>), 107mg→35mg <span class="metric-inline">8.3h</span>(문헌 8.8h 수렴).</td>
+          <td class="row-key">4. 도메인 교정 ①~④ (SRI·dBFS·Bateman·함량)</td>
+          <td>① SRI <code>100·P</code> 과대 표기(92.5), ② <code>dB</code> 혼용, ③ <code>t=0</code> 즉시 피크·<code>50mg</code> 불일치·Gardiner 개인 외삽, ④ 해외 음료 함량(몬스터 160mg 등) 혼용.</td>
+          <td>① Phillips 원식 <code>-100+200·P</code>(85.0), ② <code>dBFS/SNR</code> 분리, ③ Bateman(<code>Tmax≈45분</code>)·Gardiner 중간값 <code>35.0 mg</code> 참고선(체중 미반영 명시), ④ 국내 mL 기준 교정.</td>
+          <td class="highlight">도메인 수식·단위 코드 반영 및 <code>18/18 PASS</code> 회귀 테스트 통과.</td>
         </tr>
         <tr>
-          <td class="row-key">5. 사실체크 ③ 무호흡 표현 · NSF · 휴리스틱</td>
-          <td>음향만으로 <code>호흡 공백 의심</code> 표기 시 의학 오해 위험, NSF 청년 수면 <code>7~8.5h</code> 축소 오기, 자체 4축 점수와 임상 기준 혼동.</td>
-          <td><code>10초+ 코골이 중단 후 재개(참고 패턴)</code> 정정, NSF <code>7.0~9.0h</code>(Hirshkowitz 2015) · 침실 <code>18~20°C</code> · 낮잠 <code>Lovato 2010</code> 교정, 휴리스틱 명시.</td>
-          <td class="highlight">과학적 정직성 확보 및 <strong>17/17 자동 검증</strong> 전 항목 통과.</td>
+          <td class="row-key">5. 도메인 교정 ⑤~⑦ (문헌·척도·비진단)</td>
+          <td>⑤ NSF <code>7~8.5h</code> 축소 오기·Chang 4시간 노출 외삽·Okamoto-Mizuno 미출처 <code>18~20°C</code> 및 한랭 동일 감점, ⑥ 척도 혼동, ⑦ <code>호흡 공백 의심</code> 과장.</td>
+          <td>⑤ NSF <code>7.0~9.0h</code>·Chang 4h 단순화 명시·고온·다습 한정(Okamoto-Mizuno)·낮잠 Lovato(2010), ⑥ 휴리스틱·임상 분리, ⑦ <code>10초+ 코골이 중단(참고 패턴)</code> 정정.</td>
+          <td class="highlight">문헌 원문 대조 기반 코드·UI 비진단 표기 교정 완료.</td>
         </tr>
       </tbody>
     </table>
 
     <footer class="page-footer">
       <span>SleepSense · 개인 텀프로젝트 최종 보고서</span>
-      <span class="mono">03 / 07</span>
+      <span class="mono">03 / 08</span>
     </footer>
   </div>
 
@@ -883,31 +874,31 @@
 
     <div class="section-head">
       <span class="section-num">05</span>
-      <h2>결과 및 시연 (실제 실행 화면 &amp; 정량 검증)</h2>
+      <h2>결과 및 시연 (기능 시연 화면 &amp; 합성 회귀 검증)</h2>
     </div>
     <p>
-      발표 시연을 대체하여, 로컬 서버에서 구동된 <code>unslop</code> 리디자인 및 사실체크 반영 후 SleepSense 4개 핵심 탭의 고해상도 실행 화면과 17개 자동화 테스트 결과를 제시합니다.
+      발표 시연을 대체하여 로컬 서버에서 구동된 4개 탭의 실행 화면을 제시합니다. <strong>주의:</strong> 대시보드·상관관계 화면의 14일 누적 데이터는 실측 피험자 기록이 아니라 <strong>기능 시연용 합성 예시 로그(<code>src/sampleData.js</code>)</strong>입니다.
     </p>
 
     <div class="figure">
-      <img src="screenshots/01_dashboard.png" alt="SleepSense 대시보드 및 NSF 3기준 · 4축 수면 품질 점수 화면" />
+      <img src="screenshots/01_dashboard.png" alt="SleepSense 대시보드 및 NSF 권고 3기준 · 4축 점수 시연 화면" />
       <div class="figcaption">
         <span class="fig-num">그림 1</span>
-        <strong>탭 1 · 수면 기록 대시보드:</strong> 14일 평균 점수(82.6/100 · 휴리스틱), 평균 실수면 6.7시간(NSF 권장 7.0~9.0h 대비 -0.3h), 내일 컷오프 13:54(35.0 mg 기준), 오늘 수면 NSF 임상 3기준 모두 충족 및 4축 자체 종합 지수(93점), 좌측 계측 요약(SRI 85.0 · SJL 88분 · 바닥선 -23.0 dBFS).
+        <strong>탭 1 · 수면 기록 대시보드 (시연용 합성 14일 예시):</strong> 평균 점수 82.5/100(기상 컨디션 3.3/5), 평균 잔존 카페인 34.7 mg, 내일 참고 컷오프 <strong>13:54(평균 취침 00:37 · 150mg · 35mg 기준)</strong>. 오늘 입력(취침 23:45)의 NSF 권고 3기준 충족 및 4축 점수 93점. 우상단 <code>시연 클립(30s) 연동 · 코골이 2 · 바닥선 -23.0 dBFS</code>는 30초 선풍기 합성 클립을 7시간 30분 입력에 연결한 기능 시연 조합입니다.
       </div>
     </div>
 
     <div class="figure">
-      <img src="screenshots/02_caffeine.png" alt="Bateman 경구 약동학 곡선, Gardiner 2023 참고 기준선 및 논문 근거 7종 방해 요인 화면" />
+      <img src="screenshots/02_caffeine.png" alt="Bateman 경구 약동학 곡선, Gardiner 2023 참고 기준선 및 7종 방해 요인 화면" />
       <div class="figcaption">
         <span class="fig-num">그림 2</span>
-        <strong>탭 2 · 카페인과 생활 요인:</strong> 경구 흡수-제거 Bateman 곡선(Tmax ≈ 45분 완만한 상승 피크), 취침 시 잔존 52.9 mg(Gardiner 역산 참고 기준선 35.0 mg 초과), 국내 시판 음료(mL 기준) 프리셋, Gardiner(2023) 8.8h(14:57) · 13.2h(10:33) 참고 기준선 및 7종 문헌 근거 방해 요인.
+        <strong>탭 2 · 카페인과 생활 요인 (오늘 취침 23:45 기준):</strong> 경구 Bateman 곡선(<code>Tmax≈45분</code>), 취침 시 추정 잔존 52.9 mg(참고 기준선 35.0 mg 초과), 시뮬레이션 컷오프 <strong>13:02(취침 23:45 · 150mg · 35mg 기준)</strong>, Gardiner(2023) 참고 기준선 <strong>14:57(취침 23:45 · 107mg · 8.8h 전)</strong> · <strong>10:33(217.5mg · 13.2h 전)</strong>, 7종 방해 요인(문헌 6종 + 휴리스틱 스트레스 1종).
       </div>
     </div>
 
     <footer class="page-footer">
       <span>SleepSense · 개인 텀프로젝트 최종 보고서</span>
-      <span class="mono">04 / 07</span>
+      <span class="mono">04 / 08</span>
     </footer>
   </div>
 
@@ -924,30 +915,30 @@
       <span>05. 결과 및 시연 — 수면 음향 DSP v2.1</span>
     </div>
 
-    <h3 class="first">5.1 수면 음향 DSP v2.1 분석 (배경소음 보정 및 10초+ 코골이 중단 패턴)</h3>
+    <h3 class="first">5.1 수면 음향 DSP v2.1 시연 (배경 기준선 보정 및 코골이 유형 · 중단 패턴)</h3>
     <p>
-      보정 없는 일반 마이크는 물리 음압(dB SPL)을 직접 측정할 수 없으므로 디지털 상대 음량(<code>dBFS</code>)과 배경 바닥선 대비 신호 대 잡음비(<code>dB SNR</code>)로 처리합니다. 아래 두 실행 화면은 선풍기 소음 오탐지 해소와 10초 이상 코골이 중단 후 혼합 대역 재개 패턴 탐지 결과를 보여줍니다.
+      보정 없는 일반 마이크는 물리 음압(<code>dB SPL</code>)을 알 수 없으므로 디지털 상대 음량(<code>dBFS</code>)과 상대 레벨 차 <code>SNR(dB) = 피크 − 배경 기준선</code>으로 계산합니다. 코골이 유형은 FFT <code>60~4000 Hz</code> 전체 파워 대비 <code>80~500 Hz</code> 비율(<code>avgLow</code>)이 <code>≥ 0.72</code>이면 <strong>구개형</strong>, <code>0.45 ≤ avgLow &lt; 0.72</code>(<code>500~1800 Hz</code> 성분이 28% 이상 동반)이면 <strong>혼합형</strong>으로 판정합니다.
     </p>
 
     <div class="figure">
-      <img src="screenshots/03_audio_fan_v1v2.png" alt="선풍기 배경소음 환경에서 v1 100% 오탐지 vs v2.1 정밀 분리 화면" />
+      <img src="screenshots/03_audio_fan_v1v2.png" alt="선풍기 배경소음 환경에서 v1 배경 100% 오탐 vs v2.1 배경 오탐 0% 및 코골이 2회 분리 화면" />
       <div class="figcaption">
         <span class="fig-num">그림 3</span>
-        <strong>탭 3 · 선풍기 배경소음(-23.0 dBFS) v1/v2.1 비교:</strong> v1 고정 기준(-26.0 dBFS)은 전체 100.0%를 오탐지했으나, v2.1 보정선(-23.0 dBFS)은 실제 구개형 코골이 2회(7.0%, 148Hz · 141Hz, SNR +11.5 / +11.8 dB)만 정확 분리해 정숙 구간 93.0%를 복원.
+        <strong>탭 3 · 선풍기 배경소음(-23.0 dBFS) v1/v2.1 비교:</strong> v1 고정 기준(-26.0 dBFS)은 비이벤트 배경 구간 100%를 오감지(1건 병합, 정밀도·재현율 0%)했으나, v2.1 보정 기준선(-23.0 dBFS)은 <strong>배경 오탐률 0%</strong>로 실제 구개형 코골이 2회(<code>7.7~8.8s</code> 1.1s, <code>19.7~20.7s</code> 1.0s = 전체 30초 중 정탐 시간 비율 <strong>7.0%</strong>, 정밀도·재현율 100%)만 분리.
       </div>
     </div>
 
     <div class="figure">
-      <img src="screenshots/06_audio_apnea_pause.png" alt="10초 이상 코골이 중단 후 재개 참고 패턴 및 혼합 대역 분류 화면" />
+      <img src="screenshots/06_audio_apnea_pause.png" alt="40초 합성 클립 내 13.0초 코골이 중단 후 재개 참고 패턴 및 6회 이벤트 상세 화면" />
       <div class="figcaption">
         <span class="fig-num">그림 4</span>
-        <strong>탭 3 · 40초 코골이 중단 후 재개(참고 패턴) 검증:</strong> 연속 구개형 코골이 3회 뒤 13.0초 코골이 중단 구간(점선 박스)과 +8.9 dB 강한 혼합 대역 재개 코골이(-14.0 dBFS, 저주파 63%, SNR +37.7 dB) 2회를 탐지하고, 의학적 무호흡 진단이 아님을 명시.
+        <strong>탭 3 · 40초 합성 클립 내 13.0초 코골이 중단 후 재개(참고 패턴) 검증:</strong> 총 6회 코골이(초반 구개형 3회 + 13.0초 중단 후 혼합형 2회[1차 <code>-14.0 dBFS</code> · 저주파 63% · <code>SNR +37.7 dB</code>, 2차 <code>-19.7 dBFS</code> · 저주파 68% · <code>SNR +32.0 dB</code>] + 마지막 구개형 1회)를 분류. <code>+8.9 dB</code>는 직전 구개형 피크(<code>-22.9 dBFS</code>) 대비 1차 재개 피크(<code>-14.0 dBFS</code>) 상승폭이며, 의학적 무호흡 진단이 아님을 명시.
       </div>
     </div>
 
     <footer class="page-footer">
       <span>SleepSense · 개인 텀프로젝트 최종 보고서</span>
-      <span class="mono">05 / 07</span>
+      <span class="mono">05 / 08</span>
     </footer>
   </div>
 
@@ -961,74 +952,80 @@
         </svg>
         <span>SleepSense 최종 보고서</span>
       </span>
-      <span>05. 결과 및 시연 — 생체리듬 · 17/17 자동 검증</span>
+      <span>05. 결과 및 시연 — 생체리듬 · 18/18 회귀 및 4단계 스윕</span>
     </div>
 
-    <h3 class="first">5.2 생체리듬(SRI · SJL) · 상관관계 분석 및 맞춤 처방</h3>
+    <h3 class="first">5.2 생체리듬(SRI · SJL) · 독립 결과변수 상관 및 개선 제안 시연</h3>
 
     <div class="figure compact-fig">
-      <img src="screenshots/05_insights.png" alt="Phillips 2017 SRI, Wittmann 2006 SJL, NSF 충족일, 피어슨 상관계수 및 맞춤 처방 화면" />
+      <img src="screenshots/05_insights.png" alt="Phillips 2017 SRI, Wittmann 2006 SJL, 기상 컨디션 기반 요인 차이 및 피어슨 r 시연 화면" />
       <div class="figcaption">
         <span class="fig-num">그림 5</span>
-        <strong>탭 4 · 상관관계와 개선 처방:</strong> Phillips(2017) 원식 SRI 85.0/100(P=92.5%, 13쌍), Wittmann(2006) 사회적 시차 88분(평일 04:00→주말 05:28), NSF 3기준 충족일 9/14일, 피어슨 r(카페인 -0.84 · 수면시간 +0.96 · 코골이 -0.83 · 방해요인 -0.88) 및 문헌 근거 우선순위 처방전.
+        <strong>탭 4 · 상관관계와 개선 제안 (시연용 합성 N=14일):</strong> SRI 85.0/100(자체 구간 표기: 양호), SJL 88분(평일 04:00→주말 05:28), NSF 권고 충족 9/14일. 자체 4축 점수 대신 <strong>독립 결과변수 '기상 컨디션(1~5점)'</strong>으로 산출한 피어슨 r(카페인 -0.84 · 수면시간 +0.92 · 코골이 -0.79 · 방해요인 -0.82) 및 요인별 차이(코골이 n=3 -2.06점, 야식 n=4 -1.80점 등; 소표본 시연 데이터로 인과 해석 불가). 컷오프는 평균 취침 00:37 기준 150mg(13:54)과 Gardiner 107mg(15:49)을 용량·취침 시각과 함께 병기.
       </div>
     </div>
 
-    <h3>5.3 자동화 검증 결과 (<code>node tests/verify.js</code> — 17/17 PASS)</h3>
-    <table class="booktabs compact avoid-break">
+    <h3>5.3 합성 회귀 검증 및 4단계 배경소음 스윕 (<code>node tests/verify.js</code> — 18/18 PASS)</h3>
+    <table class="booktabs dense avoid-break">
       <thead>
         <tr>
-          <th style="width:30%;">음향 시나리오 (PCM16 WAV)</th>
-          <th style="width:18%;">정답 (Ground Truth)</th>
-          <th style="width:17%;">v1 초기 (-26 dBFS)</th>
-          <th style="width:35%;">v2.1 최종 (보정 dBFS + FFT + 10s+ 중단)</th>
+          <th style="width:28%;">시나리오 / 배경 레벨 (30~40s WAV)</th>
+          <th style="width:17%;">정답 이벤트</th>
+          <th style="width:24%;">v1 (-26 dBFS 고정)</th>
+          <th style="width:31%;">v2.1 (배경 보정 + FFT + 10s+ 중단)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><code class="nowrap">sample_quiet_night.wav</code></td>
-          <td>코골이 0 · 뒤척임 0 · 외부 0</td>
-          <td>감지 0% (0건)</td>
-          <td class="highlight">-53.6 dBFS · 전 이벤트 0건 <span class="tag tag-pass">PASS</span></td>
+          <td><code class="nowrap">sample_quiet_night.wav</code> (-53.6 dBFS)</td>
+          <td>이벤트 0건</td>
+          <td>감지 0건 · 배경오탐 0%</td>
+          <td class="highlight">감지 0건 · 배경오탐 0% <span class="tag tag-pass">PASS</span></td>
         </tr>
         <tr>
-          <td><code class="nowrap">sample_snoring_night.wav</code></td>
-          <td>코골이 6 · 뒤척임 2 · 외부 0</td>
-          <td>감지 21.7% (미구분 8건)</td>
-          <td class="highlight">-51.7 dBFS · <strong>구개 6 · 뒤척임 2</strong> <span class="tag tag-pass">PASS</span></td>
+          <td><code class="nowrap">sample_snoring_night.wav</code> (-51.7 dBFS)</td>
+          <td>코골이 6 · 뒤척임 2</td>
+          <td>감지 8건(유형 미구분)</td>
+          <td class="highlight"><strong>구개 6 · 뒤척임 2</strong>(정확 분리) <span class="tag tag-pass">PASS</span></td>
         </tr>
         <tr>
-          <td><code class="nowrap">sample_fan_noise_night.wav</code></td>
-          <td>코골이 2 · 뒤척임 0 · 외부 0</td>
-          <td><span class="tag tag-fail">100% 전구간 오탐지</span></td>
-          <td class="highlight">-23.0 dBFS · <strong>코골이 2 (감지 7%)</strong> <span class="tag tag-pass">해소</span></td>
+          <td><code class="nowrap">sample_restless_night.wav</code> (-50.1 dBFS)</td>
+          <td>코골이 2·뒤척임 3·외부 1</td>
+          <td>감지 5건(유형 미구분)</td>
+          <td class="highlight"><strong>코골이 2 · 뒤척임 3 · 외부 1</strong> <span class="tag tag-pass">PASS</span></td>
         </tr>
         <tr>
-          <td><code class="nowrap">sample_restless_night.wav</code></td>
-          <td>코골이 2 · 뒤척임 3 · 외부 1</td>
-          <td>감지 10.7% (미구분 5건)</td>
-          <td class="highlight">-50.1 dBFS · <strong>코골이 2 · 뒤척임 3 · 외부 1</strong> <span class="tag tag-pass">PASS</span></td>
-        </tr>
-        <tr>
-          <td><code class="nowrap">sample_apnea_pause_night.wav</code></td>
+          <td><code class="nowrap">sample_apnea_pause_night.wav</code> (40s)</td>
           <td>코골이 6 · 10s+ 중단 1</td>
-          <td>감지 12.8% (미탐지)</td>
+          <td>감지 6건(중단 미탐지)</td>
           <td class="highlight"><strong>구개 4 · 혼합 2 · 13.0s 중단(+8.9 dB)</strong> <span class="tag tag-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td><strong>배경 스윕 ① 저/중저소음</strong> (-35.0 / -28.1 dBFS)</td>
+          <td>코골이 2건 (각 레벨)</td>
+          <td>배경오탐 <strong>0%</strong> · P/R <strong>100%/100%</strong></td>
+          <td class="highlight">배경오탐 <strong>0%</strong> · P/R <strong>100%/100%</strong> <span class="tag tag-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td><strong>배경 스윕 ② 중고/고소음</strong> (-23.0 / -18.4 dBFS)</td>
+          <td>코골이 2건 (각 레벨)</td>
+          <td><span class="tag tag-fail">배경오탐 100%</span> · P/R 0%/0%(1건 병합)</td>
+          <td class="highlight">배경오탐 <strong>0%</strong> · P/R <strong>100%/100%</strong>(정탐 7.0/5.3%) <span class="tag tag-pass">PASS</span></td>
         </tr>
       </tbody>
     </table>
 
-    <div class="callout avoid-break">
-      <strong>핵심 생리 · 약동학 · 문헌 모델 단위 검증 (총 17/17 PASS):</strong> ① Bateman 경구 흡수 피크(t=0: 0.0mg → 15분: 100.4mg → 45분 피크: 134.5mg → 5시간: 77.3mg) 및 자정 경계(01:30→07:10, 340분), ② Gardiner(2023) 8.8h(14:42) · 13.2h(10:18) 기준선 및 107mg→35mg 8.3h 수렴 검증, ③ 국내 식약처·브랜드 음료 함량 10종 검증, ④ NSF(2015/2017) 7.0~9.0h · 3기준 판정(양호 3/3 vs 불량 0/3) 및 음수 클램핑, ⑤ Phillips(2017) 원식 SRI(동일 100.0 · 8h 비겹침 교대 -33.3 · 14일 로그 85.0), ⑥ Wittmann(2006) SJL(2h 시프트 120분 · 14일 로그 88분) 및 7종 생활 요인 문헌 인용 검증 완료.
+    <div class="callout avoid-break" style="margin-top:5px;">
+      <strong>전체 18개 회귀 테스트 구성 (합성 기대값 일관성 검증 · 임상 타당성 검증 아님):</strong> ① <strong>카페인·약동학 5건:</strong> Bateman 피크(<code>D=150mg, t₁/₂=5.0h, F=1.0, kₐ=4.6 h⁻¹</code> → 0m 0.0mg · 15m 100.4mg · 45m 134.5mg · 5h 77.3mg), 자정 경계(<code>01:30→07:10</code>), Gardiner 기준선(취침 <code>23:30</code> 기준 <code>107mg 8.8h=14:42</code> · <code>217.5mg 13.2h=10:18</code>), 35mg 내부 정합성(<code>107mg@8.8h=32.6mg</code>, <code>217.5mg@13.2h=36.0mg</code>의 중간값 35mg 기준 <code>8.3h=15:13</code>), 국내 mL 함량 10종 · ② <strong>WAV/DSP 7건:</strong> PCM16 왕복, 5종 시나리오, 4단계 배경 스윕 · ③ <strong>점수/NSF 2건:</strong> 양호/불량 구분 및 음수 클램핑 · ④ <strong>생체리듬/상관/요인 4건:</strong> SRI(<code>100.0</code> · 8h 비겹침 <code>-33.3</code>), SJL(<code>120m</code>), 독립 기상 컨디션 상관·공선성 제거, 7종 요인 문헌 일치.
     </div>
 
     <footer class="page-footer">
       <span>SleepSense · 개인 텀프로젝트 최종 보고서</span>
-      <span class="mono">06 / 07</span>
+      <span class="mono">06 / 08</span>
     </footer>
   </div>
 
-  <!-- ==================== PAGE 7: SECTION 06 (CONCLUSION, HONEST LIMITS & REFS) ==================== -->
+  <!-- ==================== PAGE 7: SECTION 06.1 & 06.2 (CONCLUSION & HONEST LIMITS) ==================== -->
   <div class="page">
     <div class="running-head">
       <span class="brand-inline">
@@ -1038,7 +1035,7 @@
         </svg>
         <span>SleepSense 최종 보고서</span>
       </span>
-      <span>06. 마무리 — 달성한 점 · 한계 · 참조 문헌</span>
+      <span>06. 마무리 — 달성한 점 · 남아 있는 한계</span>
     </div>
 
     <div class="section-head">
@@ -1048,14 +1045,14 @@
 
     <h3 class="first">6.1 달성한 점</h3>
     <ul>
-      <li><strong>원인-수면-개선의 닫힌 루프(Closed-Loop) 통합 구현:</strong> 카페인 경구 약동학(Bateman), 수면 음향 DSP v2.1, NSF 연속성 판정, 다중 일자 생체리듬(SRI · SJL)과 상관관계 코칭을 하나의 로컬 웹앱으로 연결했습니다.</li>
-      <li><strong>정량 검증과 도메인 수식 교정을 통한 신뢰성 확보:</strong> 5종 PCM16 WAV 파일과 17개 자동화 테스트 스위트로 동일 고소음 입력에서 v1(100%) 대비 v2.1(7%) 대조 검증을 수행했고, 코드 내 7건의 도메인 수식·단위·기준치 오차를 직접 교정했습니다.</li>
-      <li><strong>프라이버시 친화적 무설치 배포성:</strong> 수면 음성을 외부 서버로 전송하지 않고 브라우저 메모리에서 FFT 처리하며, 외부 패키지 의존성이 없어 오프라인 환경에서도 즉시 실행 · 재현 가능합니다.</li>
+      <li><strong>원인-음향-생체리듬-개선 제안의 단일 로컬 웹앱 통합:</strong> Bateman 경구 약동학, 7종 생활 요인, 로컬 FFT 음향 분석(<code>v2.1</code>), NSF 권고 3기준, Phillips SRI · Wittmann SJL, 그리고 순환 상관을 제거한 독립 결과변수(기상 컨디션) 상관 분석을 설치 없는 브라우저 웹앱으로 구현했습니다.</li>
+      <li><strong>투명한 회귀 테스트 및 도메인 교정 이력 확보:</strong> 5종 PCM16 WAV, 4단계 배경소음 스윕, 18개 자동 회귀 테스트를 구축하고, 문헌 원문 대조와 비판적 교차 리뷰를 통해 도메인 수식·단위·문헌 외삽·순환 상관 결함을 단계적으로 교정했습니다.</li>
+      <li><strong>프라이버시 친화적 무설치 구조:</strong> 수면 음성 원본을 앱이 외부 서버로 자동 전송하지 않으며, 외부 패키지 설치나 빌드 없이 <code>index.html</code> 직접 실행과 경량 <code>server.js</code> 실행을 모두 지원합니다.</li>
     </ul>
 
     <h3>6.2 남아 있는 한계 (정확하고 솔직한 진단)</h3>
     <div class="callout amber avoid-break">
-      공고 유의사항과 인체 데이터 프로그램의 윤리 기준에 따라, 현재 프로토타입에서 의학적으로 대체 불가능하거나 기술적으로 남아 있는 한계를 투명하게 정리합니다.
+      공고 02 유의사항에 따라, 현재 프로토타입에서 작동하지 않거나 방법론적·의학적으로 남아 있는 한계를 투명하게 정리합니다.
     </div>
 
     <table class="booktabs compact avoid-break">
@@ -1068,42 +1065,75 @@
       </thead>
       <tbody>
         <tr>
-          <td class="row-key">① 의학적 진단 대체 불가 &amp; 미보정 dBFS</td>
-          <td>마이크 음향과 자가 기록 기반 추정치이며, 뇌파(EEG) · 기류 · 산소포화도(SpO₂)를 측정하는 수면다원검사(PSG)를 대체할 수 없음. <code>10초+ 코골이 중단</code> 역시 자세 변경으로 인한 정상 조용한 호흡과 임상 무호흡을 구분할 수 없으며, 보정 없는 마이크는 절대 음압(dB SPL)을 알 수 없음.</td>
-          <td>스마트워치 · 웨어러블(HRV · SpO₂) 데이터 연동(Web Bluetooth / Health Connect) 및 SPL 기준음 캘리브레이션 옵션 도입.</td>
+          <td class="row-key">① 의학적 진단 비대체 &amp; 미보정 dBFS</td>
+          <td>마이크 음향과 자가기록 기반 참고 도구이며, 뇌파(EEG)·기류·산소포화도(SpO₂)를 측정하는 수면다원검사(PSG)나 임상 설문(PSQI)을 대체할 수 없음. <code>10초+ 코골이 중단</code>은 자세 변경에 따른 정상 조용한 호흡과 무호흡을 구분할 수 없으며, 보정 없는 마이크는 절대 음압(<code>dB SPL</code>)을 측정할 수 없음.</td>
+          <td>스마트워치·웨어러블(HRV·SpO₂) 데이터 연동, PSQI 검증 설문 병행 및 SPL 기준음 보정 옵션 도입.</td>
         </tr>
         <tr>
-          <td class="row-key">② 장시간 백그라운드 녹음 제약</td>
-          <td>모바일 · PC 웹 브라우저는 화면이 꺼지거나 탭이 백그라운드로 전환되면 절전 정책으로 인해 7~8시간 연속 Web Audio 마이크 녹음이 중단될 수 있음.</td>
-          <td>PWA + Wake Lock API 보조 적용, 또는 실제 밤샘 측정용 Android/iOS 네이티브 포그라운드 서비스로 확장.</td>
+          <td class="row-key">② 합성 데이터 검증 · 과적합 및 시연 연동</td>
+          <td>18/18 회귀 테스트와 4단계 배경 스윕은 자체 생성 합성 WAV 기준이며, <code>restless</code> 임계값 조정에 동일 샘플을 참조해 과적합·데이터 누수 성격이 존재함. 14일 예시 로그도 시연용 합성 데이터이며, 그림 1의 음향 연동 역시 30초 시연 클립 조합으로 실측 하룻밤 녹음 검증이 아님.</td>
+          <td>공개 실제 수면 음향 데이터셋 기반 학습/평가 분리(hold-out) 검증 및 경량 온디바이스 ML(TensorFlow.js) 분류기 도입.</td>
         </tr>
         <tr>
-          <td class="row-key">③ 규칙 기반 음향 분류 일반화 한계</td>
-          <td>현재 v2.1은 80~500Hz 저주파 비중 · 평탄도 규칙을 사용해 합성 WAV에서는 높은 정밀도를 보이나, 실생활 복합 소음(반려동물 · 말소리 · 기침 · 동반자 코골이)에서는 오분류 가능성 존재.</td>
-          <td>공개 수면 음향 데이터셋을 활용한 경량 온디바이스 ML 모델(TensorFlow.js / YAMNet 파인튜닝) 결합으로 일반화 성능 향상.</td>
+          <td class="row-key">③ 장시간 녹음 · 실시간 배경 변동 제약</td>
+          <td>브라우저 탭 백그라운드 절전 정책으로 7~8시간 연속 마이크 녹음이 중단될 수 있으며, 실시간 모드의 배경 기준선은 시작 3초 고정값이라 밤사이 에어컨·선풍기 가동 변화에 따른 동적 갱신이 미구현됨.</td>
+          <td>네이티브 포그라운드 녹음 앱 확장 및 실시간 이동 윈도우(rolling percentile) 기반 동적 배경 기준선 갱신 구현.</td>
         </tr>
         <tr>
-          <td class="row-key">④ 개인차 · 소표본 통계 &amp; 휴리스틱 가중치</td>
-          <td>카페인 반감기는 유전(CYP1A2 효소) · 흡연 · 약물에 따라 3~7시간 이상 편차가 크고, 14일 소표본 피어슨 r은 인과관계가 아님. 또한 4축 100점 분해는 PSQI 같은 검증 임상 척도가 아닌 사용자 직관용 휴리스틱 종합 지수임.</td>
-          <td>30일 이상 누적 데이터 확보 시 다중 회귀 · 시차 교차상관 도입, PSQI 설문 모듈 병행 및 개인 체감 피로도 기반 반감기 보정.</td>
+          <td class="row-key">④ 약동학 개인차 · 체중 미반영 · 소표본</td>
+          <td>카페인 반감기는 유전(CYP1A2 효소)·흡연·약물에 따라 2~10시간+ 편차가 크며, <code>35.0 mg</code> 참고선은 체중(<code>mg/kg</code>)을 반영하지 않은 내부 모델 가정임. 또한 14일 소표본(일부 요인 n=2~4)과 자가기록 기반 SRI 근사는 인과 해석이나 액티그래피 대체를 보장하지 않음.</td>
+          <td>체중(<code>mg/kg</code>) 입력 확장, 30일 이상 실측 누적 데이터 기반 다중 회귀 분석 및 액티그래피·웨어러블 시계열 연동.</td>
         </tr>
       </tbody>
     </table>
 
-    <h3>6.3 참조한 주요 수면 과학 문헌 및 제출 산출물</h3>
-    <div class="ref-list avoid-break">
-      ① Gardiner et al. (2023), Sleep Medicine Reviews (카페인 메타분석 -45분 TST · -7% SE · 8.8h/13.2h 컷오프) · ② Phillips et al. (2017), Scientific Reports (수면 규칙성 지수 SRI = -100 + 200·P) · ③ Wittmann et al. (2006), Chronobiology International (사회적 시차 SJL = |MSF − MSW|) · ④ Hirshkowitz et al. (2015) &amp; Ohayon et al. (2017), Sleep Health (NSF 청년 7~9시간 및 수면 연속성 3기준) · ⑤ Pevernagie et al. (2010), Sleep Medicine Reviews (코골이 음향 대역 &lt;500Hz 및 무호흡 관련 음향 특성) · ⑥ Gardiner et al. (2025) &amp; Ebrahim et al. (2013) (음주의 REM 억제 · 후반부 각성) · ⑦ Chang et al. (2015), PNAS (야간 발광 화면 멜라토닌 1.5h 지연) · ⑧ Stutz et al. (2019), Chung et al. (2020), Okamoto-Mizuno &amp; Mizuno (2012), Lovato &amp; Lack (2010) (야간 고강도 운동 1h · 야식 3h · 침실 열환경 18~20°C · 30분 이상 낮잠).
+    <footer class="page-footer">
+      <span>SleepSense · 개인 텀프로젝트 최종 보고서</span>
+      <span class="mono">07 / 08</span>
+    </footer>
+  </div>
+
+  <!-- ==================== PAGE 8: SECTION 06.3 (FULL 13 REFERENCES WITH DOIs) & 06.4 ==================== -->
+  <div class="page">
+    <div class="running-head">
+      <span class="brand-inline">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z" />
+          <path d="M15 6v3M18 5v5M21 7v1" />
+        </svg>
+        <span>SleepSense 최종 보고서</span>
+      </span>
+      <span>06. 마무리 — 참고 문헌 (13편) · 제출 산출물</span>
     </div>
 
+    <h3 class="first">6.3 참고 문헌 (동료심사 문헌 13편 — 앱 내 8개 주제별 근거표 연동)</h3>
+    <ol class="bib-list">
+      <li><strong>Gardiner, C., Weakley, J., Burke, L. M., Roach, G. D., Sargent, C., Maniar, N., Townshend, A., &amp; Halson, S. L. (2023).</strong> The effect of caffeine on subsequent sleep: A systematic review and meta-analysis. Sleep Medicine Reviews, 69, 101764. <span class="doi">doi:10.1016/j.smrv.2023.101764</span></li>
+      <li><strong>Gardiner, C., Weakley, J., Burke, L. M., Roach, G. D., Sargent, C., Maniar, N., Huynh, M., Miller, D. J., Townshend, A., &amp; Halson, S. L. (2025).</strong> The effect of alcohol on subsequent sleep in healthy adults: A systematic review and meta-analysis. Sleep Medicine Reviews, 80, 102030. <span class="doi">doi:10.1016/j.smrv.2024.102030</span></li>
+      <li><strong>Ebrahim, I. O., Shapiro, C. M., Williams, A. J., &amp; Fenwick, P. B. (2013).</strong> Alcohol and sleep I: Effects on normal sleep. Alcoholism: Clinical and Experimental Research, 37(4), 539–549. <span class="doi">doi:10.1111/acer.12006</span></li>
+      <li><strong>Phillips, A. J. K., Clerx, W. M., O'Brien, C. S., Sano, A., Barger, L. K., Picard, R. W., Lockley, S. W., Klerman, E. B., &amp; Czeisler, C. A. (2017).</strong> Irregular sleep/wake patterns are associated with poorer academic performance and delayed circadian and sleep/wake timing. Scientific Reports, 7, 3216. <span class="doi">doi:10.1038/s41598-017-03171-4</span></li>
+      <li><strong>Wittmann, M., Dinich, J., Merrow, M., &amp; Roenneberg, T. (2006).</strong> Social jetlag: Misalignment of biological and social time. Chronobiology International, 23(1–2), 497–509. <span class="doi">doi:10.1080/07420520500545979</span></li>
+      <li><strong>Hirshkowitz, M., Whiton, K., Albert, S. M., Alessi, C., Bruni, O., DonCarlos, L., Hazen, N., Herman, J., Adams Hillard, P. J., Katz, E. S., Kheirandish-Gozal, L., Neubauer, D. N., O'Donnell, A. E., Ohayon, M., Peever, J., Rawding, R., Sachdeva, R. C., Setters, B., Vitiello, M. V., &amp; Ware, J. C. (2015).</strong> National Sleep Foundation's updated sleep duration recommendations: Final report. Sleep Health, 1(4), 233–243. <span class="doi">doi:10.1016/j.sleh.2015.10.004</span></li>
+      <li><strong>Ohayon, M., Wickwire, E. M., Hirshkowitz, M., Albert, S. M., Avidan, A., Daly, F. J., Dauvilliers, Y., Ferri, R., Fung, C., Gozal, D., Hazen, N., Krystal, A., Lichstein, K., Mallampalli, M., Plazzi, G., Rawding, R., Scheer, F. A., Somers, V., &amp; Vitiello, M. V. (2017).</strong> National Sleep Foundation's sleep quality recommendations: First report. Sleep Health, 3(1), 6–19. <span class="doi">doi:10.1016/j.sleh.2016.11.006</span></li>
+      <li><strong>Pevernagie, D., Aarts, R. M., &amp; De Meyer, M. (2010).</strong> The acoustics of snoring. Sleep Medicine Reviews, 14(2), 131–144. <span class="doi">doi:10.1016/j.smrv.2009.06.002</span></li>
+      <li><strong>Chang, A. M., Aeschbach, D., Duffy, J. F., &amp; Czeisler, C. A. (2015).</strong> Evening use of light-emitting eReaders negatively affects sleep, circadian timing, and next-morning alertness. Proceedings of the National Academy of Sciences (PNAS), 112(4), 1232–1237. <span class="doi">doi:10.1073/pnas.1418490112</span></li>
+      <li><strong>Stutz, J., Eiholzer, R., &amp; Spengler, C. M. (2019).</strong> Effects of evening exercise on sleep in healthy participants: A systematic review and meta-analysis. Sports Medicine, 49(2), 269–287. <span class="doi">doi:10.1007/s40279-018-1015-0</span></li>
+      <li><strong>Chung, N., Bin, Y. S., Cistulli, P. A., &amp; Chow, C. M. (2020).</strong> Does the proximity of meals to bedtime influence the sleep of young adults? A cross-sectional survey of university students. International Journal of Environmental Research and Public Health, 17(8), 2677. <span class="doi">doi:10.3390/ijerph17082677</span></li>
+      <li><strong>Okamoto-Mizuno, K., &amp; Mizuno, K. (2012).</strong> Effects of thermal environment on sleep and circadian rhythm. Journal of Physiological Anthropology, 31, 14. <span class="doi">doi:10.1186/1880-6805-31-14</span></li>
+      <li><strong>Lovato, N., &amp; Lack, L. (2010).</strong> The effects of napping on cognitive function. Progress in Brain Research, 185, 155–166. <span class="doi">doi:10.1016/B978-0-444-53702-7.00009-9</span></li>
+    </ol>
+
+    <h3>6.4 프로젝트 제출 산출물 목록</h3>
     <ul>
-      <li><strong>실행 웹앱 및 소스코드:</strong> <code>sleepsense/index.html</code>, <code>styles.css</code>, <code>server.js</code>, <code>start_sleepsense.bat</code>, <code>src/</code> (7개 모듈), <code>README.md</code></li>
-      <li><strong>테스트 데이터 및 자동 검증:</strong> <code>samples/*.wav</code> (5종 PCM16), <code>scripts/generate_samples.js</code>, <code>tests/verify.js</code> (17/17 PASS), <code>tests/verification_results.json</code></li>
-      <li><strong>문서 제출물:</strong> 발표 대체 최종 보고서(<code>docs/SleepSense_final_report.pdf</code>), AI 협업 기록서(<code>docs/SleepSense_ai_collaboration_log.pdf</code>)</li>
+      <li><strong>실행 웹앱 및 소스코드:</strong> <code>index.html</code>, <code>styles.css</code>, <code>server.js</code>, <code>start_sleepsense.bat</code>, <code>src/</code> (7개 모듈), <code>README.md</code></li>
+      <li><strong>합성 음향 테스트 및 자동 회귀 검증:</strong> <code>samples/*.wav</code> (5종 PCM16), <code>scripts/generate_samples.js</code>, <code>tests/verify.js</code> (18/18 PASS · 4단계 배경 스윕 포함), <code>tests/verification_results.json</code></li>
+      <li><strong>문서 제출물:</strong> 발표 대체 최종 보고서(<code>docs/SleepSense_final_report.pdf</code> · <code>docs/final_report.md</code>), AI 협업 기록서(<code>docs/SleepSense_ai_collaboration_log.pdf</code> · <code>docs/ai_collaboration_log.md</code>), 실행 화면 캡처 6종(<code>docs/screenshots/</code>)</li>
+      <li><strong>GitHub 저장소:</strong> <code>https://github.com/jangsooho1016-prog/SleepSense</code></li>
     </ul>
 
     <footer class="page-footer">
       <span>국립목포대학교 · 인공지능활용실습 개인 텀프로젝트 (SleepSense)</span>
-      <span class="mono">07 / 07</span>
+      <span class="mono">08 / 08</span>
     </footer>
   </div>
 

@@ -348,6 +348,27 @@
       line-height: 1.46;
     }
 
+    table.booktabs.dense tbody td {
+      padding: 4.8px 7px;
+      font-size: 7.8pt;
+      line-height: 1.42;
+    }
+
+    .solve-card {
+      background: var(--accent-soft);
+      border-left: 2.5px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 8px 11px;
+      font-size: 8pt;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    .solve-card strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
     /* Callouts & Prompt Notes */
     .callout {
       background: var(--warm);
@@ -766,74 +787,76 @@
       <h2>AI 활용 과정 및 주요 의사결정</h2>
     </div>
     <p>
-      완성 코드를 한 번에 생성하는 대신 <strong>주제 탐색 → 기능 범위 확정 → 모듈별 구현 → 자동화 검증을 통한 결함 발견 → UI 리팩터링 → 수면 문헌 반영 → 전수 사실체크 및 교정</strong>의 10단계 반복 협업 루프로 진행했습니다. (전체 시간순 프롬프트 · 응답 · 수정 로그는 별첨 「AI 협업 기록서」에 수록)
+      완성 코드를 한 번에 생성하는 대신 <strong>주제 탐색 → 기능 확정 → 모듈 구현 → 자동 검증 및 결함 수정 → UI 리팩터링 → 문헌 반영 → 전수 사실체크</strong>의 10단계 반복 협업으로 진행했습니다. 외부 오픈소스(<code>heydamir/unslop</code> UI 가이드)와 수면 논문 10편의 출처를 명시하며, AI(Antigravity · Gemini)는 구현 · 디버깅 · 문헌 탐색 보조에 활용하고 핵심 기능 선정 · 사실체크 지시 · 최종 검수는 본인이 주도했습니다. (전체 로그는 별첨 「AI 협업 기록서」 수록)
     </p>
 
-    <div class="decision-grid avoid-break">
-      <div class="decision-card">
-        <div class="decision-label"><span class="kicker-tick"></span><span>단계 1 — 주제 선정 및 시연 리스크 선제 해소</span></div>
-        <strong>사용자 요청:</strong> 100개 주제 후보 탐색 후 “카페인 · 수면 음성 · 취침/기상 추적을 결합한 수면 개선 앱”으로 범위 확장.<br/>
-        <strong>판단 · 반영:</strong> 밤샘 녹음 시연 불가 리스크를 사전에 짚어 <strong>실시간 마이크 + WAV 업로드 + 5종 결정론적 시뮬레이션</strong> 3모드 구조를 초기에 확정.
+    <div class="decision-grid avoid-break" style="margin-bottom:10px;">
+      <div class="decision-card" style="padding:8px 11px;">
+        <div class="decision-label"><span class="kicker-tick"></span><span>단계 1 — 주제 확장 및 시연 리스크 선제 해소</span></div>
+        100개 후보 탐색 후 카페인 · 음향 · 수면 추적을 통합한 주제로 확장. 밤샘 녹음 시연 불가 리스크를 선제적으로 해소하기 위해 <strong>실시간 마이크 + WAV 업로드 + 5종 시뮬레이션</strong> 3모드를 초기 확정.
       </div>
-      <div class="decision-card">
-        <div class="decision-label"><span class="kicker-tick"></span><span>단계 2 — 프라이버시 · 무설치 아키텍처 및 사실체크</span></div>
-        <strong>설계 결정:</strong> 음성 원본을 외부 API로 보내지 않는 <strong>100% 로컬 FFT</strong>와 UMD 무빌드 구조를 채택(LLM 상담은 요약 텍스트 복사 방식).<br/>
-        <strong>품질 통제:</strong> 인체 데이터 프로그램의 오류를 막기 위해 최종 보고서 작성 전 <strong>전체 코드·수식 사실체크</strong>를 지시해 7건의 과장·오차를 직접 교정.
+      <div class="decision-card" style="padding:8px 11px;">
+        <div class="decision-label"><span class="kicker-tick"></span><span>단계 2 — 로컬 프라이버시 아키텍처 및 전수 사실체크</span></div>
+        음성 원본을 외부로 보내지 않는 <strong>100% 로컬 FFT</strong>와 UMD 무빌드 구조 채택(LLM은 요약 프롬프트 복사 방식). 인체 데이터 오류 방지를 위해 최종화 전 <strong>전체 코드·수식 사실체크</strong>를 직접 지시해 7건 교정.
       </div>
     </div>
 
-    <div class="section-head spaced">
+    <div class="section-head spaced" style="margin-top:11px;margin-bottom:7px;">
       <span class="section-num">04</span>
-      <h2>주요 문제 해결 및 전수 사실체크 교정</h2>
+      <h2>주요 문제 해결 (정의한 문제 해결 &amp; 구현 · 검증 오류 교정)</h2>
     </div>
-    <p>
-      자동화 검증(<code>tests/verify.js</code>), 실화면 브라우저 캡처, 그리고 인체 생리 · 약동학 · 음향 공학 관점의 전수 사실체크 과정에서 발견한 <strong>6가지 실제 문제와 정량적 개선 결과</strong>입니다.
-    </p>
 
-    <table class="booktabs compact avoid-break">
+    <h3 class="first" style="margin-bottom:5px;">4.1 「01. 문제와 사용자」에서 정의한 핵심 문제의 해결</h3>
+    <div class="decision-grid avoid-break" style="margin:4px 0 9px;">
+      <div class="solve-card">
+        <div class="decision-label"><span>정의 문제 ① · 원인과 결과의 단절 → 해결</span></div>
+        Bateman 경구 약동학(<code>35.0 mg</code> 컷오프) · 7종 문헌 방해요인 · 14일 누적 피어슨 <code>r</code>(카페인 <span class="metric-inline">-0.84</span> · 방해요인 <span class="metric-inline">-0.88</span>, 야식 <span class="metric-inline">-31.4점</span>)과 생체리듬(<code>SRI 85.0</code> · <code>SJL 88분</code>)을 연결해 “왜 덜 개운했는지 → 내일 <code>13:54</code> 컷오프” 처방 루프를 구현했습니다.
+      </div>
+      <div class="solve-card">
+        <div class="decision-label"><span>정의 문제 ② · 배경소음 오탐지 &amp; 프라이버시 우려 → 해결</span></div>
+        수면 음성을 외부 서버로 전송하지 않는 <strong>100% 브라우저 로컬 Radix-2 FFT</strong>로 사생활 침해를 원천 차단했고, 25백분위 배경 바닥선 보정(<code>-23.0 dBFS</code>)과 스펙트럼 필터로 선풍기 오탐지를 <span class="metric-inline">100% → 7%</span>(실제 코골이 2/2 분리)로 해소했습니다.
+      </div>
+    </div>
+
+    <h3 style="margin:7px 0 4px;">4.2 구현 · 검증 중 발견한 기술 · 과학 오류 및 수정 과정</h3>
+    <table class="booktabs dense avoid-break" style="margin-top:3px;margin-bottom:6px;">
       <thead>
         <tr>
-          <th style="width:18%;">발견된 문제</th>
+          <th style="width:19%;">발견된 오류 · 한계</th>
           <th style="width:29%;">원인 분석 (검증 · 문헌 근거)</th>
-          <th style="width:32%;">수정 · 교정 방법</th>
+          <th style="width:31%;">수정 · 교정 방법</th>
           <th style="width:21%;">검증된 개선 결과</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="row-key">1. 단순 음량(v1)의 선풍기 100% 오탐지</td>
-          <td>고정 <code>-26.0 dBFS</code> 임계값을 선풍기 소음(<code>-23.0 dBFS</code>)에 적용하자 30초 전체가 임계값을 넘어 <strong>100% 오탐지</strong> 발생.</td>
-          <td>v2.1에 ① 25백분위 배경 바닥선 자동 보정(<code>-23.0 dBFS</code>), ② <code>SNR ≥ 6.5 dB</code> 상대 게이팅, ③ 80~500Hz 저주파 비중 · 스펙트럼 평탄도 필터 적용.</td>
-          <td class="highlight">오탐지 구간 <span class="metric-inline">100% → 7%</span> 축소, 실제 코골이 <strong>2/2회 정확 분리</strong>.</td>
+          <td class="row-key">1. DSP v1 오탐지 &amp; 외부 충격음 오분류</td>
+          <td>선풍기(<code>-23.0 dBFS</code>)에서 v1(<code>-26.0 dBFS</code>)이 <strong>100% 오탐지</strong>. 1차 <code>restless</code> 검증에서 18.5s 충격음(<code>719Hz, 0.2s</code>)이 <code>movement</code>로 오분류(<code>mov=4, amb=0</code>).</td>
+          <td>v2.1에 25백분위 바닥선 보정 · <code>SNR ≥ 6.5 dB</code> · 80~500Hz 필터 적용. <code>movement</code>는 고주파 마찰(<code>avgHigh ≥ 0.45</code> · <code>≥1600Hz</code> · <code>≥0.35s</code>)로 분리.</td>
+          <td class="highlight">선풍기 <span class="metric-inline">100%→7%</span>(코골이 2/2), <code>restless</code> <strong>2/3/1 전 유형 정확 분류</strong>.</td>
         </tr>
         <tr>
-          <td class="row-key">2. 외부 충격음을 뒤척임으로 오분류</td>
-          <td>1차 검증 <code>restless</code> 실패(<code>mov=4, amb=0</code>). JSON 로그 확인 결과 18.5초 충격음(<code>719Hz, 0.2s</code>)이 <code>mid+high</code> 조건에 걸림.</td>
-          <td>이불 뒤척임(<code>3099~3554Hz, 0.7~0.9s</code>) 특성에 맞춰 <code>avgHigh ≥ 0.45</code>, <code>peakFreq ≥ 1600Hz</code>, <code>지속 ≥ 0.35s</code>로 분리 정교화.</td>
-          <td class="highlight">재검증 시 <strong>코골이 2/2 · 뒤척임 3/3 · 외부 1/1</strong> 전 유형 일치.</td>
-        </tr>
-        <tr>
-          <td class="row-key">3. 자정 경계 및 캔버스 렌더링 결함</td>
-          <td>01:30 취침 시 단순 분 뺄셈 음수 위험, 비활성 탭 캔버스 680px 축소, 비대시보드 직접 진입 시 사이드바 계측값(<code>--:--</code>) 미초기화.</td>
+          <td class="row-key">2. 자정 경계 &amp; 캔버스 · 사이드바 결함</td>
+          <td>01:30 취침 시 단순 뺄셈 음수 위험, 비활성 탭 캔버스 680px 축소, 비대시보드 직접 진입 시 사이드바 계측값(<code>--:--</code>) 미초기화.</td>
           <td><code>resolveSleepTimeline()</code> 연속 시간축 정규화, <code>parentElement.clientWidth</code> 동적 렌더링, <code>init()</code> 사이드바 선초기화 및 <code>unslop</code> 9단계 적용.</td>
           <td class="highlight">자정 테스트(<code>01:30→07:10</code>) 및 6종 1440px 캡처 무결점 통과.</td>
         </tr>
         <tr>
-          <td class="row-key">4. SRI 원식 과대추정 &amp; 음향 단위 혼동</td>
-          <td><strong>사실체크 발견:</strong> ① SRI를 <code>100·P</code>로 계산해 원논문(<code>-100+200·P</code>)보다 과대 표기(<code>92.5</code> vs <code>85.0</code>), ② 디지털 PCM을 물리 음압 <code>dB</code>로 혼동 표기.</td>
-          <td>① Phillips(2017) 원식 <code>-100+200·P</code> 적용(교대 시 음수 영역 반영), ② UI · 코드 · 테스트 전체를 <code>dBFS</code>와 <code>dB SNR</code>로 분리하고 미보정 한계 명시.</td>
+          <td class="row-key">3. 사실체크 ① SRI 원식 &amp; dBFS 단위 혼동</td>
+          <td>SRI를 <code>100·P</code>로 계산해 원논문(<code>-100+200·P</code>)보다 과대 표기(<code>92.5</code> vs <code>85.0</code>), 미보정 디지털 PCM을 물리 음압 <code>dB</code>로 혼동 표기.</td>
+          <td>Phillips(2017) 원식 <code>-100+200·P</code> 적용(교대 시 음수 영역 반영), 코드 · UI · 테스트 전체를 <code>dBFS</code>와 <code>dB SNR</code>로 분리하고 미보정 한계 명시.</td>
           <td class="highlight">14일 SRI <span class="metric-inline">85.0</span>(P=92.5%) · 비겹침 8h 교대 <span class="metric-inline">-33.3</span> 정확 검증.</td>
         </tr>
         <tr>
-          <td class="row-key">5. 카페인 즉각 최고치 · 함량 · 외삽 오류</td>
-          <td><strong>사실체크 발견:</strong> 섭취 직후(t=0) 100% 최고치 가정, 50mg 컷오프 불일치, Gardiner 집단 평균의 개인 선형 외삽, 몬스터(160→100mg) 등 해외 함량 혼용.</td>
-          <td>경구 흡수-제거 <strong>Bateman 함수</strong>(<code>Tmax ≈ 45분</code>) 도입, <code>35.0 mg</code> 안정선 수렴, 국내 식약처·브랜드 함량 교정, Gardiner 메타분석 참고 표기로 전환.</td>
-          <td class="highlight">t=45분 최고치(<span class="metric-inline">134.5mg</span>), 107mg→35mg <span class="metric-inline">8.3h</span>(문헌 8.8h 수렴).</td>
+          <td class="row-key">4. 사실체크 ② 카페인 피크 · 함량 · 외삽</td>
+          <td>섭취 직후(t=0) 100% 최고치 가정, 50mg 불일치, Gardiner 집단 평균의 개인 선형 외삽, 몬스터(160→100mg) 등 해외 함량 혼용.</td>
+          <td>경구 흡수-제거 <strong>Bateman 함수</strong>(<code>Tmax ≈ 45분</code>) 도입, <code>35.0 mg</code> 안정선 수렴, 국내 식약처 · 브랜드 함량 교정, Gardiner 문헌 참고 표기 전환.</td>
+          <td class="highlight">45분 피크(<span class="metric-inline">134.5mg</span>), 107mg→35mg <span class="metric-inline">8.3h</span>(문헌 8.8h 수렴).</td>
         </tr>
         <tr>
-          <td class="row-key">6. 무호흡 과장 표현 · NSF 범위 · 휴리스틱 혼동</td>
-          <td><strong>사실체크 발견:</strong> 음향만으로 <code>호흡 공백 의심</code> 표기 시 의학적 오해 위험, NSF 청년 수면 <code>7~8.5h</code> 축소 오기, 자체 4축 점수와 임상 기준 혼동.</td>
-          <td><code>10초+ 코골이 중단 후 재개 (참고 패턴)</code>으로 용어·고지 정정, NSF <code>7.0~9.0h</code>(Hirshkowitz 2015)·침실 <code>18~20°C</code>·<code>Lovato 2010</code> 교정, 휴리스틱 라벨 명시.</td>
+          <td class="row-key">5. 사실체크 ③ 무호흡 표현 · NSF · 휴리스틱</td>
+          <td>음향만으로 <code>호흡 공백 의심</code> 표기 시 의학 오해 위험, NSF 청년 수면 <code>7~8.5h</code> 축소 오기, 자체 4축 점수와 임상 기준 혼동.</td>
+          <td><code>10초+ 코골이 중단 후 재개(참고 패턴)</code> 정정, NSF <code>7.0~9.0h</code>(Hirshkowitz 2015) · 침실 <code>18~20°C</code> · <code>Lovato 2010</code> 교정, 휴리스틱 명시.</td>
           <td class="highlight">과학적 정직성 확보 및 <strong>17/17 자동 검증</strong> 전 항목 통과.</td>
         </tr>
       </tbody>

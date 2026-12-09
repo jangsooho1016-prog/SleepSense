@@ -41,7 +41,7 @@
       citation: 'Wittmann et al. (2006)',
       journal: 'Chronobiology International',
       finding: '평일(MSW)과 주말(MSF) 수면 중간점 차이인 사회적 시차(SJL) 정의. 생체·사회 시간 불일치가 피로·각성제 의존과 연관.',
-      appliedIn: '요일별 평일/주말 자동 구분을 통한 MSW·MSF·SJL 계산 및 개선 제안'
+      appliedIn: '기록 날짜(그날 저녁) 기준 금·토 밤을 주말로 구분해 MSW·MSF·SJL 계산 및 개선 제안'
     },
     {
       id: 'hirshkowitz_ohayon',
@@ -226,18 +226,26 @@
 
   /**
    * Social Jetlag (SJL = |MSF - MSW|) per Wittmann et al. (2006), Chronobiology International.
+   * `log.date` is the evening the night starts. Free nights are the nights BEFORE free days,
+   * i.e. Friday and Saturday evenings (Sunday night precedes a Monday work day).
    */
+  function isFreeNight(dateStr) {
+    const parts = String(dateStr || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
+    const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+    return dow === 5 || dow === 6;
+  }
+
   function computeSocialJetlag(enrichedLogs) {
     const workMidpoints = [];
     const freeMidpoints = [];
 
     (enrichedLogs || []).forEach((log) => {
-      const parts = String(log.date || '').split('-').map(Number);
-      if (parts.length !== 3) return;
-      const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+      const free = isFreeNight(log.date);
+      if (free === null) return;
       const sleepStart = log.bedMin + (Number(log.sleepLatencyMin) || 0);
       const midpointMin = (sleepStart + log.wakeMin) / 2;
-      if (dow === 0 || dow === 6) {
+      if (free) {
         freeMidpoints.push(midpointMin);
       } else {
         workMidpoints.push(midpointMin);
@@ -324,6 +332,7 @@
       return {
         count: 0,
         minGroupSampleN: MIN_GROUP_SAMPLE_N,
+        enrichedLogs: [],
         summary: null,
         sri: computeSleepRegularityIndex([]),
         socialJetlag: computeSocialJetlag([]),
@@ -331,7 +340,12 @@
         factorImpacts: [],
         nightOutcomeImpacts: [],
         recommendations: [],
-        cutoffGuide: Caffeine.calculateRecommendedCutoff('23:30', typicalDoseMg, halfLifeHours, Caffeine.SAFE_BEDTIME_RESIDUAL_MG),
+        cutoffGuide: Caffeine.calculateRecommendedCutoff(
+          '23:30',
+          typicalDoseMg,
+          halfLifeHours,
+          Number(settings.targetThresholdMg) || Caffeine.SAFE_BEDTIME_RESIDUAL_MG
+        ),
         references: EVIDENCE_REFERENCES
       };
     }
@@ -509,14 +523,27 @@
     // 1. Caffeine cutoff — strictly separates (A) empirical 16:00 log comparison from (B) Bateman PK model cutoff time
     const lateImpact = factorImpacts.find((f) => f.id === 'lateCaffeine');
     const cafPriority = lateImpact && lateImpact.meetsMinSample ? 'HIGH' : 'MEDIUM';
+    const modelSentence = `약동학 모델 계산(기준 ${cutoffGuide.cutoffTime}): 평균 취침(${avgBedTimeStr})·반감기(${halfLifeHours}h)·${typicalDoseMg}mg 가정에서 ${targetThresholdMg.toFixed(0)}mg 아래로 내려가는 모델 계산 시각은 ${cutoffGuide.cutoffTime}이며(데이터 실측 컷오프 아님), Gardiner(2023) 107mg(8.8h 전)은 ${gardinerCutoff.standard107CutoffTime}, 217.5mg(13.2h 전)은 ${gardinerCutoff.highDose217CutoffTime}입니다.`;
+    let cafEvidence = `평균 취침 시각(${avgBedTimeStr})·반감기(${halfLifeHours}h)·${typicalDoseMg}mg 가정에서 ${targetThresholdMg.toFixed(0)}mg 참고선 이하가 되는 약동학 모델 계산 시각은 ${cutoffGuide.cutoffTime}입니다.`;
+    if (lateImpact) {
+      const d = lateImpact.deltaMood;
+      const direction =
+        d < 0
+          ? `${Math.abs(d).toFixed(2)}점 낮았습니다`
+          : d > 0
+          ? `${d.toFixed(2)}점 높았습니다`
+          : '같았습니다';
+      const sampleNote = lateImpact.meetsMinSample
+        ? `양군 n≥${MIN_GROUP_SAMPLE_N} 충족`
+        : `양군 n≥${MIN_GROUP_SAMPLE_N} 미충족 · 탐색 참고`;
+      cafEvidence = `① 기록 비교(기준 16:00): 오후 4시 이후 섭취일(n=${lateImpact.daysWith})은 미섭취일(n=${lateImpact.daysWithout})보다 기상 컨디션이 ${direction}(${lateImpact.avgMoodWith} vs ${lateImpact.avgMoodWithout}점, ${sampleNote}). ② ${modelSentence}`;
+    }
     recommendations.push({
       priority: cafPriority,
       category: '카페인 관리 · Gardiner 2023 (메타분석)',
       title: `약동학 모델 참고 컷오프: ${cutoffGuide.cutoffTime} 이전 (${typicalDoseMg}mg · 취침 ${avgBedTimeStr} · ${targetThresholdMg.toFixed(0)}mg 기준)`,
-      evidence: lateImpact
-        ? `① 기록 비교(기준 16:00): 오후 4시 이후 섭취일(n=${lateImpact.daysWith})은 미섭취일(n=${lateImpact.daysWithout})보다 기상 컨디션이 ${Math.abs(lateImpact.deltaMood).toFixed(2)}점 낮았습니다(${lateImpact.avgMoodWith} vs ${lateImpact.avgMoodWithout}점, 양군 n≥5 충족). ② 약동학 모델 계산(기준 ${cutoffGuide.cutoffTime}): 평균 취침(${avgBedTimeStr})·반감기(${halfLifeHours}h)·${typicalDoseMg}mg 가정에서 ${targetThresholdMg.toFixed(0)}mg 아래로 내려가는 모델 계산 시각은 ${cutoffGuide.cutoffTime}이며(데이터 실측 컷오프 아님), Gardiner(2023) 107mg(8.8h 전)은 ${gardinerCutoff.standard107CutoffTime}, 217.5mg(13.2h 전)은 ${gardinerCutoff.highDose217CutoffTime}입니다.`
-        : `평균 취침 시각(${avgBedTimeStr})·반감기(${halfLifeHours}h)·${typicalDoseMg}mg 가정에서 ${targetThresholdMg.toFixed(0)}mg 참고선 이하가 되는 약동학 모델 계산 시각은 ${cutoffGuide.cutoffTime}입니다.`,
-      action: `오후 늦은 시간(${cutoffGuide.cutoffTime}~16:00 이후)에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)`
+      evidence: cafEvidence,
+      action: `${cutoffGuide.cutoffTime} 이후에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)`
     });
 
     // 2. Top sufficient-sample (n >= 5 both groups) pre-sleep lifestyle antecedent
@@ -539,11 +566,22 @@
 
     // 3. Circadian Regularity: SRI (Phillips 2017) & Social Jetlag (Wittmann 2006)
     if ((sri.score !== null && sri.score < 88) || (socialJetlag.sjlMin !== null && socialJetlag.sjlMin >= 40) || bedtimeStdMin >= 35) {
+      const evidenceParts = [];
+      evidenceParts.push(sri.score !== null ? `현재 SRI는 ${sri.score}점(${sri.label})이고,` : '현재 SRI는 기록 부족으로 계산되지 않았습니다.');
+      evidenceParts.push(
+        socialJetlag.sjlMin !== null
+          ? `평일 밤 수면 중간점(MSW ${socialJetlag.mswStr})과 주말 밤(MSF ${socialJetlag.msfStr}) 차이는 ${socialJetlag.sjlMin}분입니다.`
+          : `사회적 시차는 평일 밤·주말 밤(금·토) 기록이 모두 있어야 계산됩니다(현재 평일 ${socialJetlag.workDays}일 · 주말 ${socialJetlag.freeDays}일).`
+      );
+      if (bedtimeStdMin >= 35) evidenceParts.push(`취침 시각 표준편차는 ±${bedtimeStdMin}분입니다.`);
       recommendations.push({
         priority: (sri.score !== null && sri.score < 75) || (socialJetlag.sjlMin !== null && socialJetlag.sjlMin >= 60) ? 'HIGH' : 'MEDIUM',
         category: '생체리듬 정합 · Phillips 2017 · Wittmann 2006',
-        title: `수면 규칙성(SRI ${sri.score !== null ? sri.score : '--'}) 관리 및 사회적 시차(${socialJetlag.sjlMin !== null ? socialJetlag.sjlMin + '분' : '--'}) 축소`,
-        evidence: `현재 SRI는 ${sri.score}점(${sri.label}), 평일 수면 중간점(MSW ${socialJetlag.mswStr})과 주말(MSF ${socialJetlag.msfStr}) 차이는 ${socialJetlag.sjlMin}분입니다.`,
+        title:
+          socialJetlag.sjlMin !== null
+            ? `수면 규칙성(SRI ${sri.score !== null ? sri.score : '--'}) 관리 및 사회적 시차(${socialJetlag.sjlMin}분) 축소`
+            : `수면 규칙성(SRI ${sri.score !== null ? sri.score : '--'}) 관리`,
+        evidence: evidenceParts.join(' '),
         action: '주말과 평일의 기상 시각 격차를 줄이고, 기상 후 아침 자연광 노출을 늘리는 일반 수면 위생 습관을 실천해 보세요.'
       });
     }
@@ -603,6 +641,7 @@
     spearmanCI95,
     computeSleepRegularityIndex,
     computeSocialJetlag,
+    isFreeNight,
     enrichLogs,
     analyzeHistory
   };

@@ -50,8 +50,16 @@
   /**
    * 1. Hero Chart: 14-Day Sleep Score Curve & Sleep Duration Bars
    */
+  function clearCanvas(canvas) {
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
   function drawSleepTrendChart(canvas, enrichedLogs) {
-    if (!canvas || !enrichedLogs || !enrichedLogs.length) return;
+    if (!canvas) return;
+    if (!enrichedLogs || !enrichedLogs.length) return clearCanvas(canvas);
     const setup = setupCanvas(canvas, 288);
     if (!setup) return;
     const { ctx, width, height } = setup;
@@ -143,7 +151,11 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      if (n <= 10 || idx % 2 === 0 || isLast) {
+      // Thin out date labels so they never overlap on narrow (mobile) widths; the latest date is always shown.
+      const minLabelGap = 46;
+      const every = stepX > 0 ? Math.max(1, Math.ceil(minLabelGap / stepX)) : 1;
+      const showLabel = isLast || (idx % every === 0 && (n - 1 - idx) * stepX >= minLabelGap);
+      if (showLabel) {
         ctx.fillStyle = C.axis;
         ctx.font = '11px ' + MONO;
         ctx.textAlign = 'center';
@@ -487,7 +499,8 @@
    * Distinguishes minimum-sample qualified factors (both groups n >= 5) from exploratory small-sample factors (n < 5).
    */
   function drawFactorImpactChart(canvas, factorImpacts) {
-    if (!canvas || !factorImpacts || !factorImpacts.length) return;
+    if (!canvas) return;
+    if (!factorImpacts || !factorImpacts.length) return clearCanvas(canvas);
     const topItems = factorImpacts.slice(0, 6);
     const rowH = 40;
     const setup = setupCanvas(canvas, Math.max(200, topItems.length * rowH + 24));

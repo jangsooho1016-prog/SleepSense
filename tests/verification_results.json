@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-08T15:15:28.551Z",
+  "executedAt": "2026-12-09T14:53:16.574Z",
   "tests": [
     {
       "name": "1. Bateman PK oral absorption peaks around Tmax ~45 min (D=150mg, t1/2=5.0h, F=1.0, ka=4.6)",
@@ -92,9 +92,9 @@
       "detail": "identical=100, disjoint 8h shift=-33.3 (P=33.3%)"
     },
     {
-      "name": "19. Wittmann (2006) Social Jetlag: 2h weekend shift yields SJL = 120 min",
+      "name": "19. Wittmann (2006) Social Jetlag: free nights = Fri/Sat evenings; 2h weekend shift yields SJL = 120 min",
       "status": "PASS",
-      "detail": "MSW=03:00, MSF=05:00, SJL=120m"
+      "detail": "Fri/Sat free, Sun work -> MSW=03:00, MSF=05:00, SJL=120m"
     },
     {
       "name": "20. Insights engine: Spearman rho + 95% CI, n>=5 guard, antecedent/outcome & 16:00 vs 13:54 separation",
@@ -105,6 +105,31 @@
       "name": "21. Lifestyle factor metadata checks (7 items, uniform -3 penalty, evidenceGrade & disclosure strings)",
       "status": "PASS",
       "detail": "factors=7, uniformPenalty=-3, evidenceGrades present"
+    },
+    {
+      "name": "22. Live-mic streaming extractor keeps the 100 ms hop grid at 16 / 44.1 / 48 kHz (4096-sample callbacks)",
+      "status": "PASS",
+      "detail": "16000Hz 29.9s/299fr · 44100Hz 30s/300fr · 48000Hz 30s/300fr · snore starts == batch"
+    },
+    {
+      "name": "23. Local static server path guard: sibling-prefix folder, .git, traversal & malformed URL refused",
+      "status": "PASS",
+      "detail": "sibling-prefix=403, .git=403, traversal=403, malformed %=400, NUL=400"
+    },
+    {
+      "name": "24. Empty history & unmeasured audio: no crash data path, and default 15/20 is never the bottleneck",
+      "status": "PASS",
+      "detail": "empty: summary=null, enrichedLogs=[] · unmeasured bottleneck=\"취침 전 잔존 카페인(35mg 초과) · 방해 요인\""
+    },
+    {
+      "name": "25. Recommendation copy never claims n>=5 when unmet and never prints null/undefined/NaN",
+      "status": "PASS",
+      "detail": "n=3/5 -> '미충족' label · 4 fixtures free of null/undefined/NaN"
+    },
+    {
+      "name": "26. Built-in sample log follows the evening-date convention (late free nights fall on Fri/Sat)",
+      "status": "PASS",
+      "detail": "late-wake nights=11-27,11-28,12-04,12-05 (all Fri/Sat) · SJL=88m"
     }
   ],
   "audioBenchmark": [
@@ -1039,7 +1064,7 @@
         "category": "카페인 관리 · Gardiner 2023 (메타분석)",
         "title": "약동학 모델 참고 컷오프: 13:54 이전 (150mg · 취침 00:37 · 35mg 기준)",
         "evidence": "① 기록 비교(기준 16:00): 오후 4시 이후 섭취일(n=5)은 미섭취일(n=9)보다 기상 컨디션이 1.69점 낮았습니다(2.2 vs 3.89점, 양군 n≥5 충족). ② 약동학 모델 계산(기준 13:54): 평균 취침(00:37)·반감기(5h)·150mg 가정에서 35mg 아래로 내려가는 모델 계산 시각은 13:54이며(데이터 실측 컷오프 아님), Gardiner(2023) 107mg(8.8h 전)은 15:49, 217.5mg(13.2h 전)은 11:25입니다.",
-        "action": "오후 늦은 시간(13:54~16:00 이후)에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)"
+        "action": "13:54 이후에는 디카페인 커피(약 10 mg)나 무카페인 음료로 대체해 보세요. (일반 수면 위생 제안)"
       },
       {
         "priority": "MEDIUM",
@@ -1052,7 +1077,7 @@
         "priority": "HIGH",
         "category": "생체리듬 정합 · Phillips 2017 · Wittmann 2006",
         "title": "수면 규칙성(SRI 85) 관리 및 사회적 시차(88분) 축소",
-        "evidence": "현재 SRI는 85점(양호 · 주말 변동 (자체 구간)), 평일 수면 중간점(MSW 04:00)과 주말(MSF 05:28) 차이는 88분입니다.",
+        "evidence": "현재 SRI는 85점(양호 · 주말 변동 (자체 구간))이고, 평일 밤 수면 중간점(MSW 04:00)과 주말 밤(MSF 05:28) 차이는 88분입니다. 취침 시각 표준편차는 ±44분입니다.",
         "action": "주말과 평일의 기상 시각 격차를 줄이고, 기상 후 아침 자연광 노출을 늘리는 일반 수면 위생 습관을 실천해 보세요."
       },
       {

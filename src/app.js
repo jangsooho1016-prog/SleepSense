@@ -38,7 +38,7 @@
     micStream: null,
     micProcessor: null,
     micFrameCtx: null,
-    micRingBuf: [],
+    micStreamer: null,
     micFrames: [],
     micCalibDb: [],
     micStartMs: 0,
@@ -66,9 +66,10 @@
   function loadLogs() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
+      if (saved !== null) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
+          // An empty array means the user deleted every log on purpose: keep it empty.
           state.logs = parsed;
           return;
         }
@@ -77,10 +78,24 @@
     state.logs = JSON.parse(JSON.stringify(SampleData.SAMPLE_LOGS));
   }
 
+  function isSampleHistory() {
+    const sample = SampleData.SAMPLE_LOGS;
+    return (
+      state.logs.length === sample.length && state.logs.every((l, i) => l.id === sample[i].id && l.note === sample[i].note)
+    );
+  }
+
   function persistLogs() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.logs));
     } catch (_) {}
+  }
+
+  function todayLocalISO() {
+    const d = new Date();
+    return (
+      d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    );
   }
 
   function fmtNum(val, digits) {
@@ -103,6 +118,13 @@
 
   // ==================== SIDEBAR LIVE TELEMETRY ====================
   function updateSidebarMeta(analysis, todayResidualMg) {
+    if (analysis && !analysis.summary) {
+      $('navMetaLogs').textContent = '0일';
+      $('navMetaRecs').textContent = '0건';
+      $('sideCutoff').textContent = '--:--';
+      $('sideSri').textContent = '--';
+      $('sideSjl').textContent = '--';
+    }
     if (analysis && analysis.summary) {
       $('navMetaLogs').textContent = analysis.count + '일';
       $('navMetaRecs').textContent = analysis.recommendations.length + '건';
@@ -147,8 +169,8 @@
   // ==================== TAB 1: DASHBOARD ====================
   function getTodayDraftSession() {
     return {
-      id: 'log-' + ($('inputDate').value || '2026-12-08'),
-      date: $('inputDate').value || '2026-12-08',
+      id: 'log-' + ($('inputDate').value || todayLocalISO()),
+      date: $('inputDate').value || todayLocalISO(),
       bedTime: $('inputBedTime').value || '23:45',
       wakeTime: $('inputWakeTime').value || '07:15',
       sleepLatencyMin: Number($('inputLatency').value) || 0,
@@ -169,12 +191,22 @@
       targetThresholdMg: getBedtimeThresholdMg()
     });
     const sum = analysis.summary;
+    const thMg = getBedtimeThresholdMg();
+
+    if (!sum) {
+      $('dashboardKpis').innerHTML = `
+      <div class="kpi-card" style="grid-column:1 / -1;">
+        <div class="kpi-label">누적 기록 없음</div>
+        <div class="kpi-sub">아래 '오늘 수면 입력'에서 기록을 저장하거나, 왼쪽 아래 '샘플 복원'으로 14일 예시 기록을 불러오세요.</div>
+      </div>
+    `;
+    } else {
     const sleepDiff = sum.avgSleepHours - 7.0;
-    const cafDiff = sum.avgResidualCaffeine - 35.0;
+    const cafDiff = sum.avgResidualCaffeine - thMg;
 
     $('dashboardKpis').innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">평균 수면 점수 (${analysis.count}일 · 시연용 합성)</div>
+        <div class="kpi-label">평균 수면 점수 (${analysis.count}일${isSampleHistory() ? ' · 시연용 합성' : ''})</div>
         <div class="kpi-value">${fmtNum(sum.avgScore, 1)}<span style="font-size:14px;color:var(--text-muted);margin-left:3px;">/100</span></div>
         <div class="kpi-sub">평균 취침 <span class="mono">${sum.avgBedTimeStr}</span> · 기상 컨디션 ${fmtNum(sum.avgMood, 1)}/5</div>
       </div>
@@ -186,14 +218,15 @@
       <div class="kpi-card">
         <div class="kpi-label">평균 취침 잔존 카페인</div>
         <div class="kpi-value">${fmtNum(sum.avgResidualCaffeine, 1)}<span style="font-size:14px;color:var(--text-muted);margin-left:3px;">mg</span></div>
-        <div class="kpi-sub"><span class="kpi-delta ${cafDiff <= 0 ? 'positive' : 'negative'}">${cafDiff <= 0 ? '' : '+'}${fmtNum(cafDiff, 1)}mg</span>참고 기준 35.0 mg 대비</div>
+        <div class="kpi-sub"><span class="kpi-delta ${cafDiff <= 0 ? 'positive' : 'negative'}">${cafDiff <= 0 ? '' : '+'}${fmtNum(cafDiff, 1)}mg</span>참고 기준 ${fmtNum(thMg, 1)} mg 대비</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">내일 카페인 참고 컷오프</div>
         <div class="kpi-value accent">${analysis.cutoffGuide.cutoffTime}</div>
-        <div class="kpi-sub">취침 ${sum.avgBedTimeStr} · 150mg · 35mg 기준(${fmtNum(getHalfLife(), 1)}h)</div>
+        <div class="kpi-sub">취침 ${sum.avgBedTimeStr} · 150mg · ${fmtNum(thMg, 0)}mg 기준(${fmtNum(getHalfLife(), 1)}h)</div>
       </div>
     `;
+    }
 
     const draft = getTodayDraftSession();
     const evalRes = SleepScorer.evaluateSleepSession(draft);
@@ -259,6 +292,7 @@
     let minRatio = 1.1;
     let minIdx = -1;
     rows.forEach((r, idx) => {
+      if (idx === 2 && !evalRes.audioMeasured) return; // unmeasured default is not a bottleneck
       const ratio = r.score / r.max;
       if (ratio < minRatio) {
         minRatio = ratio;
@@ -644,7 +678,9 @@
       src.buffer = buf;
       src.connect(ctx.destination);
       src.start();
-      showToast('합성 수면 오디오(30초)를 재생합니다.');
+      const secs = Math.round(state.currentSimSamples.length / state.currentSimRate);
+      showToast(`분석 중인 오디오(${secs}초)를 재생합니다.`);
+      src.onended = () => ctx.close();
     } catch (err) {
       showToast('브라우저 오디오 재생 오류: ' + err.message);
     }
@@ -720,33 +756,25 @@
       state.micCtx = ctx;
       state.micStream = stream;
       state.micProcessor = proc;
-      state.micFrameCtx = AudioAnalyzer.createFrameExtractorContext(ctx.sampleRate, 0.1);
-      state.micRingBuf = [];
-      state.micFrames = [];
+      state.micStreamer = AudioAnalyzer.createStreamingFrameExtractor(ctx.sampleRate, 0.1);
+      state.micFrameCtx = state.micStreamer.ctx;
+      state.micFrames = state.micStreamer.frames;
       state.micCalibDb = [];
       state.micStartMs = Date.now();
+      state.micLastDb = null;
       state.micRunning = true;
 
       proc.onaudioprocess = (ev) => {
         if (!state.micRunning) return;
         const input = ev.inputBuffer.getChannelData(0);
-        const fctx = state.micFrameCtx;
-        for (let i = 0; i < input.length; i++) {
-          state.micRingBuf.push(input[i]);
-        }
-
-        // Streaming frame feature extraction: compute 100ms FFT features immediately and discard raw PCM
-        let latestDb = -60;
-        while (state.micRingBuf.length >= fctx.fftSize) {
-          const timeSec = state.micFrames.length * fctx.frameDurSec;
-          const feat = AudioAnalyzer.extractSingleFrameFeature(state.micRingBuf, 0, fctx, timeSec);
-          state.micFrames.push(feat);
+        // Streaming 100 ms frame features (same hop grid as batch analysis); raw PCM is discarded after use
+        // A 4096-sample callback can end without a new 100 ms frame, so keep showing the previous level
+        let latestDb = typeof state.micLastDb === 'number' ? state.micLastDb : -60;
+        state.micStreamer.push(input).forEach((feat) => {
           latestDb = feat.db;
-          if (timeSec <= 3.0) {
-            state.micCalibDb.push(feat.db);
-          }
-          state.micRingBuf.splice(0, fctx.hopSize);
-        }
+          if (feat.timeSec < 3.0) state.micCalibDb.push(feat.db);
+        });
+        state.micLastDb = latestDb;
 
         const elapsedSec = (Date.now() - state.micStartMs) / 1000;
         if (elapsedSec <= 3.0) {
@@ -782,9 +810,8 @@
     $('btnStartMic').disabled = false;
     $('btnStopMic').disabled = true;
     $('micMeterFill').style.width = '0%';
-    state.micRingBuf = [];
 
-    if (state.micFrames.length < 15) {
+    if (state.micFrames.length < 20) {
       $('micStatusText').textContent = '녹음 시간이 2초 미만입니다. 조금 더 길게 수집해 주세요.';
       return;
     }
@@ -795,16 +822,19 @@
       opts.calibratedNoiseFloorDb = sorted[Math.floor(sorted.length * 0.5)];
     }
 
-    const durSec = Math.round(state.micFrames.length * fctx.frameDurSec * 10) / 10;
-    const extracted = {
-      frames: state.micFrames,
-      sampleRate: fctx.sampleRate,
-      fftSize: fctx.fftSize,
-      hopSize: fctx.hopSize,
-      binHz: Math.round(fctx.binHz * 100) / 100,
-      durationSec: durSec,
-      frameDurSec: fctx.frameDurSec
-    };
+    const extracted = state.micStreamer
+      ? state.micStreamer.toExtracted()
+      : {
+          frames: state.micFrames,
+          sampleRate: fctx.sampleRate,
+          fftSize: fctx.fftSize,
+          hopSize: fctx.hopSize,
+          binHz: Math.round(fctx.binHz * 100) / 100,
+          durationSec: Math.round(state.micFrames.length * fctx.frameDurSec * 10) / 10,
+          frameDurSec: fctx.frameDurSec
+        };
+    const durSec = extracted.durationSec;
+    state.micStreamer = null;
 
     state.currentSimSamples = null;
     state.currentSimRate = fctx.sampleRate;
@@ -873,7 +903,7 @@
 
     const sri = analysis.sri;
     const sjl = analysis.socialJetlag;
-    const sum = analysis.summary;
+    const sum = analysis.summary || { nsfAllPassDays: 0 };
 
     $('circadianKpis').innerHTML = `
       <div class="kpi-card">
@@ -883,7 +913,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-label">사회적 시차 SJL (Wittmann 2006)</div>
-        <div class="kpi-value ${sjl.sjlMin >= 60 ? 'accent' : ''}">${sjl.sjlMin !== null ? sjl.sjlMin + '분' : '--'}</div>
+        <div class="kpi-value ${sjl.sjlMin !== null && sjl.sjlMin >= 60 ? 'accent' : ''}">${sjl.sjlMin !== null ? sjl.sjlMin + '분' : '--'}</div>
         <div class="kpi-sub">평일 중간점 <span class="mono">${sjl.mswStr}</span> → 주말 <span class="mono">${sjl.msfStr}</span></div>
       </div>
       <div class="kpi-card">
@@ -893,7 +923,7 @@
       </div>
     `;
 
-    $('insightSampleCount').textContent = `시연용 합성 N=${analysis.count}일`;
+    $('insightSampleCount').textContent = isSampleHistory() ? `시연용 합성 N=${analysis.count}일` : `내 기록 N=${analysis.count}일`;
 
     $('correlationCards').innerHTML = analysis.correlations
       .map((c) => {
@@ -928,6 +958,10 @@
         : '같은 밤 야간 음향 동반 지표 기록이 아직 부족합니다.';
     }
 
+    if (!analysis.recommendations.length) {
+      $('recommendationsList').innerHTML =
+        '<div style="font-size:13px;color:var(--text-muted);padding:8px 0;">수면 기록이 쌓이면 개선 제안이 표시됩니다.</div>';
+    } else
     $('recommendationsList').innerHTML = analysis.recommendations
       .map((rec) => {
         const badgeLabel =
@@ -975,6 +1009,10 @@
       targetThresholdMg: getBedtimeThresholdMg()
     });
     const s = analysis.summary;
+    if (!s) {
+      showToast('요약할 수면 기록이 없습니다. 먼저 기록을 저장해 주세요.');
+      return;
+    }
     const topFactors = analysis.factorImpacts
       .slice(0, 3)
       .map((f) => `- ${f.label}: 기상 컨디션 평균 ${f.deltaMood.toFixed(2)}점 차이 (n=${f.daysWith}일${f.meetsMinSample ? '' : ', 표본 부족 참고'})`)
@@ -994,7 +1032,7 @@
   // ==================== BOOTSTRAP ====================
   function init() {
     loadLogs();
-    $('inputDate').value = '2026-12-08';
+    $('inputDate').value = todayLocalISO();
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));

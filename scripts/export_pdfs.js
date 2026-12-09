@@ -1,42 +1,19 @@
 /**
  * Exports docs/final_report.html and docs/ai_collaboration_log.html to crisp A4 PDFs
- * using local Microsoft Edge headless (--print-to-pdf).
+ * using a local headless Edge/Chrome (--print-to-pdf).
  * Re-run `node scripts/export_pdfs.js` after editing the HTML report sources.
  */
-const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
+const { createStaticServer, findBrowser } = require('./static_server.js');
 
 const DOCS_DIR = path.resolve(__dirname, '..', 'docs');
-const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+// Edge/Chrome executable: BROWSER_PATH env var, else common install locations (see static_server.js)
+const EDGE_PATH = findBrowser();
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml'
-};
-
-const server = http.createServer((req, res) => {
-  const cleanUrl = (req.url || '/').split('?')[0];
-  const relPath = decodeURIComponent(cleanUrl).replace(/^\/+/, '');
-  const fullPath = path.resolve(DOCS_DIR, relPath);
-  if (!fullPath.startsWith(DOCS_DIR)) {
-    res.writeHead(403);
-    return res.end('Forbidden');
-  }
-  fs.readFile(fullPath, (err, data) => {
-    if (err) {
-      res.writeHead(404);
-      return res.end('Not Found');
-    }
-    const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-    res.end(data);
-  });
-});
+const server = createStaticServer(DOCS_DIR, { indexFile: null });
 
 function runEdgePdf(args) {
   return new Promise((resolve, reject) => {

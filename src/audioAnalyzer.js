@@ -204,6 +204,52 @@
     };
   }
 
+  /**
+   * Streaming (live microphone) frame extractor.
+   * Audio arrives in arbitrary chunks (e.g. 4096 samples from a ScriptProcessorNode). Each frame advances
+   * exactly one hop (100 ms), and is only computed once BOTH a full hop and a full FFT window are buffered,
+   * so frame k always starts at sample k * hopSize — the same grid as the batch extractor at every sample rate
+   * (at 44.1/48 kHz the hop of 4410/4800 samples is longer than the 4096-pt FFT window).
+   * Raw PCM is discarded as soon as it has been consumed.
+   */
+  function createStreamingFrameExtractor(sampleRate, frameDurSec) {
+    const ctx = createFrameExtractorContext(sampleRate, frameDurSec || 0.1);
+    const needed = Math.max(ctx.fftSize, ctx.hopSize);
+    const frames = [];
+    let pending = new Float32Array(0);
+
+    function push(chunk) {
+      const merged = new Float32Array(pending.length + chunk.length);
+      merged.set(pending, 0);
+      merged.set(chunk, pending.length);
+      const produced = [];
+      let offset = 0;
+      while (merged.length - offset >= needed) {
+        const feat = extractSingleFrameFeature(merged, offset, ctx, frames.length * ctx.frameDurSec);
+        frames.push(feat);
+        produced.push(feat);
+        offset += ctx.hopSize;
+      }
+      pending = merged.slice(offset);
+      return produced;
+    }
+
+    function toExtracted() {
+      return {
+        frames,
+        sampleRate: ctx.sampleRate,
+        fftSize: ctx.fftSize,
+        hopSize: ctx.hopSize,
+        windowDurMs: ctx.windowDurMs,
+        binHz: Math.round(ctx.binHz * 100) / 100,
+        durationSec: Math.round(frames.length * ctx.frameDurSec * 10) / 10,
+        frameDurSec: ctx.frameDurSec
+      };
+    }
+
+    return { ctx, frames, push, toExtracted };
+  }
+
   function detectEventsV1(extracted, options) {
     const thresholdDb = (options && options.thresholdDb) || -26.0;
     const frames = extracted.frames;
@@ -743,6 +789,7 @@
     createFrameExtractorContext,
     extractSingleFrameFeature,
     extractFrameFeatures,
+    createStreamingFrameExtractor,
     detectEventsV1,
     detectEventsV2,
     analyzeExtractedFrames,

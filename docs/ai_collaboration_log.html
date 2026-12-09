@@ -390,15 +390,15 @@
       </div>
       <div>
         <div class="meta-cell-label">작성일</div>
-        <div class="meta-cell-val mono">2026-12-08</div>
+        <div class="meta-cell-val mono">2026-12-08 (12-09 수정)</div>
       </div>
       <div>
         <div class="meta-cell-label">기록 범위 (시간순)</div>
-        <div class="meta-cell-val mono" style="color:var(--accent);">Phase 01 ~ 10</div>
+        <div class="meta-cell-val mono" style="color:var(--accent);">Phase 01 ~ 11</div>
       </div>
       <div>
         <div class="meta-cell-label">최종 회귀 · 반복 실험</div>
-        <div class="meta-cell-val mono">21/21 PASS · 50시드 곡선</div>
+        <div class="meta-cell-val mono">26/26 PASS · 50시드 곡선</div>
       </div>
     </div>
 
@@ -520,7 +520,7 @@
         <div class="log-row">
           <div class="log-key">수정 및<br/>대조 검증</div>
           <div class="log-val">
-            1) <strong><code>movement</code> 분류기 코드 수정:</strong> <code>avgHigh ≥ 0.45</code>(<code>avgHigh</code> = <code>60~4000 Hz</code> 전체 FFT 파워 대비 <code>1800~4000 Hz</code> 고주파 파워 합 비율의 이벤트 구간 평균, <code>0~1</code>), <code>peakFreq ≥ 1600 Hz</code>, <code>duration ≥ 0.35s</code>로 변경 → <code>restless</code>에서 코골이 2/2 · 뒤척임 3/3 · 외부 1/1 분리.<br/>
+            1) <strong><code>movement</code> 분류기 코드 수정:</strong> <code>avgHigh ≥ 0.45</code>(<code>avgHigh</code> = 당시 <code>60~4000 Hz</code>(Phase 10 이후 <code>80~4000 Hz</code>) 전체 FFT 파워 대비 <code>1800~4000 Hz</code> 고주파 파워 합 비율의 이벤트 구간 평균, <code>0~1</code>), <code>peakFreq ≥ 1600 Hz</code>, <code>duration ≥ 0.35s</code>로 변경 → <code>restless</code>에서 코골이 2/2 · 뒤척임 3/3 · 외부 1/1 분리.<br/>
             2) <strong>고소음 스트레스 입력 대조 검증:</strong> <code>v1</code> 고정 임계값(<code>-26 dB</code>)을 상회하는 스트레스 조건을 구성하기 위해 합성 <code>fan_noise</code> 배경 진폭을 <code>-23.0 dB</code>(당시 표기; 상대 디지털 값으로 물리 음압을 대표하지 않음)로 상향 재생성. 동일 입력에 대해 <strong>기준 모델 <code>v1</code>(감지 프레임 비율 100%, PASS 기준 ≥80%) vs 개선 모델 <code>v2.0</code>(감지 프레임 비율 7% = 전체 300개 100ms 프레임 중 실제 코골이 2회 구간 21프레임, PASS 기준 &lt;20%, 코골이 2/2 분리)</strong> 대조 검증 통과 (<strong>11/11 PASS</strong>).
           </div>
         </div>
@@ -677,7 +677,7 @@
         </svg>
         <span>SleepSense AI 협업 기록서</span>
       </span>
-      <span>Phase 10 · 02. 의사결정 요약 · 03. 산출물 증감</span>
+      <span>Phase 10 ~ 11 · 02. 의사결정 요약 · 03. 산출물 증감</span>
     </div>
 
     <article class="phase-entry">
@@ -693,6 +693,22 @@
             ① <code>20:38~21:55</code>: 웜 에디토리얼 모노그래프 시안 개편, GitHub 배포, 학번·이름 제거 및 README 보고서 링크 추가.<br/>
             ② <code>22:03~23:25</code>: <strong>외부 AI(Claude) 1~3차 교차 리뷰 → 작성자 선별 → Gemini 교정</strong> — 시간축·<code>Test Oracle</code> 성찰, Spearman ρ·95% CI·<code>n≥5</code> 가드·선행/결과 분리, <code>80~4000 Hz</code> 무공백·중립 음향 명칭, 스트리밍 추출, 실측 부재 6.2 ① 배치, <code>unslop</code> 11개 폴리시 적용.<br/>
             ③ <code>23:51~00:15</code>: <strong>Claude 4~5차 심층 리뷰 반영</strong> — 50시드 몬테카를로 SNR 곡선(100건/단계 · 95% Wilson CI · 동일 코골이 파형 한계 명시) 및 16/44.1/48 kHz 검증 추가, <code>PK(반감기)</code> vs <code>PD(35 / 20mg 초기 휴리스틱)</code> 분리 및 임신 제외·의료진 상담(200mg/일) 고지, <code>×0.85</code> 제거로 항목당 -3점(최대 -12점 · 0점 클램핑) 일원화, 카페인 전용 앱(Halvo·CaffSense) 비교, 16:00 vs 13:54 분리, 그림 3 단일 시드 명시 및 보고서 3절·4.2절 멀티-AI 지적 출처 공개(<code>21/21 PASS</code>)
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="phase-entry">
+      <div class="phase-aside">
+        <div class="phase-id"><span class="kicker-tick"></span>Phase 11</div>
+        <div class="phase-title">제출 후 코드·UI·문서 점검 및 버그 교정</div>
+        <div class="phase-time">12-09 23:38 ~</div>
+      </div>
+      <div class="phase-content">
+        <div class="log-row">
+          <div class="log-key">점검 · 교정<br/>(Claude)</div>
+          <div class="log-val">
+            작성자가 README 재구성과 전체 점검을 요청 → Claude가 브라우저·HTTP 실행으로 결함을 재현 → 작성자가 전체 수정 지시. 44.1/48 kHz 실시간 마이크 프레임 길이 불일치(30초 → 35.1초로 계산) 교정, 기록 전체 삭제 시 대시보드 중단·미측정 음향 병목 표시·제안 문구 <code>n≥5</code> 오표기와 <code>null</code> 출력 교정, 로컬 서버 경로 검사(옆 폴더·<code>.git</code>)·잘못된 URL 종료 교정, SJL 주말을 금·토 밤으로 교정(예시 로그 날짜 정렬, 결과 수치 동일), README를 프로그램 안내 중심으로 재구성 → 회귀 5건 추가 <code>26/26 PASS</code>.
           </div>
         </div>
       </div>
@@ -763,7 +779,7 @@
           <th style="width:18%;">산출물 구분</th>
           <th style="width:27%;">Phase 03 ~ 05 (초기 구축)</th>
           <th style="width:27%;">Phase 08 (문헌 · v2.1 확장)</th>
-          <th style="width:28%;">Phase 09 ~ 10 (도메인·통계 최종)</th>
+          <th style="width:28%;">Phase 09 ~ 11 (도메인·통계 최종)</th>
         </tr>
       </thead>
       <tbody>
@@ -777,13 +793,13 @@
           <td class="row-key">실화면 스크린샷</td>
           <td><strong>5종:</strong> <code>01_dashboard</code> · <code>02_caffeine</code> · <code>03_audio_fan_v1v2</code> · <code>04_audio_snoring</code> · <code>05_insights</code></td>
           <td><strong>+1종 → 6종:</strong> <code>06_audio_apnea_pause.png</code> (중단 패턴 검증 화면)</td>
-          <td class="highlight"><strong>6종 전면 재캡처</strong> (PK/PD 분리·임신 고지·Spearman ρ/CI·16:00/13:54 분리)</td>
+          <td class="highlight"><strong>6종 전면 재캡처</strong> (PK/PD 분리·임신 고지·Spearman ρ/CI·16:00/13:54 분리, Phase 11 재캡처)</td>
         </tr>
         <tr>
           <td class="row-key">자동 검증 스위트</td>
           <td><strong>11개 (9/11 → 11/11 PASS):</strong> 카페인 2 · WAV/DSP 6 · 점수 2 · 인사이트 1</td>
           <td><strong>+5개 → 16/16 PASS:</strong> Gardiner · SRI · SJL · NSF · 10초+ 중단 추가</td>
-          <td class="highlight"><strong>+5개 → 21/21 PASS:</strong> PK/PD 분리 · 50시드 SNR 곡선(Wilson CI) · 16/44.1/48 kHz · <code>15.6/20</code>(-3점·0점 클램핑) · Spearman/CI</td>
+          <td class="highlight"><strong>+5개 → 21/21 PASS:</strong> PK/PD 분리 · 50시드 SNR 곡선(Wilson CI) · 16/44.1/48 kHz · <code>15.6/20</code>(-3점·0점 클램핑) · Spearman/CI · <strong>Phase 11 +5개 → 26/26 PASS</strong></td>
         </tr>
       </tbody>
     </table>

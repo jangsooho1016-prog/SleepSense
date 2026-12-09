@@ -1,5 +1,5 @@
 /**
- * SleepSense - Automated Regression, Multi-Sample-Rate & 50-Seed Monte Carlo SNR Suite (21 Tests)
+ * SleepSense - Automated Regression, Multi-Sample-Rate & 50-Seed Monte Carlo SNR Suite (26 Tests)
  * NOTE: Automated tests verify code-specification consistency, synthetic multi-rate DSP paths (8/16/44.1/48 kHz),
  * and multi-seed detection probability curves under the designed gating thresholds (SNR >= 6.5 dB, duration >= 0.4s).
  * They do NOT constitute real-world human or clinical validation.
@@ -35,7 +35,7 @@ function runTest(name, fn) {
   }
 }
 
-console.log('=== SleepSense Automated Regression, Multi-Rate & 50-Seed Monte Carlo Suite (21 Tests) ===\n');
+console.log('=== SleepSense Automated Regression, Multi-Rate & 50-Seed Monte Carlo Suite (26 Tests) ===\n');
 
 // ==================== GROUP 1: CAFFEINE PK / PD & PRESETS (5) ====================
 runTest('1. Bateman PK oral absorption peaks around Tmax ~45 min (D=150mg, t1/2=5.0h, F=1.0, ka=4.6)', () => {
@@ -528,14 +528,21 @@ runTest('18. Phillips (2017) exact SRI (-100 + 200P): identical=100.0, disjoint 
   return `identical=100, disjoint 8h shift=${sriDisjoint.score} (P=${sriDisjoint.rawMatchPct}%)`;
 });
 
-runTest('19. Wittmann (2006) Social Jetlag: 2h weekend shift yields SJL = 120 min', () => {
+runTest('19. Wittmann (2006) Social Jetlag: free nights = Fri/Sat evenings; 2h weekend shift yields SJL = 120 min', () => {
+  // `date` = the evening the night starts. Sat 12-05 night is free (Sunday off); Sun 12-06 night precedes Monday work.
+  assert.strictEqual(Insights.isFreeNight('2026-12-04'), true); // Fri
+  assert.strictEqual(Insights.isFreeNight('2026-12-05'), true); // Sat
+  assert.strictEqual(Insights.isFreeNight('2026-12-06'), false); // Sun
+  assert.strictEqual(Insights.isFreeNight('2026-12-07'), false); // Mon
   const logs = Insights.enrichLogs([
-    { date: '2026-12-04', bedTime: '23:00', wakeTime: '07:00', sleepLatencyMin: 0, awakeDuringNightMin: 0 },
-    { date: '2026-12-05', bedTime: '01:00', wakeTime: '09:00', sleepLatencyMin: 0, awakeDuringNightMin: 0 }
+    { date: '2026-12-05', bedTime: '01:00', wakeTime: '09:00', sleepLatencyMin: 0, awakeDuringNightMin: 0 },
+    { date: '2026-12-06', bedTime: '23:00', wakeTime: '07:00', sleepLatencyMin: 0, awakeDuringNightMin: 0 }
   ]);
   const sjl = Insights.computeSocialJetlag(logs);
+  assert.strictEqual(sjl.workDays, 1);
+  assert.strictEqual(sjl.freeDays, 1);
   assert.strictEqual(sjl.sjlMin, 120);
-  return `MSW=${sjl.mswStr}, MSF=${sjl.msfStr}, SJL=${sjl.sjlMin}m`;
+  return `Fri/Sat free, Sun work -> MSW=${sjl.mswStr}, MSF=${sjl.msfStr}, SJL=${sjl.sjlMin}m`;
 });
 
 runTest('20. Insights engine: Spearman rho + 95% CI, n>=5 guard, antecedent/outcome & 16:00 vs 13:54 separation', () => {
@@ -581,6 +588,106 @@ runTest('21. Lifestyle factor metadata checks (7 items, uniform -3 penalty, evid
   return `factors=7, uniformPenalty=-3, evidenceGrades present`;
 });
 
+// ==================== GROUP 5: REGRESSIONS FOR 2026-12-09 REVIEW FIXES (5) ====================
+runTest('22. Live-mic streaming extractor keeps the 100 ms hop grid at 16 / 44.1 / 48 kHz (4096-sample callbacks)', () => {
+  const parts = [];
+  for (const sr of [16000, 44100, 48000]) {
+    const gen = AudioAnalyzer.generateSyntheticScenario('snoring', 30, { sampleRate: sr });
+    const streamer = AudioAnalyzer.createStreamingFrameExtractor(sr, 0.1);
+    for (let o = 0; o < gen.samples.length; o += 4096) {
+      streamer.push(gen.samples.subarray(o, o + 4096));
+    }
+    const streamed = streamer.toExtracted();
+    const batch = AudioAnalyzer.extractFrameFeatures(gen.samples, sr);
+    // Same grid: frame k starts at k * hop, so the streamed clip can never be longer than the real audio
+    assert.ok(streamed.durationSec <= 30.0 + 1e-9, `${sr}Hz streamed duration ${streamed.durationSec}s > 30s`);
+    assert.ok(streamed.frames.length >= batch.frames.length - 1, `${sr}Hz lost frames`);
+    for (const idx of [0, 50, 150, streamed.frames.length - 1]) {
+      assert.strictEqual(streamed.frames[idx].db, batch.frames[idx].db, `${sr}Hz frame ${idx} dB mismatch`);
+      assert.strictEqual(streamed.frames[idx].timeSec, batch.frames[idx].timeSec);
+    }
+    const sRes = AudioAnalyzer.analyzeExtractedFrames(streamed, {});
+    const bRes = AudioAnalyzer.analyzeExtractedFrames(batch, {});
+    const sStarts = sRes.v2.events.filter((e) => e.type === 'snore').map((e) => e.startSec);
+    const bStarts = bRes.v2.events.filter((e) => e.type === 'snore').map((e) => e.startSec);
+    assert.strictEqual(sStarts.length, 6, `${sr}Hz streamed snore count ${sStarts.length}`);
+    assert.deepStrictEqual(sStarts, bStarts, `${sr}Hz snore start times drifted`);
+    parts.push(`${sr}Hz ${streamed.durationSec}s/${streamed.frames.length}fr`);
+  }
+  return parts.join(' · ') + ' · snore starts == batch';
+});
+
+runTest('23. Local static server path guard: sibling-prefix folder, .git, traversal & malformed URL refused', () => {
+  const { resolveRequestPath } = require('../scripts/static_server.js');
+  const root = path.resolve(__dirname, '..');
+  assert.strictEqual(resolveRequestPath(root, '/'), path.join(root, 'index.html'));
+  assert.strictEqual(resolveRequestPath(root, '/src/app.js?x=1'), path.join(root, 'src', 'app.js'));
+  const sibling = '/../' + path.basename(root) + '-secret/key.txt';
+  assert.strictEqual(resolveRequestPath(root, sibling), 'forbidden');
+  assert.strictEqual(resolveRequestPath(root, '/../../etc/passwd'), 'forbidden');
+  assert.strictEqual(resolveRequestPath(root, '/%2e%2e/%2e%2e/etc/passwd'), 'forbidden');
+  assert.strictEqual(resolveRequestPath(root, '/.git/config'), 'forbidden');
+  assert.strictEqual(resolveRequestPath(root, '/%E0%A4%A'), 'bad-request');
+  assert.strictEqual(resolveRequestPath(root, '/index.html%00.png'), 'bad-request');
+  return 'sibling-prefix=403, .git=403, traversal=403, malformed %=400, NUL=400';
+});
+
+runTest('24. Empty history & unmeasured audio: no crash data path, and default 15/20 is never the bottleneck', () => {
+  const empty = Insights.analyzeHistory([], { halfLifeHours: 5.0, typicalDoseMg: 150, targetThresholdMg: 20 });
+  assert.strictEqual(empty.count, 0);
+  assert.strictEqual(empty.summary, null);
+  assert.deepStrictEqual(empty.enrichedLogs, []);
+  assert.strictEqual(empty.cutoffGuide.targetThresholdMg, 20);
+
+  const unmeasured = SleepScorer.evaluateSleepSession({
+    bedTime: '23:45', wakeTime: '07:15', sleepLatencyMin: 18, awakeDuringNightMin: 10,
+    caffeineIntakes: [{ time: '10:30', mg: 150 }, { time: '16:30', mg: 75 }], lifestyleFactors: ['lateScreen']
+  });
+  assert.strictEqual(unmeasured.audioMeasured, false);
+  assert.strictEqual(unmeasured.breakdown.acoustic.score, 15);
+  assert.ok(!unmeasured.primaryBottleneck.includes('코골이'), `bottleneck=${unmeasured.primaryBottleneck}`);
+  return `empty: summary=null, enrichedLogs=[] · unmeasured bottleneck="${unmeasured.primaryBottleneck}"`;
+});
+
+runTest('25. Recommendation copy never claims n>=5 when unmet and never prints null/undefined/NaN', () => {
+  const small = Insights.analyzeHistory(SampleData.SAMPLE_LOGS.slice(0, 8), { halfLifeHours: 5.0, typicalDoseMg: 150 });
+  const late = small.factorImpacts.find((f) => f.id === 'lateCaffeine');
+  assert.ok(late && !late.meetsMinSample, 'fixture must have an under-sampled late-caffeine group');
+  assert.ok(!small.recommendations[0].evidence.includes('n≥5 충족'), small.recommendations[0].evidence);
+  assert.ok(small.recommendations[0].evidence.includes('미충족'));
+
+  const weekdayOnly = SampleData.SAMPLE_LOGS.filter((l) => Insights.isFreeNight(l.date) === false);
+  const fixtures = [SampleData.SAMPLE_LOGS, SampleData.SAMPLE_LOGS.slice(0, 8), weekdayOnly, SampleData.SAMPLE_LOGS.slice(0, 1)];
+  fixtures.forEach((logs) => {
+    Insights.analyzeHistory(logs, { halfLifeHours: 5.0, typicalDoseMg: 150 }).recommendations.forEach((r) => {
+      const text = [r.title, r.evidence, r.action].join(' ');
+      assert.ok(!/null|undefined|NaN/.test(text), `bad text: ${text}`);
+    });
+  });
+  return `n=${late.daysWith}/${late.daysWithout} -> '미충족' label · 4 fixtures free of null/undefined/NaN`;
+});
+
+runTest('26. Built-in sample log follows the evening-date convention (late free nights fall on Fri/Sat)', () => {
+  const analysis = Insights.analyzeHistory(SampleData.SAMPLE_LOGS, { halfLifeHours: 5.0, typicalDoseMg: 150 });
+  const lateWake = SampleData.SAMPLE_LOGS.filter((l) => Caffeine.parseTimeToMinutes(l.wakeTime) >= 9 * 60);
+  assert.ok(lateWake.length >= 4);
+  lateWake.forEach((l) => assert.strictEqual(Insights.isFreeNight(l.date), true, `${l.date} late wake is not a Fri/Sat night`));
+  assert.strictEqual(analysis.socialJetlag.freeDays, 4);
+  assert.strictEqual(analysis.socialJetlag.workDays, 10);
+  return `late-wake nights=${lateWake.map((l) => l.date.slice(5)).join(',')} (all Fri/Sat) · SJL=${analysis.socialJetlag.sjlMin}m`;
+});
+
 const outPath = path.join(__dirname, 'verification_results.json');
-fs.writeFileSync(outPath, JSON.stringify(results, null, 2), 'utf8');
-console.log(`\nSaved verification results to ${outPath}`);
+// Only rewrite the tracked results file when something other than the timestamp changed,
+// so a plain `node tests/verify.js` run does not leave a git diff behind.
+let previous = null;
+try {
+  previous = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+} catch (_) {}
+const strip = (r) => JSON.stringify(Object.assign({}, r, { executedAt: null }));
+if (previous && strip(previous) === strip(JSON.parse(JSON.stringify(results)))) {
+  console.log(`\nVerification results unchanged (${outPath} kept as is)`);
+} else {
+  fs.writeFileSync(outPath, JSON.stringify(results, null, 2), 'utf8');
+  console.log(`\nSaved verification results to ${outPath}`);
+}

@@ -1,46 +1,21 @@
 /**
- * Captures high-DPI screenshots of every SleepSense tab using local Microsoft Edge headless.
+ * Captures high-DPI screenshots of every SleepSense tab using a local headless Edge/Chrome.
  * Uses async execFile so the in-process HTTP server can serve requests concurrently.
  */
-const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
+const { createStaticServer, findBrowser } = require('./static_server.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOT_DIR = path.join(ROOT, 'docs', 'screenshots');
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
-const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.wav': 'audio/wav',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml'
-};
+// Edge/Chrome executable: BROWSER_PATH env var, else common install locations (see static_server.js)
+const EDGE_PATH = findBrowser();
 
-const server = http.createServer((req, res) => {
-  const cleanUrl = (req.url || '/').split('?')[0];
-  const relPath = cleanUrl === '/' ? 'index.html' : decodeURIComponent(cleanUrl).replace(/^\/+/, '');
-  const fullPath = path.resolve(ROOT, relPath);
-  if (!fullPath.startsWith(ROOT)) {
-    res.writeHead(403);
-    return res.end('Forbidden');
-  }
-  fs.readFile(fullPath, (err, data) => {
-    if (err) {
-      res.writeHead(404);
-      return res.end('Not Found');
-    }
-    const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-    res.end(data);
-  });
-});
+const server = createStaticServer(ROOT);
 
 function runEdgeCapture(args) {
   return new Promise((resolve, reject) => {

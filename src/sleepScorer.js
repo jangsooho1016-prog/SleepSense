@@ -127,12 +127,15 @@
       gradeCode = 'fair';
     }
 
+    // An unmeasured acoustic axis keeps its neutral default (15/20) but must never be named as the bottleneck.
     const ratios = [
       { key: 'duration', label: '수면 시간 부족', pct: durationScore / 35 },
       { key: 'efficiency', label: '입면 지연 · 중간 각성 (NSF 연속성)', pct: efficiencyScore / 25 },
-      { key: 'acoustic', label: '야간 코골이 · 음향 방해', pct: acousticScore / 20 },
+      audioMeasured ? { key: 'acoustic', label: '야간 코골이 · 음향 방해', pct: acousticScore / 20 } : null,
       { key: 'hygiene', label: '취침 전 잔존 카페인 · 자극 요인', pct: hygieneScore / 20 }
-    ].sort((a, b) => a.pct - b.pct);
+    ]
+      .filter(Boolean)
+      .sort((a, b) => a.pct - b.pct);
 
     // Ensure bottleneck summary is strictly consistent with displayed inputs and deductions
     let primaryBottleneck = '주요 감점 요인 없음 (전반적 양호)';
